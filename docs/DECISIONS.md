@@ -170,6 +170,23 @@ OPEN-SOURCE-PLAN. PLAN remains binding. **No D-decision changed.**
   Checked synthetic pairs starting at gids 1, 11, 13, 15 and 1507. The cutoff retained 8/13
   shared tokens and rejected 7/13. Repeat tuning and sample review on cleared inputs before release.
 
+### 2026-12-15 — P1 synthetic integration
+
+- Freeze only the synthetic file digest. Both verifiers check it independently of the row checks.
+  The build cannot update the pin. A real release will require its own provenance, review and digest.
+- Use an explicit developer asset flag, a version check and a dedicated SQLite connection with
+  `PRAGMA query_only=ON` for the count probe. Expo SQLite 58.0.19 has no read-only open option.
+  Close the connection before replacing a stale copy. Keep the fixture out of ordinary bundles.
+  No schema migration, user records, real mapping or change to D-15, D-18 or A-6.
+
+### 2026-12-15 — Delegated review of P1 integration
+
+Under Hazem’s delegation, the orchestrator reviewed synthetic-only commit `8953b42`, confirmed
+diff SHA-256 `5263e641d1767d2b4896fd2b5011a4c988efc7fd790d739fec7fc737cd4fe7aa` and verified both
+local builds against the frozen digest. The orchestrator approved a topic PR and merge after green CI.
+P1 can merge first. P0.5 step 3 owns the four data checks listed in the [handoff](handoff/P1.md#integration-status).
+This decision covers no real source, mapping or release checksum.
+
 ### 2026-12-15 — P0.5 reporting under delegated authority
 
 - The orchestrator, acting under Hazem’s delegation, approved publication with GitHub private

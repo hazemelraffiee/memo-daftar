@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
+import { SyntheticCounts } from '@/dev/SyntheticCounts';
 import { currentLanguage, formatNumber } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
@@ -70,6 +71,7 @@ export default function Home() {
           <Link href="/spike" asChild>
             <Button label={ts('spike.title')} testID="home-spike" />
           </Link>
+          {process.env.EXPO_PUBLIC_SYNTHETIC_DB === '1' ? <SyntheticCounts /> : null}
           <AppText variant="caption" muted>
             {t('allScreens')}
           </AppText>
