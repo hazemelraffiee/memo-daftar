@@ -93,3 +93,29 @@ For authorized local review only, `pnpm mutashabih:private` checks the pinned co
 private. The command checks internal identity, range continuity and heading membership. It cannot
 establish final accuracy. Never compare the candidate to artificial chapter lengths. A cleared table
 must pass `mapGroups` before any real import. See [source restrictions](DATA-SOURCES.md#3-curated-mutashabihat-quranpedia-similarjson-p1).
+
+### Frozen synthetic database
+
+Both verifiers compare the file with the hand-entered SHA-256 in
+[`synthetic.json`](../scripts/data/synthetic.json). The Quran verifier also builds again in memory
+and compares every byte. The corruption script changes SQLite's user version without changing rows
+to exercise the digest check. For a proposed revision, save the first build separately, repeat
+the build, compare with `cmp` and independently inspect both hashes, provenance and changed rows.
+Never regenerate the pin as a build step. Obtain Hazem’s review before publishing any change.
+
+### Android synthetic smoke test
+
+After building and verifying the database, run
+`EXPO_PUBLIC_SHOW_DEV=1 EXPO_PUBLIC_SYNTHETIC_DB=1 pnpm build:apk release x86_64`.
+These flags are for local testing only. Check that the spike fixture came from
+`scripts/spike/ensure-fixture.mjs`. Use the disposable English emulator described above.
+
+```bash
+version=$(node -p "require('./package.json').version")
+bash scripts/emu/session.sh scripts/emu/steps-data.sh \
+  "artifacts/memo-daftar-release-$version-x86_64.apk"
+```
+
+The script checks Home’s developer counts on clean launch and after a process restart,
+then runs the P0 rendering probe with its separate synthetic workload. Inspect the screenshots
+and compare timings with the P0 table in DECISIONS. No data from the private review is needed.

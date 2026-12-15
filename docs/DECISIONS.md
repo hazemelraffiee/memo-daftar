@@ -169,3 +169,12 @@ OPEN-SOURCE-PLAN. PLAN remains binding. **No D-decision changed.**
   distractors, 0.6 found 565 without distractors, and 0.7 found 377 without distractors.
   Checked synthetic pairs starting at gids 1, 11, 13, 15 and 1507. The cutoff retained 8/13
   shared tokens and rejected 7/13. Repeat tuning and sample review on cleared inputs before release.
+
+### 2026-12-15 — P1 synthetic integration
+
+- Freeze only the synthetic file digest. Both verifiers check it independently of the row checks.
+  The build cannot update the pin. A real release will require its own provenance, review and digest.
+- Use an explicit developer asset flag, a version check and a dedicated SQLite connection with
+  `PRAGMA query_only=ON` for the count probe. Expo SQLite 58.0.19 has no read-only open option.
+  Close the connection before replacing a stale copy. Keep the fixture out of ordinary bundles.
+  No schema migration, user records, real mapping or change to D-15, D-18 or A-6.
