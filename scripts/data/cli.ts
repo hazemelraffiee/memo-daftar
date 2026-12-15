@@ -1,4 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { strict as assert } from 'node:assert';
+import { verifyDigest } from './digest';
+import frozen from './synthetic.json';
 import initSqlJs from 'sql.js';
 import { expected, populate, verify } from './database';
 
@@ -7,18 +10,25 @@ async function main() {
   const path = 'artifacts/synthetic/quran.db';
   const SQL = await initSqlJs();
   const { tables, evaluation } = expected();
-  if (command === 'build') {
-    mkdirSync('artifacts/synthetic', { recursive: true });
+  function build() {
     const db = new SQL.Database();
     try {
       populate(db, tables);
-      writeFileSync(path + '.tmp', db.export());
+      return db.export();
     } finally {
       db.close();
     }
+  }
+  if (command === 'build') {
+    mkdirSync('artifacts/synthetic', { recursive: true });
+    writeFileSync(path + '.tmp', build());
     renameSync(path + '.tmp', path);
   } else if (command === 'quran' || command === 'mutashabih') {
-    const db = new SQL.Database(readFileSync(path));
+    const bytes = readFileSync(path);
+    console.log('Synthetic SHA-256', verifyDigest(bytes));
+    assert.equal(tables.meta.find((m) => m.key === 'data_version')?.value, frozen.version);
+    if (command === 'quran') assert(bytes.equals(build()), 'Rebuild differs');
+    const db = new SQL.Database(bytes);
     try {
       verify(db, tables, command);
     } finally {
