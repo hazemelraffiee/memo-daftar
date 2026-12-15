@@ -1,0 +1,10 @@
+node_modules/
+android/
+ios/
+.expo/
+dist/
+coverage/
+pnpm-lock.yaml
+src/dev/spike/fixture.json
+assets/
+BRIEF.md

@@ -1,0 +1,45 @@
+# dependencies
+node_modules/
+
+# Expo / Metro
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+
+# Native projects are generated (Continuous Native Generation)
+/android/
+/ios/
+
+# build outputs
+*.apk
+*.aab
+*.ipa
+*.apks
+build/
+coverage/
+artifacts/
+
+# signing material and secrets
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
+
+# misc
+.DS_Store
+*.log
+npm-debug.*
+yarn-error.*
+*.tsbuildinfo
+.idea/
+.vscode/*
+!.vscode/extensions.json
