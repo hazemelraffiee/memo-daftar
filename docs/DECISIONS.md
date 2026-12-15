@@ -44,4 +44,37 @@ D-01…D-15 come from the owner interview recorded in BRIEF.md §2 and are carri
 
 ## 2026-12-15 — P0 rendering spike → D-18
 
-_Filled in from the emulator measurements below._
+Setup: `src/dev/spike` with real juz' 1 text (148 ayat, 2,522 words, KFGQPC Hafs font). The text came from a local-only
+fixture that is never committed (P0-28). Release APK (x86_64), AVD `car-emu-phone`, 1080×2400 with a **software GPU**.
+Driven by `scripts/emu/steps-spike.sh`. Runs 2026-12-15 (d0e60833, 3f411986).
+
+| Measure (release build)           | FlashList v2                     | FlatList                           |
+| --------------------------------- | -------------------------------- | ---------------------------------- |
+| First render                      | 668 / 1149 ms                    | 158 / 103 ms                       |
+| Tap → word selected (n)           | p50 18 · p95 66 · max 66 ms (13) | p50 93 · p95 102 · max 102 ms (5)  |
+| Tap → mark drawn (n)              | p50 33 · p95 57 · max 57 ms (13) | p50 166 · p95 185 · max 185 ms (5) |
+| JS fps while scrolling            | 6 / 26                           | 13 / 16                            |
+| UI frame time p50 / p90 (gfxinfo) | 150 / 200 ms                     | 133 / 200 ms                       |
+
+**Decision: D-18 confirmed unchanged.** FlashList v2 with ayah blocks: one `<Text>` per ayah, nested pressable word
+`<Text>`s, marks drawn as a per-type background tint plus a glyph badge.
+
+- **Tap → mark is the interaction that matters.** FlashList stays well under the 100 ms target (max 57 ms). FlatList
+  went over it in the second run (p50 166 ms) because it keeps more mounted rows that re-render on a mark.
+- **Rendering on Android:**
+  - Nested word `<Text>`s keep Arabic shaping and ayah wrapping intact.
+  - Long ayat wrap naturally.
+  - The ayah-end ornament renders.
+- **Mark styles (screenshots `spike-1…3`):**
+  - Tint + badge is clearly readable, and the badge shows the type without relying on colour.
+  - Tint alone loses the type.
+  - The underline is a hairline that is hard to see, and its colour cannot be set on Android.
+- **Caveats:**
+  - FlatList's first render is faster (it mounts fewer rows at first). FlashList's 0.7–1.1 s is acceptable for opening
+    a passage, but **P1 re-measures it on a real phone**. If it stays above ~1 s there, render the first screen with
+    `initialNumToRender`-style sizing first, or split long passages.
+  - Absolute frame times are dominated by the emulator's software GPU (GPU p50 4950 ms, ~98% janky frames in both
+    lists). They say nothing about a real device. The scroll numbers are only comparable between the two lists, and
+    even then they are noisy (6 vs 26 fps across runs).
+  - Sample sizes are small (an emulator automation run). A real-device check of tap latency and scrolling is in the P1
+    acceptance list.
