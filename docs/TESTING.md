@@ -9,8 +9,8 @@
 | Assets         | Font checksums + licenses present                                      | local + CI | `pnpm fonts:verify` |
 | Unit/component | Jest (`jest-expo`) + RNTL 14 + fast-check                              | local + CI | `pnpm test`         |
 | Data (P1)      | `quran:verify`, `mutashabih:verify`                                    | local + CI | —                   |
-| E2E (P3)       | Maestro flows on the emulator                                          | local only | via `cw-job`        |
-| Manual/visual  | Emulator screenshots read back                                         | local only | via `cw-job`        |
+| E2E (P3)       | Maestro flows on the emulator                                          | local only | see below           |
+| Manual/visual  | Emulator screenshots read back                                         | local only | see below           |
 
 `pnpm gate` = typecheck → lint → fonts:verify → test. It must be green before every commit that is pushed.
 
@@ -26,25 +26,37 @@
   weakness (monotone in hits, bounded by `Σ 0.5^(i/H)`), word diff, backup round-trip.
 - Coverage: `src/domain` ≥ 90 % lines from P2 (`pnpm test --coverage`); `src/dev` and `src/app` are excluded.
 
-On this server run the full suite through `cw-job` when it gets heavy:
-`cw-job run --token cpu=s --mem 1500M --label "memo-daftar: jest" -- pnpm test`. Single files directly:
-`pnpm jest src/i18n`.
+Run `pnpm test` or focus on a directory with `pnpm exec jest src/i18n`.
 
-## 3. Android emulator on this server
+## 3. Android emulator
 
-- SDK `~/Android/sdk`; AVD **`car-emu-phone`** (Pixel 7 profile, 1080×2400, 420 dpi, android-36 google_apis x86_64,
-  2 GB RAM, software GPU — `hw.gpu.enabled=no`, so rendering is CPU-bound and slower than a real phone).
-- The emulator is an exclusive resource: always run it under `--token cpu=x` (this server has no `emulator` token, P0-29), and never start it with `&`.
-- Build the APK first (one Gradle build at a time):
-  `cw-job run --token cpu=x --mem 4G --label "memo-daftar: apk" -- pnpm build:apk debug`
-- A debug dev-client APK needs Metro:
-  `cw-job serve --name memo-daftar-metro -- npx expo start --dev-client --port {port}`, then on the device
-  `adb reverse tcp:8081 tcp:<port>` (or open `memodaftar://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A<port>`; add `&__expo_disable_onboarding=1&__expo_disable_auto_launch=1` to skip the dev menu sheets).
-- For timing (spike, P3 latency) use a **release** build (`pnpm build:apk release`), JS bundled, with
-  `EXPO_PUBLIC_SHOW_DEV=1` to expose the dev screens.
-- A session script runs the emulator, installs, drives `adb`, takes screenshots into `artifacts/screens/`, and shuts
-  the emulator down, all inside one `cw-job run --token cpu=x --mem 3G` job (see
-  `scripts/emu/session.sh` and its `steps-*.sh`).
+Use the [Android setup](../CONTRIBUTING.md#android) with one disposable AVD. Run
+`pnpm build:apk debug x86_64` for an x86_64 emulator, install the APK, reverse port 8081 and run
+`pnpm start`. Open the dev client and connect to `http://127.0.0.1:8081`. From Home, open Settings,
+check About, switch to Arabic and confirm the restart. Check Home, Settings and About in RTL.
+Select dark mode, switch back to English and check that the theme persists.
+
+For local regression timing use `EXPO_PUBLIC_SHOW_DEV=1 pnpm build:apk release x86_64` with bundled
+JS. Emulator timings cannot close R-29. Use release builds for shareable captures and exclude
+uncleared material. A synthetic fixture cannot establish accuracy.
+
+### Optional automation
+
+Prefer the manual steps above on a personal workstation. The Bash helpers assume Python 3, curl,
+an English phone AVD and a single emulator. **They clear app data and change emulator settings.**
+Use only a disposable test AVD. Set `ANDROID_HOME` explicitly (the helpers default to `~/Android/sdk`).
+`scripts/emu/session.sh` uses an existing emulator or boots `AVD` (default `car-emu-phone`).
+`lib.sh` targets `EMU_SERIAL` (default `emulator-5554`) and saves captures under `SHOTS`
+(default `artifacts/screens`). With Metro running, use your own AVD name and port:
+
+```bash
+version=$(node -p "require('./package.json').version")
+AVD=My_Test_AVD METRO_PORT=8081 bash scripts/emu/session.sh scripts/emu/steps-skeleton.sh \
+  "artifacts/memo-daftar-debug-$version-x86_64.apk"
+```
+
+Shared-host scheduling and exclusive emulator rules in [CLAUDE.md](../CLAUDE.md) apply on the
+maintainer’s server only. Historical machine settings such as P0-23 are not contributor prerequisites.
 
 ### Screenshot review
 
@@ -56,7 +68,7 @@ alignment, list order), clipping, font (Quran text in the KFGQPC font with ayah 
 
 Not installed in P0. P3 installs the Maestro CLI under `~/.maestro` (official installer; Java 17 is present), adds
 flows under `.maestro/` (testIDs such as `home-new-round`, `settings-lang-ar`, `type-forgot` are already in place),
-and runs them with `cw-job run --token cpu=x --mem 3G -- maestro test .maestro/`. Flows take
+and runs them with `maestro test .maestro/`. Flows take
 screenshots with `takeScreenshot`, which are read back as above.
 
 ## 5. Backup (P5)

@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # P0 skeleton check: open the dev client against Metro, screenshot Home/Settings/About in English and Arabic.
-# Needs METRO_PORT (from `cw-job serve --name memo-daftar-metro`) and a debug dev-client APK installed.
+# Needs METRO_PORT (usually 8081) and a debug dev-client APK. Clears app data.
 : "${METRO_PORT:?set METRO_PORT to the Metro port}"
 # Without Metro the dev client shows its error screen (black on the software GPU) and the wait below times out.
 metro_up() { curl -sf -m 10 "http://127.0.0.1:$METRO_PORT/status" | grep -q running; }

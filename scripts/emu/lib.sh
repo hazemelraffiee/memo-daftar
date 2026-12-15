@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Helpers for driving the Android emulator with adb. Sourced by scripts/emu/session.sh and step files.
-# Run everything inside ONE cw-job with --token cpu=x (see docs/TESTING.md).
+# See docs/TESTING.md for emulator assumptions and overrides.
 
 ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/sdk}"
 ADB="$ANDROID_HOME/platform-tools/adb"

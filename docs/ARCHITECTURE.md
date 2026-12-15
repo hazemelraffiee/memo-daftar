@@ -113,8 +113,7 @@ fontSize`. Inside it, one nested `<Text onPress>` per word followed by a plain s
 
 - **Dev:** `pnpm build:apk debug` → `scripts/build-apk.sh` runs `expo prebuild --clean --no-install`, then Gradle
   `assembleDebug` with a bounded heap (`-Xmx2g`, 2 workers, Kotlin in-process) for `x86_64` (emulator) by default,
-  copying the APK to `artifacts/`. On this server always via `cw-job` (see CLAUDE.md). Metro runs through
-  `cw-job serve`.
+  copying the APK to `artifacts/`. See [installation and Metro](../CONTRIBUTING.md#android).
 - **Release-like:** `pnpm build:apk release [abis]` — JS bundled, signed with the debug keystore until P6 (real
   signing is described in RELEASE.md).
 - **Fallback:** EAS Build in the cloud (needs the owner's Expo account).

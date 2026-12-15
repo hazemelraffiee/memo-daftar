@@ -7,7 +7,7 @@ import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { currentLanguage, formatNumber } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, radii, spacing } from '@/theme/tokens';
+import { radii, spacing } from '@/theme/tokens';
 
 // Placeholder Home (P3 builds the real one). Also the entry to every skeleton screen.
 export default function Home() {
@@ -32,12 +32,14 @@ export default function Home() {
 
   return (
     <Screen title={t('appName')}>
-      <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View
+        testID="home-hero"
+        style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      >
         <AppText variant="display" weight="bold" testID="home-title">
           {t('appName')}
         </AppText>
         <AppText muted>{t('tagline')}</AppText>
-        <AppText style={[styles.quran, { color: colors.text }]}>{QURAN_SAMPLE}</AppText>
         <AppText variant="caption" muted>
           {t('sampleNumber', { value: formatNumber(6236, lang) })}
         </AppText>
@@ -82,13 +84,8 @@ export default function Home() {
   );
 }
 
-// Al-Fatiha 1:2, aya_text verbatim from KFGQPC hafsData_v2-0 (no-break space + the font's ayah-end glyph),
-// shown to check the Quran font.
-const QURAN_SAMPLE = 'ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ\u00A0\uFC01';
-
 const styles = StyleSheet.create({
   hero: { padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, gap: spacing.sm },
-  quran: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 52, writingDirection: 'rtl' },
   row: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },
   section: { marginTop: spacing.lg },
