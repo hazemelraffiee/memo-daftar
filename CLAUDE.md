@@ -5,8 +5,8 @@ Expo/React Native Android app (iOS later): the listener's notebook for Quran mem
 
 **Read first:** [docs/PLAN.md](docs/PLAN.md) (the contract; **PLAN wins over BRIEF.md**, which is kept as history),
 the latest handoff in [docs/handoff/](docs/handoff/), and [docs/DECISIONS.md](docs/DECISIONS.md). Decide small
-things yourself and log them in DECISIONS; ask the owner (Hazem) only about account/payment steps or changing a
-D-decision.
+things yourself and log them in DECISIONS; ask Hazem before sensitive changes, source approval, account or repository settings, spending or
+changing a D-decision.
 
 ## Code reuse rule
 
@@ -35,7 +35,6 @@ Upgrades: `npx expo install --check` must stay clean; pin exactly; log the bump 
 | `pnpm i18n:check` / `pnpm fonts:verify`      | Message parity / font checksums + licenses                                                          |
 | `pnpm build:apk [debug\|release] [abis]`     | Prebuild + Gradle → `artifacts/memo-daftar-<variant>-<version>-<abis>.apk` (default `debug x86_64`) |
 | `pnpm start`                                 | Metro for the dev client                                                                            |
-| `node scripts/spike/fetch-fixture.mjs [juz]` | Local-only real spike fixture (network; gitignored, never commit — P0-28)                           |
 
 ## Heavy work on this server: always `cw-job`
 
@@ -68,8 +67,22 @@ The box has ~7.6 GB RAM and 4 cores and is shared with other chats.
 - Mistake type ids are stable strings in `src/domain/mistakeTypes.ts`; never rename or reuse.
 - Pure logic in `src/domain` (no React, no IO), unit + property tested. Routes in `src/app` stay thin.
 - Tests next to code in `__tests__/`. RNTL 14: `await render(...)`.
-- Commit in logical steps on `main`, conventional-commit style (`feat:`, `fix:`, `docs:`, `chore:`, `data:`).
+- Commit in logical steps on a fresh topic branch from updated `origin/main`, conventional-commit style (`feat:`, `fix:`, `docs:`, `chore:`, `data:`).
   Never commit APKs, keystores, `.env*` or generated native folders.
+
+## Pull requests (including owner changes)
+
+- Review every outgoing commit and run `pnpm gate` before pushing. Push only the named topic
+  (`git push origin HEAD:refs/heads/<topic>`). Never push main, force, publish old history or bulk-push.
+- Open a PR to main. Sync with main and repeat checks after changes. CI also runs the four synthetic
+  [data checks](docs/handoff/P1.md#integration-status). Resolve conversations and require GitHub
+  Actions `gate` on the current revision. Routine green PRs may merge. No dependency automerge.
+- Follow [accuracy review](docs/QURAN-REVIEW.md) even on owner PRs. Before any real input, excerpt or
+  derived asset enters a pushed ref, document rights and get explicit per-source approval from Hazem.
+  Use synthetic inputs only until then. Never publish the retired API fixture.
+- CODEOWNERS routes requests. Zero blanket approvals does not waive sensitive review. If the check
+  breaks, repair it through a PR. Escalate a lockout to Hazem for separate authorization, record any
+  emergency settings change, restore and reverify protections and review affected commits afterward.
 
 ## Gotchas
 

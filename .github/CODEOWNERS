@@ -1,0 +1,18 @@
+# Route sensitive changes without requesting review on every translation.
+/data/ @hazemelraffiee
+/assets/data/ @hazemelraffiee
+/assets/fonts/ @hazemelraffiee
+/scripts/data/ @hazemelraffiee
+/scripts/spike/ @hazemelraffiee
+/scripts/verify-fonts.mjs @hazemelraffiee
+/src/data/ @hazemelraffiee
+/src/dev/ @hazemelraffiee
+/src/app/(dev)/ @hazemelraffiee
+/src/app/round/ @hazemelraffiee
+/src/components/AppText.tsx @hazemelraffiee
+/src/theme/tokens.ts @hazemelraffiee
+/plugins/ @hazemelraffiee
+/.github/ @hazemelraffiee
+/docs/DATA-*.md @hazemelraffiee
+/docs/MUTASHABIHAT.md @hazemelraffiee
+/docs/QURAN-REVIEW.md @hazemelraffiee
