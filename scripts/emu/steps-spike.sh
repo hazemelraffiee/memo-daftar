@@ -15,7 +15,7 @@ W=$((LX2 - LX1)); H=$((LY2 - LY1))
 TYPES=(forgot wrong_word skipped vowel tajweed hesitation mutashabih)
 
 # tap_at <fx> <fy> (fractions of the list box, in per-mille)
-tap_at() { adb_ shell input tap $((LX1 + W * $1 / 1000)) $((LY1 + H * $2 / 1000)); }
+tap_at() { adb_ shell input tap $((LX1 + W * 10#$1 / 1000)) $((LY1 + H * 10#$2 / 1000)); }
 
 # Round 1: single-word select + mark, spread over the visible text.
 i=0
