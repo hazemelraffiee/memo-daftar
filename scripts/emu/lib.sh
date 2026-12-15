@@ -62,16 +62,34 @@ tap_node() {
 tap_id() { tap_node resource-id "$1" "${2:-20}"; }
 tap_text() { tap_node text "$1" "${2:-20}"; }
 
-# The software-GPU emulator is slow enough to raise "isn't responding" dialogs for system processes; they cover the
-# app and hide it from uiautomator. Tap "Wait" whenever one shows up.
-dismiss_anr() {
-  local xy
-  xy="$(node_center resource-id android:id/aerr_wait)"
-  if [ -n "$xy" ]; then
-    # shellcheck disable=SC2086
-    adb_ shell input tap $xy
-    log "dismissed an ANR dialog"
-  fi
+# Windows that cover the app and hide it from uiautomator (it dumps only the top window), cleared with one dump:
+# - "isn't responding" dialogs for system processes (the software-GPU emulator is that slow): tap "Wait";
+# - the dev client's onboarding sheet: tap "Continue";
+# - the dev menu sheet the dev client opens on first launch: press Back.
+dismiss_overlays() {
+  local act
+  act="$(ui_dump | python3 -c '
+import re, sys
+xml = sys.stdin.read()
+def center(attr, value):
+    for node in re.findall(r"<node [^>]*>", xml):
+        a = re.search(attr + r"=\"([^\"]*)\"", node)
+        if a and a.group(1) == value:
+            x1, y1, x2, y2 = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", node).groups())
+            return f"{(x1 + x2) // 2} {(y1 + y2) // 2}"
+wait = center("resource-id", "android:id/aerr_wait")
+cont = center("text", "Continue")
+if wait: print("anr", wait)
+elif cont: print("continue", cont)
+elif re.search(r"text=\"Runtime version: ", xml) and center("text", "Go home"): print("devmenu")
+')"
+  # shellcheck disable=SC2086
+  case "$act" in
+    anr\ *) adb_ shell input tap ${act#anr } && log "dismissed an ANR dialog" ;;
+    continue\ *) adb_ shell input tap ${act#continue } && log "tapped Continue (dev client onboarding)" ;;
+    devmenu) adb_ shell input keyevent 4 && log "closed the dev menu" ;;
+  esac
+  return 0
 }
 
 # wait_node <attr> <value> [tries]
@@ -79,7 +97,7 @@ wait_node() {
   local tries="${3:-30}"
   for _ in $(seq "$tries"); do
     [ -n "$(node_center "$1" "$2")" ] && return 0
-    dismiss_anr
+    dismiss_overlays
     sleep 1
   done
   log "timeout waiting for $1=$2"

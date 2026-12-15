@@ -9,16 +9,9 @@ adb_ shell pm clear "$APP_ID" >/dev/null
 adb_ shell am start -a android.intent.action.VIEW \
   -d "memodaftar://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081" "$APP_ID" >/dev/null
 
-# The first bundle on a cold Metro can take minutes on this box. The dev client's onboarding sheet ("Continue") and
-# system ANR dialogs sit in their own windows and hide the app from uiautomator, so clear them while waiting.
-ready=""
-for _ in $(seq 150); do
-  if [ -n "$(node_center resource-id home-new-round)" ]; then ready=1; break; fi
-  if [ -n "$(node_center text Continue)" ]; then tap_text Continue 1; sleep 2; fi
-  dismiss_anr
-  sleep 1
-done
-[ -n "$ready" ] || { log "timeout waiting for home-new-round"; exit 1; }
+# The first bundle on a cold Metro can take minutes on this box; wait_node clears the dev client's sheets and system
+# ANR dialogs meanwhile (dismiss_overlays in lib.sh).
+wait_node resource-id home-new-round 150 || exit 1
 sleep 2
 shot en-home
 tap_id home-settings
