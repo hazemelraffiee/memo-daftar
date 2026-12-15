@@ -78,3 +78,63 @@ Driven by `scripts/emu/steps-spike.sh`. Runs 2026-12-15 (d0e60833, 3f411986).
     even then they are noisy (6 vs 26 fps across runs).
   - Sample sizes are small (an emulator automation run). A real-device check of tap latency and scrolling is in the P1
     acceptance list.
+
+## 2026-12-15 — Hazem’s post-P0 interview
+
+[Next steps](handoff/NEXT-STEPS.md) supersede the sequence in the P0 handoff and the conflicting proposals in
+OPEN-SOURCE-PLAN. PLAN remains binding. **No D-decision changed.**
+
+### Execution and ownership
+
+- Run P0.5 and P1 in parallel as **two attended chains of focused chats**. Use separate worktrees and coordinate
+  shared files. Routine green changes can merge without a phase review. Pause before sensitive changes, source
+  approvals, account settings, payments or changes to D-decisions. Keep phase handoffs, local gates and CI.
+- Hazem initially reviews agent changes affecting Hafs text, segmentation, mapping, rendering, fonts, checksums
+  and Arabic notes. Record his comparison and approval on the final diff. Defer the independent second-person
+  requirement in OPEN-SOURCE-PLAN §4 until a qualified reviewer is available. No reviewer has been named.
+- Use local builds. No new accounts or spending authorized. EAS remains optional. Play enrollment, final name
+  and signing stay in P6.
+- From this commit use repo-local Hazem Elraffiee <16277571+hazemelraffiee@users.noreply.github.com> (P0-24).
+  Leave published authorship and global Git settings unchanged. With Hazem’s approval, deleted the local
+  `backup/pre-p0-28` ref after verifying origin had only `main` at local `35d5b1e` and neither the fixture path
+  nor its blob was reachable from that tip. This was branch deletion only. Never publish the old history.
+
+### P0.5 decisions
+
+- Hazem will supply a tested project alias for security fallback, privacy and conduct, plus a consenting independent
+  alternate for complaints involving him. Both are pending. Do not infer consent from Git email or publish placeholders.
+  Use GitHub private vulnerability reporting once enabled and tested.
+- At inspection, Issues was on, Discussions off, no topics or rulesets were present, main was unprotected and
+  private reporting and Dependabot security updates were off. The attended P0.5 agent will show the proposed
+  settings to Hazem, obtain his review and Browser Access as needed, then apply and verify. Enable private reporting,
+  Dependabot alerts and security updates without dependency automerge.
+- Keep existing labels and add `needs-triage`, `quran-data`, `release-blocker`, `i18n`, `rtl`, `dependencies`.
+  About will read “Offline Android notebook for Quran memorization rounds · دفتر الحفظ للتسميع والمراجعة”.
+  Topics are `quran`, `hifz`, `tasmee`, `arabic`, `rtl`, `android`, `react-native`, `expo`, `typescript`, `offline-first`.
+- After this direct docs push, move to PRs including owner changes. Observe Actions `gate` on a PR and update
+  CLAUDE.md before enforcement. Require that check and resolved conversations, zero blanket approvals, no force
+  pushes or branch deletion. Test both passing and failing PRs. Sensitive review remains manual.
+
+### P1 decisions and evidence
+
+- **Full scope, separate approval per source.** Implement tooling with synthetic inputs while investigating
+  explicitly licensed Hafs alternatives. Before any real data enters public Git (including PRs), record terms
+  and obtain Hazem’s approval for its specific uses and accuracy. Quranpedia can proceed independently.
+  Combined outputs require clearance of every input. No runtime download, API fixture or private predecessor code.
+- **KFGQPC hafsData v2.0 is not approved.** The [publisher’s developer section](https://qurancomplex.gov.sa/#apps)
+  describes application use and lists JSON and SQL, with the platform marked “coming soon”. The package review
+  in DATA-SOURCES found a changelog only. No explicit grant was verified for raw redistribution in Git or forks,
+  offline database distribution, transformation into word indexes or derived outputs. Required attribution is
+  unresolved. Credit the publisher and preserve provenance, but do not infer permission from credit, a mirror or
+  the separate font EULA. Include screenshots and excerpts in the review. Remove the existing Home 1:2 sample
+  in P0.5 pending clearance, with ordinary UI copy and no history rewrite.
+- [Tanzil’s text terms](https://tanzil.net/docs/Text_License) allow verbatim distribution, prohibit text changes
+  and require source credit, link and copyright notice. Evaluate [Uthmani encoding](https://tanzil.net/docs/Uthmani),
+  marker fidelity, font coverage and derived uses before proposing a switch. Tanzil remains a cross-check.
+  D-15 still specifies KFGQPC. A substitute needs an explicit owner decision and contract review.
+- [Quranpedia’s 2026-12-12 license](https://quranpedia.net/dumps/LICENSE.md) allows free in-app use. Downloadable
+  republication, even partial, requires a Quranpedia.net link and dump version. Keep copies current, check
+  exclusions and third-party fields, retain credits alongside exports and follow DATA-SOURCES §3.
+- **Emulators only.** This supersedes the P0 spike’s planned P1 phone run. Compare release first render, scroll
+  and selection/mark latency for regressions. Software GPU timings cannot establish device performance.
+  Keep D-18 and R-29. Continue development with the mid-range phone < 100 ms criterion explicitly open in P3.
