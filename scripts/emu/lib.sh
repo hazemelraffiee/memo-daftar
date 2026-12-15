@@ -65,7 +65,8 @@ tap_text() { tap_node text "$1" "${2:-20}"; }
 # Windows that cover the app and hide it from uiautomator (it dumps only the top window), cleared with one dump:
 # - "isn't responding" dialogs for system processes (the software-GPU emulator is that slow): tap "Wait";
 # - the dev client's onboarding sheet: tap "Continue";
-# - the dev menu sheet the dev client opens on first launch: press Back.
+# - the dev menu sheet the dev client opens on first launch: tap the scrim above it (not Back: if the sheet is
+#   already closing, Back leaves the app; a tap there lands on the app's header and does nothing).
 dismiss_overlays() {
   local act
   act="$(ui_dump | python3 -c '
@@ -87,8 +88,9 @@ elif re.search(r"text=\"Runtime version: ", xml) and center("text", "Go home"): 
   case "$act" in
     anr\ *) adb_ shell input tap ${act#anr } && log "dismissed an ANR dialog" ;;
     continue\ *) adb_ shell input tap ${act#continue } && log "tapped Continue (dev client onboarding)" ;;
-    devmenu) adb_ shell input keyevent 4 && log "closed the dev menu" ;;
+    devmenu) adb_ shell input tap 540 150 && log "closed the dev menu" ;;
   esac
+  [ -z "$act" ] || sleep 3
   return 0
 }
 
