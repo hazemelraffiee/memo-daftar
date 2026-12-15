@@ -1,10 +1,8 @@
 # Data sources, licenses and attribution
 
-Every third-party file the repo or the app contains, with where it came from and under what terms. The app makes
-**no network requests**: everything is fetched once at build time by a script and committed, but only after
-its redistribution terms are recorded here.
-
-Status column: **in repo** = committed now; **P1** = fetched and committed by the P1 data pipeline.
+The app stays offline. **P1** indicates planned or evaluated inputs, not permission to publish.
+Third-party material retains its own terms. See the [owner decisions](DECISIONS.md) and the scope below.
+No source bytes, excerpts or derived data accompany this review.
 
 ## 1. Fonts
 
@@ -35,7 +33,7 @@ Status column: **in repo** = committed now; **P1** = fetched and committed by th
 
 Primary source changed on 2026-12-15 from the quran.com API to KFGQPC's own data (DECISIONS P0-28).
 
-### KFGQPC `hafsData_v2-0` — primary (P1)
+### KFGQPC `hafsData_v2-0` — D-15 target, publication blocked
 
 - Publisher: King Fahd Glorious Quran Printing Complex, the same publisher and encoding as the Quran font.
   `UthmanicHafs_v2-0.zip`, mirror `https://cdn.quran.ws/KFGQPC/resources/quran-dev/uthmanic-hafs/UthmanicHafs_v2-0.zip`
@@ -47,12 +45,17 @@ Primary source changed on 2026-12-15 from the quran.com API to KFGQPC's own data
   identical to our v2.2) and a Word/PDF Mushaf.
 - Checked 2026-12-15: every code point of every `aya_text` is in the v2.2 font's cmap (the font lacks U+0622, which
   the data never uses); ayah-end glyphs go up to U+FD1D (2:286).
-- **License: not stated in the package** (the `read.me` is a changelog). P1 step 1 is to find and record the
-  KFGQPC terms for this data, then ask the owner to approve committing it. Until then nothing from it is committed
-  except hashes and the single sample ayah 1:2 on the Home screen.
-- Words: P1 derives word boundaries from `aya_text`. That conflicts with "never split on whitespace" for the
-  embedded-space cases (2:181 and the others under Gotchas), so P1 lists the exceptions explicitly, tests them, and
-  records the result in DECISIONS.
+- **Rights review, 2026-12-15.** The [Complex’s developer section](https://qurancomplex.gov.sa/#apps)
+  describes software use and lists JSON and SQL. The archive's `read.me` is a changelog.
+  Neither establishes the permission needed for public Git and forks, offline redistribution as SQLite,
+  offsets and similarity processing, mark snapshots in backups, excerpts or screenshots. Hold all of these.
+  Seek written coverage for each use and required notices from the Complex. Credit the Complex and version
+  if cleared. The mirror and §1 font EULA confer no demonstrated data rights.
+- Rechecked the zip hash above. Extracted `hafsData_v2-0.json` SHA-256
+  `d2960b3217962e7e4252abdcece67bea3d6b48271e4cd3af45bbbb2dd5c872ca`.
+  **Separator exception** to the usual layout above: 6,235 rows have U+00A0 immediately before the marker,
+  but 2:286 has U+0020. All 6,236 final code points agree with the documented numbering.
+  Preserve separators and markers in place. Never use the formula to render them.
 
 ### quran.com API v4 — not used
 
@@ -70,10 +73,45 @@ Primary source changed on 2026-12-15 from the quran.com API to KFGQPC's own data
 
 ### Tanzil Uthmani v1.1 — cross-check only (P1)
 
-- `https://tanzil.net/download/` (Uthmani, XML). License CC BY 3.0; keep its copyright block intact in the raw
-  file. Attribution: the exact copyright block from the downloaded file
-  ("Tanzil Quran Text (Uthmani, Version 1.1) … License: Creative Commons Attribution 3.0 … https://tanzil.net"), copied
-  here verbatim by P1.
+- [Publisher download](https://tanzil.net/download/) on 2026-12-15, XML, `quranType=uthmani`,
+  `marks=true&sajdah=true&rub=true`, no extended options. 1,529,912 bytes, SHA-256
+  `33f4113df84c1bab0ee2eb69616139fda619bdd56fc163a72532daaf0431bf57`.
+- [Text license](https://tanzil.net/docs/Text_License) and embedded notice identify CC BY 3.0 and explicitly
+  require unchanged text. Verbatim raw redistribution and app use are described. Keep the entire downloaded
+  copyright block with copies and reproduce it in derived or substantial files, identify Tanzil Project and
+  link [Tanzil](https://tanzil.net/) for updates. No inference of permission to rewrite, normalize, combine
+  markers, distribute skeletons or publish standalone excerpts, screenshots or snapshot exports without
+  resolving those conditions. Hazem authorized accepting the terms for **local comparison only**.
+- [Encoding notes](https://tanzil.net/docs/Uthmani) distinguish standard tanween from the font-specific
+  extended option. All tested verse characters have cmap entries, but only 78 of 6,236 bodies match.
+  No KFGQPC terminal glyphs or U+06DD. XML indexes cannot supply verbatim display markers (A-2).
+
+### Quranpedia Hafs, separate from the notes in §3
+
+- [Mushaf 1](https://quranpedia.net/dumps/mushafs-1.json.gz), identified in the file as Hafs from Asim,
+  dump 2026-12-12, 414,978 bytes, SHA-256
+  `c2918860b6e892a432b3c63b512fc606266b96ace356e1fa49f7519cc5049ece` matches the manifest.
+  Exclude the separate index. Its download was 3,674 bytes against 3,673 expected and failed SHA-256.
+- §3 terms cover the publisher’s own data, including app use and credited dataset redistribution.
+  No blanket clearance for third-party fields, alterations, standalone excerpts or screenshots.
+  Treat exported data as republication. **No owner approval for this input or its metadata.**
+- All 6,236 separate markers and page numbers match KFGQPC. The file lacks the original contiguous
+  separator sequence. 3,582 bodies differ, and 3,518 contain at least one of U+08F0–U+08F2 outside
+  the pinned cmap. Juz’ 4 and 11 begin at 3:93 and 9:93 versus KFGQPC 3:92 and 9:94.
+
+### Contract review · 2026-12-15
+
+For each alternative, checked all surah/ayah keys in sequence against the JSON, compared decoded text
+without normalization to the KFGQPC body (exclude only its final separator and marker for this comparison),
+and tested character membership against the unmodified v2.2 font via `fc-query`. Coverage cannot prove shaping.
+
+- **D-15, A-1…A-3** stay unchanged. Only the target provides the required original bytes and markers
+  together with complete cmap coverage. Neither substitute qualifies. Never patch text or the font.
+- **A-4, A-5** apply regardless of source. Use UI fonts for notes. Version every mark and preserve its
+  exact snapshot. Even a backup excluding the shipped database may contain text (R-51/52).
+- **A-6** remains open for all candidates. Each has 114 surahs and 6,236 ayat. None of these comparisons
+  establishes reviewed word boundaries, 77,429 words or a reproducible database checksum. Test synthetic
+  inputs until cleared. Check metadata rights independently. Combined outputs need every input approved.
 
 ### Counts to assert
 
@@ -101,22 +139,36 @@ quarter and page starts exactly once and in order.
 - Measured: 2,102 ayat covered, 4,307 entries, 1,349 unique groups (note + ayah set), sizes 1–16; every entry has an
   Arabic note. `info.id` appears to be the global ayah index (1:1 → 1, 27:30 → 3189); P1 verifies this against our
   `ayah` table and fails the build on any mismatch.
-- License: `https://quranpedia.net/dumps/LICENSE.md` (version 2026-12-12). Free to use inside apps without
-  attribution; **republishing the data as a downloadable dataset requires crediting Quranpedia.net with a link and
-  the dump version.** Because this public repo commits the raw file, the credit appears in the README, here, and in
-  the app's About screen (`settings:credits.creditQuranpedia`, version constant `QURANPEDIA_DUMP_VERSION` in
-  `src/data/sources.ts`).
-- Required credit text: **"Mutashabihat data: Quranpedia.net (https://quranpedia.net), dump version 2026-12-12."**
-- Build: dedupe into `mutashabih_group` + `mutashabih_group_ayah`; strip HTML to plain text (keep line breaks); drop
-  images/youtube/websites.
+- On 2026-12-15 the compressed bytes matched the [manifest](https://quranpedia.net/dumps/manifest.json).
+  [License](https://quranpedia.net/dumps/LICENSE.md) version 2026-12-12, SHA-256
+  `014a94a56b94de4ecb0814bb947fba4d638fcd234874f7c9afffe2dea9f5f437`.
+  In-app use is free without mandatory attribution. Downloadable republication in whole or part
+  (treat Git, forks, SQLite and data exports this way) requires source link and dump version.
+  Maintain current copies and verify accuracy. No warranty. Use this credit alongside any cleared
+  extract, in README and About, and with any future approved exports:
+  **Mutashabihat data: [Quranpedia.net](https://quranpedia.net), dump version 2026-12-12.**
+- **Owner scope**: prepare only notes and numeric references for credited public Git and offline use.
+  Before any push, obtain Hazem’s accuracy and final diff approval. Hold raw distribution, screenshots,
+  standalone excerpts and exports. The terms do not expressly discuss screenshots or editorial rewriting.
+  Limit processing to faithful plain-text formatting and grouping per [MUTASHABIHAT §2](MUTASHABIHAT.md).
+- Checked all 4,307 entries. Keep `data[].surah`, `ayah`, `similar[].notes` and the reference fields
+  `ayahs[].info.{id,surah_id,number}`, `ayah_ids` and `ayah_to_number` for range validation.
+  32 references span multiple ayat. Verify every ID and range before settling group membership.
+  Raw note plus sorted unique info IDs gives 1,349 groups before final mapping and formatting checks.
+  Drop nested text, font, markers, other metadata, images (3,084 entries), YouTube (1,553) and websites.
+  No morphology or syntax needed. Those have separate Corpus GPL and Treebank MIT terms respectively.
+  Exclude translations, modern works and any doubtful third-party quotations pending rights review.
+- Manifest removals concern books. No book imports here. The [change feed](https://quranpedia.net/api/v1/changes?since=2026-12-12)
+  reported no changes or removals through 2026-12-15 18:36 UTC. It has no separate similar list,
+  so also compare the dump hash directly.
 
 ### Refresh procedure
 
 1. Read `https://quranpedia.net/dumps/manifest.json`; note the new `similar` version and the `removed_books` notice
    (concerns books, but re-check that `similar` is unaffected).
-2. Optionally list changes with `https://quranpedia.net/api/v1/changes?since=2026-12-12`.
+2. Before distribution, check changes with `https://quranpedia.net/api/v1/changes?since=2026-12-12`.
 3. Re-check `LICENSE.md` for changes.
-4. Download, update the hash and version here, in `src/data/sources.ts` and in README; rebuild `quran.db`; run
+4. Download privately, repeat the rights and owner review, then update the hash and version here, in `src/data/sources.ts` and in README; rebuild `quran.db`; run
    `mutashabih:verify`; commit as one change ("data: Quranpedia similar <version>").
 
 ### Not used
@@ -126,7 +178,7 @@ confirmed license.
 
 ## 4. Computed similarity (P1) — our own
 
-Derived at build time from the word data (MUTASHABIHAT.md §3). No third-party license involved.
+Derived at build time from the word data (MUTASHABIHAT.md §3). Review processing and distribution rights for the underlying text before shipping any output.
 
 ## 5. Images
 

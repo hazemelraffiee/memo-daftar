@@ -138,3 +138,12 @@ OPEN-SOURCE-PLAN. PLAN remains binding. **No D-decision changed.**
 - **Emulators only.** This supersedes the P0 spike’s planned P1 phone run. Compare release first render, scroll
   and selection/mark latency for regressions. Software GPU timings cannot establish device performance.
   Keep D-18 and R-29. Continue development with the mid-range phone < 100 ms criterion explicitly open in P3.
+
+### 2026-12-15 — P1 source review with Hazem
+
+- Keep D-15 and A-1…A-6. No real Hafs publication. KFGQPC rights remain unresolved. Hazem authorized
+  Tanzil terms acceptance and download for local comparison only. Quranpedia Mushaf 1 is also excluded.
+  Use synthetic inputs. See [measurements and terms](DATA-SOURCES.md#contract-review--2026-12-15).
+- Quranpedia similar 2026-12-12 only: prepare a credited notes and references extract for Git and offline use.
+  Hazem must review accuracy and the final diff before publication. No raw dump, nested text, media,
+  standalone excerpts, screenshots or exports approved. This review PR contains documentation only.
