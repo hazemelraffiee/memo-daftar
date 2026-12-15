@@ -62,11 +62,24 @@ tap_node() {
 tap_id() { tap_node resource-id "$1" "${2:-20}"; }
 tap_text() { tap_node text "$1" "${2:-20}"; }
 
+# The software-GPU emulator is slow enough to raise "isn't responding" dialogs for system processes; they cover the
+# app and hide it from uiautomator. Tap "Wait" whenever one shows up.
+dismiss_anr() {
+  local xy
+  xy="$(node_center resource-id android:id/aerr_wait)"
+  if [ -n "$xy" ]; then
+    # shellcheck disable=SC2086
+    adb_ shell input tap $xy
+    log "dismissed an ANR dialog"
+  fi
+}
+
 # wait_node <attr> <value> [tries]
 wait_node() {
   local tries="${3:-30}"
   for _ in $(seq "$tries"); do
     [ -n "$(node_center "$1" "$2")" ] && return 0
+    dismiss_anr
     sleep 1
   done
   log "timeout waiting for $1=$2"

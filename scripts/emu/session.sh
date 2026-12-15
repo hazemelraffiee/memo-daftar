@@ -50,6 +50,7 @@ log "booted: $(adb_ shell getprop ro.build.version.release | tr -d '\r'), locale
 adb_ shell settings put global window_animation_scale 0
 adb_ shell settings put global transition_animation_scale 0
 adb_ shell settings put global animator_duration_scale 0
+adb_ shell settings put global hide_error_dialogs 1 || true
 adb_ shell input keyevent 82 || true
 
 if [ -n "$APK" ]; then
