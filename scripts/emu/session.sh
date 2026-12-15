@@ -16,6 +16,13 @@ source scripts/emu/lib.sh
 
 EMU_PID=""
 cleanup() {
+  local rc=$?
+  if [ "$rc" -ne 0 ] && "$ADB" devices | grep -q '^emulator-'; then
+    log "failed (exit $rc): saving fail.png, fail-ui.xml and fail-logcat.txt in $SHOTS"
+    shot fail || true
+    ui_dump >"$SHOTS/fail-ui.xml" 2>/dev/null || true
+    adb_ logcat -d -t 400 >"$SHOTS/fail-logcat.txt" 2>/dev/null || true
+  fi
   if [ -n "$EMU_PID" ] && kill -0 "$EMU_PID" 2>/dev/null; then
     log "shutting down emulator"
     adb_ emu kill >/dev/null 2>&1 || true
