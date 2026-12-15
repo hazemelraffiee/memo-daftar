@@ -1,0 +1,28 @@
+name: Feature request / اقتراح ميزة
+description: Discuss a change before coding / ناقش التغيير قبل البدء بالبرمجة
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional examples only. / استخدم أمثلة خيالية فقط.
+        [Roadmap / خطة التطوير](https://github.com/hazemelraffiee/memo-daftar/blob/main/docs/ROADMAP.md)
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does the listener or reciter face? / ما المشكلة التي تواجه المُسمّع أو الحافظ؟
+      description: Give an example. / اذكر مثالًا.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Current workaround and proposed change / الحل الحالي والتغيير المقترح
+  - type: input
+    id: roadmap
+    attributes:
+      label: Related plans or issues / خطط أو بلاغات ذات صلة
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact on privacy and offline use / الأثر على الخصوصية والعمل دون اتصال

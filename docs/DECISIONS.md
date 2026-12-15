@@ -186,3 +186,14 @@ diff SHA-256 `5263e641d1767d2b4896fd2b5011a4c988efc7fd790d739fec7fc737cd4fe7aa` 
 local builds against the frozen digest. The orchestrator approved a topic PR and merge after green CI.
 P1 can merge first. P0.5 step 3 owns the four data checks listed in the [handoff](handoff/P1.md#integration-status).
 This decision covers no real source, mapping or release checksum.
+
+### 2026-12-15 — P0.5 reporting under delegated authority
+
+- The orchestrator, acting under Hazem’s delegation, approved publication with GitHub private
+  vulnerability reporting for security. The reporting setting and all six agreed labels were verified
+  before activating forms. Numbered filenames put accuracy first in the issue chooser.
+- Defer the monitored project alias and consenting independent alternate. Neither is confirmed.
+  GitHub’s Report abuse route covers platform violations only. There is no private project channel
+  for other conduct complaints. Revisit these gaps before claiming full contact coverage.
+- Remove the obsolete Home sample reference from the LICENSE appendix. Terms are unchanged.
+  These decisions do not change the interim accuracy review requirements or authorize real data.

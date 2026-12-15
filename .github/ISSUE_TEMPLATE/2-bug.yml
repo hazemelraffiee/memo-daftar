@@ -1,0 +1,40 @@
+name: Bug / خلل
+description: Report an app problem / أبلغ عن مشكلة في التطبيق
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Quran accuracy / دقة النص والبيانات](https://github.com/hazemelraffiee/memo-daftar/issues/new?template=1-quran-data.yml) · [Private security reports / الإبلاغ الخاص عن الثغرات](https://github.com/hazemelraffiee/memo-daftar/security/policy)
+
+        Public report. Use fictional examples. Never attach backups, credentials or personal data.
+        البلاغ علني. استخدم أمثلة خيالية ولا ترفق نسخًا احتياطية أو بيانات دخول أو معلومات شخصية.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and how often it happens / خطوات تكرار الخلل ومدى تكراره
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior / ما توقّعت وما حدث
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Version and build source / الإصدار ومصدر التطبيق
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version / الجهاز وإصدار أندرويد
+  - type: input
+    id: interface
+    attributes:
+      label: Language, layout direction and theme / اللغة واتجاه الواجهة والمظهر
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional redacted evidence / أدلة بعد إخفاء البيانات (اختياري)
+      description: Omit Quran text, private details and unlicensed material. / احذف النص القرآني والبيانات الخاصة وأي مادة غير مرخّصة.

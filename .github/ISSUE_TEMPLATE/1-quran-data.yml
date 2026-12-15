@@ -1,0 +1,55 @@
+name: Quran text or data error / خطأ في النص القرآني أو البيانات
+description: Report a suspected Hafs, display or reference problem / بلّغ عن خطأ محتمل في رواية حفص أو العرض أو الإحالات
+labels: [quran-data, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Arabic or English. A reference and short description are enough. Please do not copy scripture, suggest replacement text or attach private data.
+        يكفي ذكر الموضع ووصف المشكلة بالعربية أو الإنجليزية. لا تنسخ النص القرآني ولا تقترح نصًا بديلًا ولا ترفق بيانات خاصة.
+        [Private security reports / الإبلاغ الخاص عن الثغرات](https://github.com/hazemelraffiee/memo-daftar/security/policy)
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category / الفئة
+      options:
+        - Text / النص
+        - Diacritics / التشكيل
+        - Marker or number / علامة أو رقم
+        - Shaping or display / الخط أو العرض
+        - Word segmentation / تقسيم الكلمات
+        - Boundary / حدود المقاطع
+        - Similar-ayah link / رابط آية متشابهة
+        - Editorial note / ملاحظة توضيحية
+        - Other or unsure / غير ذلك أو غير متأكد
+  - type: input
+    id: location
+    attributes:
+      label: Surah, ayah and word position if known / رقم السورة والآية وموضع الكلمة إن عُرف
+      description: Include any related reference or give the screen if unsure. / أضف الموضع المرتبط أو اسم الشاشة إن لم تعرف الموضع.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Screen, what you saw and what you expected / الشاشة وما ظهر وما توقّعت
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Authoritative Hafs edition or link / طبعة حفص المعتمدة أو رابطها
+  - type: input
+    id: versions
+    attributes:
+      label: App build and data version / إصدار التطبيق والبيانات
+      description: Unknown is fine. / يمكن كتابة «غير معروف».
+  - type: input
+    id: display
+    attributes:
+      label: Device, Android, UI language and font size / الجهاز وإصدار أندرويد ولغة الواجهة وحجم الخط
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional redacted crop / صورة مقتصّة بعد إخفاء البيانات (اختياري)
+      description: Only share permitted UI details. Hide scripture, notes and personal information. / شارك ما يُسمح بنشره فقط وأخفِ النص القرآني والملاحظات والبيانات الشخصية.

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Private vulnerability report / إبلاغ خاص عن ثغرة
+    url: https://github.com/hazemelraffiee/memo-daftar/security/advisories/new
+    about: Keep security details private. / لا تنشر تفاصيل الثغرات علنًا.
+  - name: Conduct / السلوك
+    url: https://github.com/hazemelraffiee/memo-daftar/blob/main/CODE_OF_CONDUCT.md
+    about: GitHub handles platform violations only. / تنظر المنصة في مخالفات قواعدها فقط.
+  - name: Contribute / المساهمة
+    url: https://github.com/hazemelraffiee/memo-daftar/blob/main/CONTRIBUTING.md
+    about: Use a blank issue for translation or accessibility suggestions. / استخدم بلاغًا فارغًا لاقتراحات الترجمة أو إمكانية الوصول.
