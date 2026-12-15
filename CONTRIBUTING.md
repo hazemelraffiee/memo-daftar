@@ -14,7 +14,9 @@ suggestion, name the screen and propose a replacement in Arabic or English. No i
 For testing, try the [emulator walkthrough](docs/TESTING.md#3-android-emulator). Small fixes are welcome.
 Discuss features first against the [plan](docs/PLAN.md) and [roadmap](docs/ROADMAP.md).
 
-Use [the reporting links](README.md#help--المساعدة) for accuracy and security concerns. Never post
+Follow the [code of conduct · قواعد السلوك](CODE_OF_CONDUCT.md).
+Use [private security reporting · الإبلاغ الخاص عن الثغرات](SECURITY.md) or the
+[accuracy form · بلاغ دقة النص](https://github.com/hazemelraffiee/memo-daftar/issues/new?template=1-quran-data.yml). Never post
 private details, backups or vulnerability reports publicly. For accuracy issues give the reference
 and app version without quoting the text or uploading images.
 
@@ -113,7 +115,7 @@ CommonJS plugins in `plugins/`. Keep generated `android/` and `ios/` out of Git.
 ## Accuracy and permissions
 
 Follow [A-1 through A-6](docs/PLAN.md#4-accuracy-rules-non-negotiable) and the
-[owner’s review policy](docs/DECISIONS.md#execution-and-ownership). Never normalize or split display
+[accuracy review guide](docs/QURAN-REVIEW.md). Never normalize or split display
 text, edit font files or translate source notes. Reserve the Quran font for Quran text.
 Use synthetic examples only. Before pushing any real source, excerpt, derived data or screenshot,
 record rights for each use in [DATA-SOURCES](docs/DATA-SOURCES.md) and obtain Hazem’s explicit approval

@@ -169,3 +169,14 @@ OPEN-SOURCE-PLAN. PLAN remains binding. **No D-decision changed.**
   distractors, 0.6 found 565 without distractors, and 0.7 found 377 without distractors.
   Checked synthetic pairs starting at gids 1, 11, 13, 15 and 1507. The cutoff retained 8/13
   shared tokens and rejected 7/13. Repeat tuning and sample review on cleared inputs before release.
+
+### 2026-12-15 — P0.5 reporting under delegated authority
+
+- The orchestrator, acting under Hazem’s delegation, approved publication with GitHub private
+  vulnerability reporting for security. The reporting setting and all six agreed labels were verified
+  before activating forms. Numbered filenames put accuracy first in the issue chooser.
+- Defer the monitored project alias and consenting independent alternate. Neither is confirmed.
+  GitHub’s Report abuse route covers platform violations only. There is no private project channel
+  for other conduct complaints. Revisit these gaps before claiming full contact coverage.
+- Remove the obsolete Home sample reference from the LICENSE appendix. Terms are unchanged.
+  These decisions do not change the interim accuracy review requirements or authorize real data.

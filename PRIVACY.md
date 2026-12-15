@@ -15,7 +15,9 @@ Last updated: 2026-12-15
 - **Deleting data:** delete a profile in the app, clear the app's storage, or uninstall the app.
 - Children: the app is suitable for all ages and collects nothing from anyone.
 
-Questions: open an issue at https://github.com/hazemelraffiee/memo-daftar/issues.
+Ask only general questions in [public issues](https://github.com/hazemelraffiee/memo-daftar/issues).
+Never post personal information or backups. There is no confirmed private project mailbox.
+For vulnerabilities, use [private security reporting](SECURITY.md).
 
 ---
 
@@ -25,3 +27,6 @@ Questions: open an issue at https://github.com/hazemelraffiee/memo-daftar/issues
 الإعدادات) يُحفظ على جهازك فقط. لا حسابات، ولا إعلانات، ولا تحليلات، ولا اتصال بالإنترنت. إذا كان النسخ الاحتياطي
 لنظام أندرويد مفعّلًا على جهازك فقد يضمّ النظامُ بيانات التطبيق إلى نسختك الاحتياطية في حساب Google الخاص بك، ولا
 يطّلع المطوّر عليها. ويمكنك حذف بياناتك بحذف الملف الشخصي أو بإزالة التطبيق.
+
+للأسئلة العامة فقط استخدم البلاغات العلنية. لا تنشر معلومات شخصية أو نسخًا احتياطية.
+لا يتوفر بريد خاص مؤكّد للمشروع. [أبلغ عن الثغرات بسرية](SECURITY.md).

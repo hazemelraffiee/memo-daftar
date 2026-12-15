@@ -45,13 +45,14 @@ The debug APK is for local development only.
 
 ## Help · المساعدة
 
-- [Report an accuracy issue · الإبلاغ عن خطأ في النص أو البيانات](https://github.com/hazemelraffiee/memo-daftar/issues/new?title=Accuracy%3A%20)
-  — give the reference and version only. لا تنسخ النص ولا ترفق صورًا له.
-- [Report a bug · الإبلاغ عن خلل](https://github.com/hazemelraffiee/memo-daftar/issues/new) ·
+- [Report an accuracy issue · الإبلاغ عن خطأ في النص أو البيانات](https://github.com/hazemelraffiee/memo-daftar/issues/new?template=1-quran-data.yml)
+  — [accuracy review · منهج المراجعة](docs/QURAN-REVIEW.md). لا تنسخ النص ولا ترفق صورًا له.
+- [Report a bug · الإبلاغ عن خلل](https://github.com/hazemelraffiee/memo-daftar/issues/new?template=2-bug.yml) ·
+  [Suggest a feature · اقتراح ميزة](https://github.com/hazemelraffiee/memo-daftar/issues/new?template=3-feature.yml) ·
   [Contribute or translate · المساهمة أو الترجمة](CONTRIBUTING.md)
-- [Security · الأمان](https://github.com/hazemelraffiee/memo-daftar/security).
-  Private reporting is pending. Keep vulnerabilities and personal data out of public issues.
-  لم تتوفر بعد قناة خاصة للإبلاغ. لا تنشر تفاصيل الثغرات أو البيانات الشخصية علنًا.
+- [Report a vulnerability privately · الإبلاغ الخاص عن ثغرة](SECURITY.md) ·
+  [Code of conduct · قواعد السلوك](CODE_OF_CONDUCT.md) · [Privacy · الخصوصية](PRIVACY.md)
+  Keep personal data and security details private. لا تنشر البيانات الشخصية أو تفاصيل الثغرات علنًا.
 
 ## Credits and licenses · المصادر والتراخيص
 
