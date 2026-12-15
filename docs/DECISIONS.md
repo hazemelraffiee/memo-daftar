@@ -147,3 +147,12 @@ OPEN-SOURCE-PLAN. PLAN remains binding. **No D-decision changed.**
 - Quranpedia similar 2026-12-12 only: prepare a credited notes and references extract for Git and offline use.
   Hazem must review accuracy and the final diff before publication. No raw dump, nested text, media,
   standalone excerpts, screenshots or exports approved. This review PR contains documentation only.
+
+### 2026-12-15 — P1 schema and comparison with Hazem
+
+- Keep A-6 fixed. Hazem chose synthetic examples for all seven disputed joins and splits and comparison
+  only for Tanzil metadata. [Independent counts and conflicts](DATA-SOURCES.md#boundary-and-metadata-comparisons--2026-12-15)
+  do not authorize any real mapping. Stop real builds pending rights, reconciliation and accuracy review.
+- Replace retired API token fields with intact `aya_text` and reviewed UTF-8 byte ranges bound to each
+  ayah digest. Keep the final glyph as `end_text` for lookup. Preserve separators inside mark snapshots
+  using a JSON array of per-ayah source slices. No existing marks or released database require migration.

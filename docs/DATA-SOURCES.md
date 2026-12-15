@@ -40,7 +40,7 @@ Primary source changed on 2026-12-15 from the quran.com API to KFGQPC's own data
   (the official `download.qurancomplex.gov.sa` is geo-blocked from the build server). Seen 2026-12-15: zip sha256
   `a7b0e5591945712ec5e4d6142938ae4d1e9b49bdc89dff06222789bfebdfd72c`, data version 2.0 (2022-09-07, update 13.0).
 - Contents: `hafsData_v2-0.{json,csv,txt,xml,sql,html,xlsx}`, one row per ayah (6,236): `jozz`, `page`, `sura_no`,
-  `sura_name_ar`, `line_start`, `line_end`, `aya_no`, `aya_text` (words separated by U+0020, then U+00A0 and the
+  `sura_name_ar`, `line_start`, `line_end`, `aya_no`, `aya_text` (body, usually U+00A0, then the
   ayah-end glyph U+FC00 + n − 1), `aya_text_emlaey` (simplified spelling, search only). Also the v2.0 font (cmap
   identical to our v2.2) and a Word/PDF Mushaf.
 - Checked 2026-12-15: every code point of every `aya_text` is in the v2.2 font's cmap (the font lacks U+0622, which
@@ -115,20 +115,45 @@ and tested character membership against the unmodified v2.2 font via `fc-query`.
 
 ### Counts to assert
 
-114 surahs · **6,236 ayat** · **77,429 words** (the usual Hafs word count; P1 confirms it from KFGQPC) · 6,236 end markers · every juz', hizb
+114 surahs · **6,236 ayat** · **77,429 words** (A-6 target, unverified for KFGQPC offsets) · 6,236 end markers · every juz', hizb
 quarter and page starts exactly once and in order.
 
-### Gotchas (public facts; reimplemented, nothing copied)
+### Boundary and metadata comparisons · 2026-12-15
 
-- Words may contain a space (2:181 «بَعۡدَ مَا»), U+06DE (۞) or U+06E9: **never split on whitespace**.
-- Waqf marks U+06D6–U+06DC belong to the word.
-- 1:1 _is_ the basmala. Other surahs (except At-Tawbah) get the basmala in the surah header, not as words.
-- Render ayah-end text verbatim.
-- Known word-split differences between word datasets: 2:181, 8:6, 13:37, 37:130 (joined in some, split in
-  KFGQPC) and 15:7, 27:20, 36:22 (the reverse). P1 decides per case from KFGQPC and records it.
-- Juz' start differences between datasets: juz' 4 (3:92 vs 3:93), juz' 11 (9:94 vs 9:93). Follow KFGQPC's `jozz`
-  column consistently. Pages agree.
-- Never apply Unicode normalization to display text.
+**Comparison only.** Hazem kept synthetic inputs and A-6. No text, positions, metadata or derivatives from
+these files approved for Git, offline distribution, backup, excerpts or screenshots. No downstream license
+inferred for an offset manifest. Record rights and review exact mappings before use.
+
+- [Quranic Arabic Corpus 0.4](https://github.com/cltk/arabic_morphology_quranic-corpus/blob/b5abd4d8fadd775f3329f34cbe10531fac71e391/quranic-corpus-morphology-0.4.txt)
+  (Kais Dukes, 2011, GPL notice), SHA-256
+  `a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46`.
+  Counted distinct (surah, ayah, word) coordinates, ignoring morphology segment numbers. Positions start
+  at 1 without gaps in each of 6,236 ayat. Total **77,429**, consistent with the
+  [Corpus FAQ](https://corpus.quran.com/faq.jsp). This checks a counting convention independently,
+  without establishing byte offsets in hafsData.
+- [Quran.ws Hafs CSV](https://github.com/quran-ws/quran-text/blob/c3b19838f0c46adc09be0b6a2c7db337052993a5/data/mushaf/hafs.csv.gz)
+  (v3 edition, compressed SHA-256 `e1364d0869c146ac73d96fc00f552770e4907577dda514caa266d5587ba03b9d`).
+  [CC BY 4.0 for their work](https://github.com/quran-ws/quran-text/blob/c3b19838f0c46adc09be0b6a2c7db337052993a5/LICENSE),
+  third-party terms retained. **77,432** rows. Reject as an A-6 index. Comparing per-ayah totals
+  with Corpus finds four extra positions (2:181, 8:6, 13:37, 37:130) and one fewer (15:7).
+  Both indexes separate the disputed pair at 27:20 and 36:22.
+- Synthetic cases follow the Corpus convention for testing only. Exercise one range over an internal
+  U+0020 in the first four cases and two touching ranges in 15:7, 27:20 and 36:22. The v2 JSON
+  has no word IDs. Never infer them by splitting whitespace or adjust counts to fit.
+  Preserve the 2:6 leading space, U+06DE with its NBSP, attached U+06E9 and waqf marks U+06D6–U+06DC.
+  1:1 counts as words. Header basmalas outside surahs 1 and 9 do not.
+- [Tanzil metadata](https://tanzil.net/docs/Quran_Metadata)
+  [XML v1.0](https://tanzil.net/res/text/metadata/quran-data.xml), SHA-256
+  `8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a`.
+  © 2008–2009 Tanzil.info, root declares `cc-by` without a version. Resolve version and notices separately
+  from the text license. Candidate fields are Arabic name, Meccan/Medinan type, 240 quarter starts
+  (four per hizb) and 15 sajdah references. All 15 match U+06E9. Of 199 visible U+06DE starts,
+  198 match, with 15:49 versus XML 15:50. Another 41 XML starts are chapter openings without that sign.
+  XML quarters 25 and 81 follow XML juz’ 4 and 11 at 3:93 and 9:93. The v2 text itself has U+06DE at
+  those same two XML starts, **not** at its own `jozz` starts. The current quarter/juz’ check and
+  printed-sign check cannot both pass for this edition. **Block real builds pending owner review.**
+  Follow KFGQPC `jozz` (3:92 and 9:94) and `page` (25 of 604 page starts differ from XML).
+  Require a separately cleared and reconciled table. Do not silently relocate quarters.
 
 ## 3. Curated mutashabihat: Quranpedia `similar.json` (P1)
 

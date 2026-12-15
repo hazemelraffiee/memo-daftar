@@ -6,9 +6,8 @@ DECISIONS entry.
 ## 1. Global indexes
 
 - **Ayah gid**: 1..6236 in Mushaf order (1:1 → 1, 2:1 → 8, 114:6 → 6236).
-- **Word gid**: 1..77,429 in Mushaf order, counting only `char_type_name == "word"` tokens (ayah-end markers are not
-  words). Word gids are the unit of every mark.
-- Ranges are always inclusive `[start, end]` with `start ≤ end`.
+- **Word gid**: 1..77,429 in Mushaf order, counting reviewed ranges only (markers are excluded). Word gids are the unit of every mark.
+- Gid ranges are inclusive `[start, end]` with `start ≤ end`.
 
 ## 2. `quran.db` (read-only; built in P1)
 
@@ -29,8 +28,9 @@ CREATE TABLE ayah (
   surah INTEGER NOT NULL REFERENCES surah(number),
   number INTEGER NOT NULL,              -- ayah number within the surah
   page INTEGER NOT NULL, juz INTEGER NOT NULL, hizb INTEGER NOT NULL, quarter INTEGER NOT NULL,
-  sajdah INTEGER NOT NULL DEFAULT 0,
+  sajdah INTEGER NOT NULL CHECK (sajdah IN (0,1)),
   first_word INTEGER NOT NULL, last_word INTEGER NOT NULL,
+  aya_text TEXT NOT NULL,              -- entire decoded source field, including separators and marker
   end_text TEXT NOT NULL,               -- ayah-end marker text, verbatim
   UNIQUE (surah, number)
 );
@@ -38,7 +38,10 @@ CREATE TABLE word (
   gid INTEGER PRIMARY KEY,              -- 1..77429
   ayah INTEGER NOT NULL REFERENCES ayah(gid),
   position INTEGER NOT NULL,            -- 1-based within the ayah
-  text TEXT NOT NULL                    -- text_qpc_hafs, byte-for-byte
+  start_byte INTEGER NOT NULL, end_byte INTEGER NOT NULL,
+  text TEXT NOT NULL,                   -- exact UTF-8 slice of ayah.aya_text
+  CHECK (start_byte >= 0 AND end_byte > start_byte),
+  UNIQUE (ayah, position)
 );
 CREATE TABLE mutashabih_group (id INTEGER PRIMARY KEY, note TEXT NOT NULL);
 CREATE TABLE mutashabih_group_ayah (
@@ -50,9 +53,24 @@ CREATE TABLE similar_pair (a INTEGER NOT NULL, b INTEGER NOT NULL, score REAL NO
   PRIMARY KEY (a, b), CHECK (a < b));
 ```
 
+Build contract ([row validator](../scripts/data/rows.ts), synthetic only until clearance):
+
+- Decode the pinned JSON as strict UTF-8, allowing a file BOM. Hash each decoded `aya_text` as UTF-8.
+  Match a separately reviewed manifest of `{surah, number, sha256, ranges}` in gid order.
+  Ranges are zero-based, half-open **byte** offsets, never JavaScript string indexes. No whitespace tokenizer.
+  Retain leading bytes, internal spaces, attached symbols and waqf marks. Words can touch.
+  Check the independent per-ayah counts separately. Structural checks cannot replace human review.
+- Use source `id`, `sura_no`, `aya_no`, `sura_name_ar`, `jozz` and `page`. Require ordered chapter records
+  (simple Arabic name, revelation, ayah count) and keyed ayah records (global quarter 1..240 and sajdah).
+  Each four quarters form one hizb, eight form one juz’. Require a printed quarter sign at each non-opening quarter start and reject signs elsewhere. Reject disagreement, including the unresolved v2 conflicts in DATA-SOURCES §2. Record input versions and
+  hashes including the offsets and metadata in meta. Never infer a missing flag from a default.
+- Display from the intact field. Convert byte offsets to text boundaries once, then render original gaps,
+  pressable ranges and the untouched suffix in order. Never append `end_text` a second time.
+  Snapshot each affected ayah from its first selected start through its last selected end, keeping original
+  intervening bytes. JSON framing keeps cross-ayah fragments separate without inventing delimiters.
+
 Invariants (asserted by `quran:verify`): counts per DATA-SOURCES §2; ayah word ranges are contiguous and cover
-1..77,429 exactly once; every juz'/quarter/page value starts once and in order; every code point used in `word.text`
-and `ayah.end_text` is in the KFGQPC font cmap; rebuilding yields a byte-identical file whose hash matches the frozen
+1..77,429 exactly once; every juz'/hizb/quarter/page value starts once and in order; every code point used in `ayah.aya_text` is in the KFGQPC font cmap; rebuilding yields a byte-identical file whose hash matches the frozen
 checksum committed by hand.
 
 The app copies the asset to the SQLite directory on first launch and whenever `meta.data_version` differs from the
@@ -89,7 +107,7 @@ CREATE TABLE mark (
   round_id TEXT NOT NULL REFERENCES round(id) ON DELETE CASCADE,
   type TEXT NOT NULL,                   -- mistake type id (src/domain/mistakeTypes.ts)
   start_word INTEGER NOT NULL, end_word INTEGER NOT NULL, word_count INTEGER NOT NULL,
-  text_snapshot TEXT NOT NULL,          -- the marked words joined by ' ', verbatim
+  text_snapshot TEXT NOT NULL,          -- JSON array of verbatim per-ayah span strings
   quran_data_version TEXT NOT NULL,
   linked_ayah INTEGER,                  -- R-42, only for type 'mutashabih'
   created_at INTEGER NOT NULL,
