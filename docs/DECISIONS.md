@@ -178,3 +178,11 @@ OPEN-SOURCE-PLAN. PLAN remains binding. **No D-decision changed.**
   `PRAGMA query_only=ON` for the count probe. Expo SQLite 58.0.19 has no read-only open option.
   Close the connection before replacing a stale copy. Keep the fixture out of ordinary bundles.
   No schema migration, user records, real mapping or change to D-15, D-18 or A-6.
+
+### 2026-12-15 — Delegated review of P1 integration
+
+Under Hazem’s delegation, the orchestrator reviewed synthetic-only commit `8953b42`, confirmed
+diff SHA-256 `5263e641d1767d2b4896fd2b5011a4c988efc7fd790d739fec7fc737cd4fe7aa` and verified both
+local builds against the frozen digest. The orchestrator approved a topic PR and merge after green CI.
+P1 can merge first. P0.5 step 3 owns the four data checks listed in the [handoff](handoff/P1.md#integration-status).
+This decision covers no real source, mapping or release checksum.
