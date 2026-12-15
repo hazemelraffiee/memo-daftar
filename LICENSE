@@ -27,5 +27,6 @@ covered by the MIT license above:
 - assets/fonts/kfgqpc/  KFGQPC HAFS Uthmanic Script font (see its LICENSE.txt;
                         redistributed unmodified, may not be modified or sold)
 - assets/fonts/ibm-plex-sans-arabic/  IBM Plex Sans Arabic (SIL OFL 1.1, OFL.txt)
-- Quran text and data under data/ and src/dev/spike/fixture.json, see
-  docs/DATA-SOURCES.md for each source, its license and attribution.
+- Quran text and data (under data/ from P1, and the Quran sample in
+  src/app/index.tsx), see docs/DATA-SOURCES.md for each source, its license
+  and attribution.
