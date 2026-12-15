@@ -2,6 +2,10 @@
 # P0 skeleton check: open the dev client against Metro, screenshot Home/Settings/About in English and Arabic.
 # Needs METRO_PORT (from `cw-job serve --name memo-daftar-metro`) and a debug dev-client APK installed.
 : "${METRO_PORT:?set METRO_PORT to the Metro port}"
+# Without Metro the dev client shows its error screen (black on the software GPU) and the wait below times out.
+metro_up() { curl -sf -m 10 "http://127.0.0.1:$METRO_PORT/status" | grep -q running; }
+for _ in $(seq 60); do metro_up && break; sleep 5; done
+metro_up || { log "Metro is not running on $METRO_PORT"; exit 1; }
 
 adb_ reverse tcp:8081 "tcp:$METRO_PORT"
 adb_ shell pm clear "$APP_ID" >/dev/null
