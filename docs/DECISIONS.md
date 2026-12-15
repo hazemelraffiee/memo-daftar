@@ -197,3 +197,15 @@ This decision covers no real source, mapping or release checksum.
   for other conduct complaints. Revisit these gaps before claiming full contact coverage.
 - Remove the obsolete Home sample reference from the LICENSE appendix. Terms are unchanged.
   These decisions do not change the interim accuracy review requirements or authorize real data.
+
+### 2026-12-15 — P0.5 CI and repository settings
+
+The orchestrator approved the [agreed settings](#p05-decisions) under Hazem’s delegation.
+Use PRs for everyone, including Hazem. Bind the required check to GitHub Actions, with no bypass
+actors or required approvals. Keep sensitive review manual. Test a deliberate CI failure on a
+disposable PR, close it unmerged and verify a passing owner PR.
+
+Pin reviewed upstream Actions releases by commit, discard checkout credentials and restore only
+the matching lockfile cache. Run the four synthetic checks from P1 in the existing read-only gate.
+Review Actions updates monthly and npm security PRs promptly. Review routine Expo upgrades manually
+per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maintainer). No automerge.
