@@ -9,10 +9,13 @@ metro_up || { log "Metro is not running on $METRO_PORT"; exit 1; }
 
 adb_ reverse tcp:8081 "tcp:$METRO_PORT"
 adb_ shell pm clear "$APP_ID" >/dev/null
-# Open the dev client on Metro; dismiss_overlays calls this again if the app ends up closed.
+# No onboarding sheet, no dev menu at launch and no floating tools button (expo-dev-menu launch params).
+DEV_MENU_OFF="__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1"
+# Open the dev client on Metro (quoted for the device shell: the URL has &); dismiss_overlays calls this again if
+# the app ends up closed.
 reopen_app() {
   adb_ shell am start -a android.intent.action.VIEW \
-    -d "memodaftar://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081" "$APP_ID" >/dev/null
+    -d "'memodaftar://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081&$DEV_MENU_OFF'" "$APP_ID" >/dev/null
 }
 # Start in the device locale (en-US on this AVD).
 reopen_app

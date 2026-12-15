@@ -39,7 +39,7 @@ On this server run the full suite through `cw-job` when it gets heavy:
   `cw-job run --token cpu=x --mem 4G --label "memo-daftar: apk" -- pnpm build:apk debug`
 - A debug dev-client APK needs Metro:
   `cw-job serve --name memo-daftar-metro -- npx expo start --dev-client --port {port}`, then on the device
-  `adb reverse tcp:8081 tcp:<port>` (or open `memodaftar://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A<port>`).
+  `adb reverse tcp:8081 tcp:<port>` (or open `memodaftar://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A<port>`; add `&__expo_disable_onboarding=1&__expo_disable_auto_launch=1` to skip the dev menu sheets).
 - For timing (spike, P3 latency) use a **release** build (`pnpm build:apk release`), JS bundled, with
   `EXPO_PUBLIC_SHOW_DEV=1` to expose the dev screens.
 - A session script runs the emulator, installs, drives `adb`, takes screenshots into `artifacts/screens/`, and shuts

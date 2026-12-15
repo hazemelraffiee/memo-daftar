@@ -3,6 +3,8 @@
 //
 // Backs up only the user database (and its WAL) and never the shipped quran.db, which the
 // app re-copies from its assets. expo-sqlite keeps databases in <filesDir>/SQLite/.
+// Once a rule set has <include>s, Android backs up nothing else, so quran.db needs no <exclude>;
+// Android lint (FullBackupContent, fatal in release builds) rejects excludes outside every include.
 // Writes res/xml/data_extraction_rules.xml (Android 12+) and res/xml/full_backup_content.xml
 // (Android 11 and older) and points the <application> element at them.
 const fs = require('node:fs');
@@ -11,7 +13,7 @@ const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins')
 
 const DB_DIR = 'SQLite';
 const INCLUDE = ['user.db', 'user.db-wal'];
-const EXCLUDE = ['user.db-shm', 'quran.db', 'quran.db-wal', 'quran.db-shm'];
+const EXCLUDE = ['user.db-shm'];
 
 /** @param {string} indent */
 function rules(indent) {

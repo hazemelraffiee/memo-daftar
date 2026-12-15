@@ -107,7 +107,7 @@ fontSize`. Inside it, one nested `<Text onPress>` per word followed by a plain s
 - `expo-localization` plugin with `supportsRTL: true` (sets `android:supportsRtl`).
 - `expo-splash-screen` plugin (SDK 58 removed the top-level `splash` key).
 - `plugins/withAndroidBackupRules.js` writes `res/xml/data_extraction_rules.xml` and `full_backup_content.xml`
-  (include `SQLite/user.db` + `-wal`, exclude `quran.db*` and `-shm`) and wires them into the manifest.
+  (include only `SQLite/user.db` + `-wal`, so `quran.db` is never backed up; exclude `-shm`) and wires them into the manifest.
 
 ## 8. Build pipeline
 
