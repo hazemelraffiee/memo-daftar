@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Boot the emulator headless, optionally install an APK, run a step file, then shut the emulator down.
+#
+#   cw-job run --token cpu=x --mem 3G --label "memo-daftar: emu" -- \
+#     bash scripts/emu/session.sh <steps.sh> [apk]
+#
+# The step file is sourced with scripts/emu/lib.sh loaded (adb_, shot, tap_id, tap_text, launch, ...).
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+STEPS="${1:?usage: session.sh <steps.sh> [apk]}"
+APK="${2:-}"
+AVD="${AVD:-car-emu-phone}"
+# shellcheck source=lib.sh
+source scripts/emu/lib.sh
+
+EMU_PID=""
+cleanup() {
+  if [ -n "$EMU_PID" ] && kill -0 "$EMU_PID" 2>/dev/null; then
+    log "shutting down emulator"
+    adb_ emu kill >/dev/null 2>&1 || true
+    for _ in $(seq 20); do kill -0 "$EMU_PID" 2>/dev/null || break; sleep 1; done
+    kill "$EMU_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
+
+if "$ADB" devices | grep -q '^emulator-'; then
+  log "an emulator is already running; using it"
+else
+  log "booting $AVD"
+  "$ANDROID_HOME/emulator/emulator" -avd "$AVD" -no-window -no-audio -no-boot-anim -no-snapshot-save \
+    -gpu swiftshader_indirect >"artifacts/emulator.log" 2>&1 &
+  EMU_PID=$!
+fi
+
+"$ADB" wait-for-device
+for _ in $(seq 180); do
+  [ "$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+log "booted: $(adb_ shell getprop ro.build.version.release | tr -d '\r'), locale $(adb_ shell getprop persist.sys.locale | tr -d '\r')"
+adb_ shell settings put global window_animation_scale 0
+adb_ shell settings put global transition_animation_scale 0
+adb_ shell settings put global animator_duration_scale 0
+adb_ shell input keyevent 82 || true
+
+if [ -n "$APK" ]; then
+  log "installing $APK"
+  adb_ install -r -t "$APK"
+fi
+
+# shellcheck disable=SC1090
+source "$STEPS"
+log "steps done"
