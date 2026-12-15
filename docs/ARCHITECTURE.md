@@ -74,7 +74,7 @@ context holds the current profile and settings.
 
 - `FlashList` (v2) of **ayah blocks**, keyed by global ayah index.
 - Each ayah block is one `<Text>` in the Quran font, `writingDirection: 'rtl'`, justified, `lineHeight ≈ 2 ×
-fontSize`. Inside it, one nested `<Text onPress>` per word followed by a plain space, then the ayah-end marker.
+fontSize`. Inside it, one nested `<Text onPress>` per word interleaved with the original gaps and suffix from `aya_text` (see DATA-MODEL §2).
   Words are never split (Arabic shaping) and text is never normalized (A-1).
 - **Per-ayah subscriptions:** the selection/marks store notifies only the ayah blocks whose words changed
   (`useSyncExternalStore` per ayah, memoized blocks), so a tap re-renders one or two blocks, not the list.
