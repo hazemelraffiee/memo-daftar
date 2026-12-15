@@ -13,8 +13,8 @@ describe('Android Auto Backup rules', () => {
 
   it('has no exclude outside an include (lint FullBackupContent, fatal in release)', () => {
     for (const xml of [plugin.dataExtractionRulesXml(), plugin.fullBackupContentXml()] as string[]) {
-      const includes = [...xml.matchAll(/<include domain="file" path="([^"]+)" \/>/g)].map((m) => m[1]);
-      const excludes = [...xml.matchAll(/<exclude domain="file" path="([^"]+)" \/>/g)].map((m) => m[1]);
+      const includes = [...xml.matchAll(/<include domain="file" path="([^"]+)" \/>/g)].map((m) => m[1] ?? '');
+      const excludes = [...xml.matchAll(/<exclude domain="file" path="([^"]+)" \/>/g)].map((m) => m[1] ?? '');
       for (const e of excludes) expect(includes.some((i) => e.startsWith(i))).toBe(true);
     }
   });
