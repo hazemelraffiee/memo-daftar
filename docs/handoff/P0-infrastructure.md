@@ -8,7 +8,8 @@
   - Jest 30 + jest-expo + RNTL 14 + fast-check.
   - i18n parity and font checksum scripts.
   - `pnpm gate` runs all of the above.
-  - CI in `.github/workflows/ci.yml` runs the gate.
+  - CI in `.github/workflows/ci.yml` runs the gate. It was green on the first push to the public repo
+    (`hazemelraffiee/memo-daftar`, run 49609185999).
 - **App skeleton (Expo Router):**
   - Home, Settings (language, theme) and About (credits, versions).
   - ar/en via i18next. RTL switches with a guarded restart.

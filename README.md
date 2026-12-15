@@ -1,5 +1,7 @@
 # Memo Daftar · دفتر الحفظ
 
+[![CI](https://github.com/hazemelraffiee/memo-daftar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hazemelraffiee/memo-daftar/actions/workflows/ci.yml)
+
 **The listener's notebook for Quran memorization rounds (تسميع).** The reciter picks a passage and hands their phone
 to the listener, who follows the text and taps the exact word or span of every mistake. Afterwards the reciter sees
 the marked passage, the weak spots that build up across rounds, and the trend — plus mutashabihat (look-alike ayat)
