@@ -1,0 +1,31 @@
+{
+  "home": {
+    "title": "Home",
+    "currentProfile": "Current profile",
+    "noProfile": "No profile yet",
+    "newRound": "New round",
+    "continueRound": "Continue round",
+    "weakSpots": "Weak spots",
+    "settings": "Settings"
+  },
+  "onboarding": { "title": "Welcome", "body": "Choose a language and create the first profile." },
+  "rangePicker": {
+    "title": "Choose a passage",
+    "body": "Recent passages, surah, juz', hizb, quarter, page or a free range."
+  },
+  "tips": { "title": "Before you start", "body": "Look-alike ayat in this passage, with tips." },
+  "handover": {
+    "title": "Hand the phone to the listener",
+    "body": "The listener follows the passage and taps the mistakes."
+  },
+  "listen": { "title": "Listening", "body": "Tap a word, then a mistake type." },
+  "review": {
+    "title": "Round review",
+    "body": "This round's mistakes, counts and the comparison with last time."
+  },
+  "passage": { "title": "Passage history", "body": "Trend and the list of rounds." },
+  "weakSpots": { "title": "Weak spots", "body": "Juz' → surah → page, colored by weakness." },
+  "profiles": { "title": "Profiles", "body": "Add, rename, recolor, archive and delete profiles." },
+  "backup": { "title": "Backup and restore", "body": "Export a backup file and import it on another phone." },
+  "spike": { "title": "Rendering spike" }
+}

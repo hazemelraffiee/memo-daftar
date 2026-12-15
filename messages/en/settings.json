@@ -1,0 +1,21 @@
+{
+  "title": "Settings",
+  "language": "Language",
+  "languageNames": { "ar": "العربية", "en": "English" },
+  "languageReloadTitle": "Change language?",
+  "languageReloadBody": "The app restarts to switch the text direction.",
+  "theme": "Theme",
+  "themeNames": { "system": "System", "light": "Light", "dark": "Dark" },
+  "profiles": "Profiles",
+  "backup": "Backup and restore",
+  "about": "About and credits",
+  "aboutTitle": "About",
+  "version": "Version {{version}}",
+  "privacy": "No data leaves your phone unless you export it. No accounts, no ads, no tracking.",
+  "creditsTitle": "Credits and licenses",
+  "creditKfgqpc": "Quran text and the KFGQPC HAFS Uthmanic Script font: King Fahd Glorious Quran Printing Complex (redistributed unmodified).",
+  "creditTanzil": "Cross-check: Tanzil Quran Text (CC BY 3.0), tanzil.net.",
+  "creditQuranpedia": "Mutashabihat notes: Quranpedia.net (الموسوعة القرآنية), dump version {{version}}.",
+  "creditPlex": "UI font: IBM Plex Sans Arabic (SIL Open Font License 1.1).",
+  "sourceCode": "Source code (MIT): {{url}}"
+}

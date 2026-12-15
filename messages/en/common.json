@@ -1,0 +1,11 @@
+{
+  "appName": "Memo Daftar",
+  "tagline": "The listener's notebook for memorization rounds",
+  "back": "Back",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "comingIn": "Placeholder. Built in {{phase}}.",
+  "devSection": "Developer",
+  "allScreens": "All screens (placeholders)",
+  "sampleNumber": "Sample number: {{value}}"
+}

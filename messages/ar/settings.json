@@ -1,0 +1,21 @@
+{
+  "title": "الإعدادات",
+  "language": "اللغة",
+  "languageNames": { "ar": "العربية", "en": "English" },
+  "languageReloadTitle": "تغيير اللغة؟",
+  "languageReloadBody": "سيُعاد تشغيل التطبيق لتغيير اتجاه النص.",
+  "theme": "المظهر",
+  "themeNames": { "system": "حسب النظام", "light": "فاتح", "dark": "داكن" },
+  "profiles": "الملفات",
+  "backup": "النسخ الاحتياطي والاستعادة",
+  "about": "حول التطبيق والشكر",
+  "aboutTitle": "حول التطبيق",
+  "version": "الإصدار {{version}}",
+  "privacy": "لا تخرج أي بيانات من جوالك إلا إذا صدّرتها بنفسك. لا حسابات، ولا إعلانات، ولا تتبّع.",
+  "creditsTitle": "الشكر والتراخيص",
+  "creditKfgqpc": "نص القرآن وخط حفص العثماني: مجمع الملك فهد لطباعة المصحف الشريف (يُوزَّع دون تعديل).",
+  "creditTanzil": "للمقارنة: نص تنزيل (CC BY 3.0)، tanzil.net.",
+  "creditQuranpedia": "ضوابط المتشابهات: الموسوعة القرآنية Quranpedia.net، إصدار {{version}}.",
+  "creditPlex": "خط الواجهة: IBM Plex Sans Arabic (رخصة SIL Open Font 1.1).",
+  "sourceCode": "الشيفرة المصدرية (MIT): {{url}}"
+}

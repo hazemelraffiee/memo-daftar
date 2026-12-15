@@ -1,0 +1,31 @@
+KFGQPC HAFS Uthmanic Script, Version 2.2 (file UthmanicHafs_V22.ttf)
+
+This file reproduces, verbatim, the copyright notice (OpenType name ID 0) and the
+license (name ID 13) embedded in the font by King Fahd Glorious Quran Printing
+Complex (KFGQPC), https://fonts.qurancomplex.gov.sa/ .
+
+The font is redistributed unmodified, byte for byte (sha256
+aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145, 297,700 bytes),
+free of cost. It is NOT covered by this repository's MIT license.
+
+----------------------------------------------------------------------------
+Copyright notice (name ID 0):
+
+The digitally signed machine readable Typeface(Font) licensed to you is copyrighted, (2010), King Fahd Glorious Quran Printing Complex.
+ISBN: 978-603-8010-15-0, Accession No. 1430/7278
+All rights reserved. This Font is the property of King Fahd Glorious Quran Printing Complex, and may not be reproduced, modified without the express written approval of King Fahd Glorious Quran Printing Complex.
+
+----------------------------------------------------------------------------
+License (name ID 13):
+
+ELECTRONIC END-USER LICENSE AGREEMENT
+
+By installing this Font You accept all the terms and conditions of this Agreement.
+
+Copyright (c) 2010 by King Fahd Glorious Quran Printing Complex (KFGQPC), AlMadinah AlMunawarrah, Kingdom of Saudi Arabia. All Rights Reserved. KFGQPC retains full title and ownership of this Typeface both as artwork and font software. This Agreement does not grant you any intellectual property rights in the Font.
+
+Permission is hereby granted, Free of Cost, to any person obtaining a copy of this Font accompanying this license, the rights to Use, Copy, Distribute, subject to the following conditions:
+
+1.    The Font Software cannot be Sold, Modified, Altered, Translated, Reverse Engineered, Decompiled, Disassembled, Reproduced or Attempted to discover the Source Code of this Font in no means.
+
+2.    The Font Software is provided "AS IS", and KFGQPC makes no warranties as to its use or performance, fitness for a particular purpose. KFGQPC does not and cannot warrant the performance or results you may obtain by using the Font. In no event shall KFGQPC be liable for any Claims, Damages or other Liability, including any Damages, arising from, out of the use or inability to use the Font or from other dealings in the Font.
