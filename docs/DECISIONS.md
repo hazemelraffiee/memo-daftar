@@ -156,3 +156,16 @@ OPEN-SOURCE-PLAN. PLAN remains binding. **No D-decision changed.**
 - Replace retired API token fields with intact `aya_text` and reviewed UTF-8 byte ranges bound to each
   ayah digest. Keep the final glyph as `end_text` for lookup. Preserve separators inside mark snapshots
   using a JSON array of per-ayah source slices. No existing marks or released database require migration.
+
+### 2026-12-15 — P1 synthetic pipeline
+
+- Pin sql.js 1.13.0 (WASM), tsx 4.20.6, opentype.js 1.3.4 and parse5 7.3.0 as development tools.
+  Use the synthetic revision date at UTC midnight for `built_at`. Only the artificial corpus can build.
+  No real data version, checksum or mapping is approved.
+- Hazem chose to include **every** ID in the 32 Quranpedia ranges for the private candidate.
+  The pinned dump passed structural checks after formatting. Its 2,102 headings, 4,307 entries and
+  1,349 groups reference 2,123 distinct IDs. Final mapping and note review remain pending.
+- Keep 0.6 for synthetic similarity. Against 753 constructed pairs, 0.5 found 659 plus all 100
+  distractors, 0.6 found 565 without distractors, and 0.7 found 377 without distractors.
+  Checked synthetic pairs starting at gids 1, 11, 13, 15 and 1507. The cutoff retained 8/13
+  shared tokens and rejected 7/13. Repeat tuning and sample review on cleared inputs before release.

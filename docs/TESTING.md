@@ -76,3 +76,20 @@ screenshots with `takeScreenshot`, which are read back as above.
 `adb shell bmgr enable true`, `adb shell bmgr backupnow io.github.hazemelraffiee.memodaftar`, uninstall, reinstall,
 `adb shell bmgr restore …`; check that `user.db` returned and `quran.db` was not part of the backup (local transport
 via `adb shell bmgr transport com.android.localtransport/.LocalTransport`).
+
+## P1 data tooling
+
+From the repository root, run `pnpm quran:build`, then `pnpm quran:verify` and `pnpm mutashabih:verify`.
+Only generated test data goes into `artifacts/synthetic/quran.db`. Never present it as Quran text.
+The build uses a fresh in-memory SQLite database, fixed schema and insertion order, source date,
+input hashes and explicit synthetic version. Each verifier opens existing bytes and compares ordered
+rows to regenerated expectations. Quran checks include the intact source, byte slices, marker,
+independent count input, chapter and navigation checks, pinned font and cmap. Synthetic counts test
+the interface only. Mutashabihat checks include every mapped address, group, membership and LCS score.
+Run `pnpm exec tsx scripts/data/corruption.ts` to exercise failures in memory.
+
+For authorized local review only, `pnpm mutashabih:private` checks the pinned compressed dump under
+`artifacts/rights/` and writes credited plain notes and numeric references there. Keep both files
+private. The command checks internal identity, range continuity and heading membership. It cannot
+establish final accuracy. Never compare the candidate to artificial chapter lengths. A cleared table
+must pass `mapGroups` before any real import. See [source restrictions](DATA-SOURCES.md#3-curated-mutashabihat-quranpedia-similarjson-p1).
