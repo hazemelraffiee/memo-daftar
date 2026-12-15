@@ -7,8 +7,7 @@
 #             NOT for the Play Store (see docs/RELEASE.md)
 #     abis    default x86_64 (the emulator); "all" = armeabi-v7a,arm64-v8a,x86,x86_64
 #
-# This server has ~7.6 GB RAM and 4 cores: run it through cw-job, one build at a time:
-#   cw-job run --token cpu=x --mem 4G --label "memo-daftar: apk" -- pnpm build:apk debug
+# See CONTRIBUTING.md for SDK setup and sha256sum. Shared-host rules are in CLAUDE.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

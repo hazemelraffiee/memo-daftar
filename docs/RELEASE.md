@@ -6,12 +6,11 @@
 | ---------------- | ------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------- |
 | Debug dev client | `pnpm build:apk debug [abis]`                          | debug keystore            | Development with Metro                                            |
 | Release-like APK | `pnpm build:apk release [abis]`                        | debug keystore (until P6) | Performance checks, sideload testing                              |
-| Store AAB (P6)   | `./gradlew bundleRelease` after prebuild, via `cw-job` | upload key (below)        | Play Console                                                      |
+| Store AAB (P6)   | `./gradlew bundleRelease` in `android/` after prebuild | upload key (below)        | Play Console                                                      |
 | EAS (fallback)   | `eas build -p android --profile production`            | EAS-managed or upload key | If local builds become impossible; needs the owner's Expo account |
 
 ABIs default to `x86_64` for the emulator. Release builds for phones use
-`arm64-v8a,armeabi-v7a` (plus `x86_64` for Chromebooks if wanted). On this server always run Gradle through
-`cw-job --token cpu=x --mem 4G`, one build at a time.
+`arm64-v8a,armeabi-v7a` (plus `x86_64` for Chromebooks if wanted). See [local setup](../CONTRIBUTING.md#android).
 
 Versioning: `version` in `package.json`/`app.config.ts` (semver) and `android.versionCode` (integer, +1 for every
 upload). The application id `io.github.hazemelraffiee.memodaftar` never changes.

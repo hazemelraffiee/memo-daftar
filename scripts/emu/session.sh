@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Boot the emulator headless, optionally install an APK, run a step file, then shut the emulator down.
 #
-#   cw-job run --token cpu=x --mem 3G --label "memo-daftar: emu" -- \
-#     bash scripts/emu/session.sh <steps.sh> [apk]
+#   AVD=My_Test_AVD METRO_PORT=8081 bash scripts/emu/session.sh <steps.sh> [apk]
+# Disposable emulator only. Steps may clear app data. See docs/TESTING.md.
 #
 # The step file is sourced with scripts/emu/lib.sh loaded (adb_, shot, tap_id, tap_text, launch, ...).
 set -euo pipefail
