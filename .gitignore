@@ -34,6 +34,9 @@ artifacts/
 google-services.json
 GoogleService-Info.plist
 
+# Spike fixture: real Quran word data is local-only (DECISIONS P0-28); a synthetic stand-in is generated on install
+src/dev/spike/fixture.json
+
 # misc
 .DS_Store
 *.log
