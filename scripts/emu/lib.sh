@@ -66,7 +66,8 @@ tap_text() { tap_node text "$1" "${2:-20}"; }
 # - "isn't responding" dialogs for system processes (the software-GPU emulator is that slow): tap "Wait";
 # - the dev client's onboarding sheet: tap "Continue";
 # - the dev menu sheet the dev client opens on first launch: tap the scrim above it (not Back: if the sheet is
-#   already closing, Back leaves the app; a tap there lands on the app's header and does nothing).
+#   already closing, Back leaves the app; a tap there lands on the app's header and does nothing);
+# - the launcher in front (the app closed or crashed): call reopen_app if the step file defines it.
 dismiss_overlays() {
   local act
   act="$(ui_dump | python3 -c '
@@ -83,12 +84,17 @@ cont = center("text", "Continue")
 if wait: print("anr", wait)
 elif cont: print("continue", cont)
 elif re.search(r"text=\"Runtime version: ", xml) and center("text", "Go home"): print("devmenu")
+elif "package=\"com.google.android.apps.nexuslauncher\"" in xml and "package=\"io.github" not in xml: print("launcher")
 ')"
   # shellcheck disable=SC2086
   case "$act" in
     anr\ *) adb_ shell input tap ${act#anr } && log "dismissed an ANR dialog" ;;
     continue\ *) adb_ shell input tap ${act#continue } && log "tapped Continue (dev client onboarding)" ;;
     devmenu) adb_ shell input tap 540 150 && log "closed the dev menu" ;;
+    launcher)
+      log "the launcher is in front"
+      if declare -F reopen_app >/dev/null; then reopen_app && log "reopened the app"; fi
+      ;;
   esac
   [ -z "$act" ] || sleep 3
   return 0
@@ -97,9 +103,11 @@ elif re.search(r"text=\"Runtime version: ", xml) and center("text", "Go home"): 
 # wait_node <attr> <value> [tries]
 wait_node() {
   local tries="${3:-30}"
-  for _ in $(seq "$tries"); do
+  for i in $(seq "$tries"); do
     [ -n "$(node_center "$1" "$2")" ] && return 0
     dismiss_overlays
+    # A screenshot every 40 tries, so a timeout shows how the screen got stuck.
+    [ $((i % 40)) -ne 0 ] || shot "wait-$2-$i"
     sleep 1
   done
   log "timeout waiting for $1=$2"

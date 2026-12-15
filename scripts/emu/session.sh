@@ -47,6 +47,11 @@ for _ in $(seq 180); do
   sleep 2
 done
 log "booted: $(adb_ shell getprop ro.build.version.release | tr -d '\r'), locale $(adb_ shell getprop persist.sys.locale | tr -d '\r')"
+# The AVD's user data can keep a display override (seen: 1600x2560 with the tablet launcher); go back to the
+# configured 1080x2400 so taps and screenshots match the phone layout.
+adb_ shell wm size reset || true
+adb_ shell wm density reset || true
+log "display: $(adb_ shell wm size | tr -d '\r' | tr '\n' ' ')"
 adb_ shell settings put global window_animation_scale 0
 adb_ shell settings put global transition_animation_scale 0
 adb_ shell settings put global animator_duration_scale 0

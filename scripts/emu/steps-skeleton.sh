@@ -5,9 +5,13 @@
 
 adb_ reverse tcp:8081 "tcp:$METRO_PORT"
 adb_ shell pm clear "$APP_ID" >/dev/null
+# Open the dev client on Metro; dismiss_overlays calls this again if the app ends up closed.
+reopen_app() {
+  adb_ shell am start -a android.intent.action.VIEW \
+    -d "memodaftar://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081" "$APP_ID" >/dev/null
+}
 # Start in the device locale (en-US on this AVD).
-adb_ shell am start -a android.intent.action.VIEW \
-  -d "memodaftar://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081" "$APP_ID" >/dev/null
+reopen_app
 
 # The first bundle on a cold Metro can take minutes on this box; wait_node clears the dev client's sheets and system
 # ANR dialogs meanwhile (dismiss_overlays in lib.sh).
