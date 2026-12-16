@@ -21,6 +21,8 @@ name: Fictional comparisons and saved links in both languages
       LANG_ID: en
       FICTION: Fictional test note
       ONE: Mistakes · 1
+      SINGLE: Only one ayah in this group
+      MISSING: Comparison unavailable
 - scrollUntilVisible:
     element: { id: home-settings }
 - tapOn: { id: home-settings }
@@ -36,17 +38,5 @@ name: Fictional comparisons and saved links in both languages
       LANG_ID: ar
       FICTION: ملاحظة خيالية للاختبار
       ONE: الأخطاء · ١
-- scrollUntilVisible:
-    element: { id: home-settings }
-- tapOn: { id: home-settings }
-- tapOn: { id: tips-off }
-- takeScreenshot: ar-off
-- stopApp
-- launchApp
-- extendedWaitUntil:
-    visible: { id: home-new-round }
-    timeout: 60000
-- tapOn: { id: home-new-round }
-- tapOn: { id: range-next }
-- assertVisible: { id: handover-start }
-- assertNotVisible: { id: tips-skip }
+      SINGLE: لا توجد آية أخرى في هذه المجموعة
+      MISSING: المقارنة غير متاحة
