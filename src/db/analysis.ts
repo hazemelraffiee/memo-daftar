@@ -3,16 +3,16 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { diff } from '../domain/diff';
 import { ranges, type Ayah } from '../domain/ranges';
 import { comparison, trend } from '../domain/trend';
+import { mapTiles, mapWindow } from '../domain/weakMap';
 import { weakness } from '../domain/weakness';
 import { mark, passage, round } from './schema';
 import { getUserDb } from './user';
 
 export function analysis(source: SQLiteDatabase, db = getUserDb()) {
-  const index = ranges(
-    source.getAllSync<Ayah>(
-      'SELECT gid,surah,number,page,juz,hizb,quarter,first_word AS startWord,last_word AS endWord FROM ayah ORDER BY gid',
-    ),
+  const rows = source.getAllSync<Ayah>(
+    'SELECT gid,surah,number,page,juz,hizb,quarter,first_word AS startWord,last_word AS endWord FROM ayah ORDER BY gid',
   );
+  const index = ranges(rows);
 
   function words(gid: number) {
     const row = index.ayah(gid);
@@ -47,6 +47,19 @@ export function analysis(source: SQLiteDatabase, db = getUserDb()) {
       if (hit) attempts.at(-1)!.marks.push(hit);
     }
     return attempts;
+  }
+
+  function covering(profileId: string, startAyah: number, endAyah: number) {
+    const window = index.range(startAyah, endAyah);
+    const attempts = finished(
+      profileId,
+      and(lte(round.revealedStartAyah, endAyah), gte(round.revealedEndAyah, startAyah)),
+    );
+    const scores = weakness(
+      window,
+      attempts.reverse().map(({ start, end, marks }) => ({ ...index.range(start, end), marks })),
+    );
+    return { scores, attempts };
   }
 
   function history(profileId: string, passageId: string) {
@@ -95,15 +108,18 @@ export function analysis(source: SQLiteDatabase, db = getUserDb()) {
         .all();
     },
     weakness(profileId: string, startAyah: number, endAyah: number) {
-      const window = index.range(startAyah, endAyah);
-      const attempts = finished(
-        profileId,
-        and(lte(round.revealedStartAyah, endAyah), gte(round.revealedEndAyah, startAyah)),
-      );
-      return weakness(
+      return covering(profileId, startAyah, endAyah).scores;
+    },
+    weakMap(profileId: string, path: readonly number[]) {
+      const window = mapWindow(rows, path);
+      if (!window) return;
+      const { scores, attempts } = covering(profileId, window.startAyah, window.endAyah);
+      const tiles = mapTiles(
         window,
-        attempts.reverse().map(({ start, end, marks }) => ({ ...index.range(start, end), marks })),
+        scores,
+        attempts.map(({ start, end }) => ({ startAyah: start, endAyah: end })),
       );
+      return { unit: window.unit, tiles, scores, empty: !attempts.length };
     },
     diff: (a: number, b: number) => diff(words(a), words(b)),
   };

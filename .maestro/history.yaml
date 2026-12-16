@@ -10,6 +10,8 @@ name: Passage history, edits and deletion across languages
 - inputText: Noor
 - hideKeyboard
 - tapOn: { id: onboarding-create }
+- scrollUntilVisible:
+    element: { id: home-settings }
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-light }
 - back

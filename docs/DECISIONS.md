@@ -319,3 +319,12 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Page history eight rounds at a time with a common scale. Plot oldest first in reading order
   and list newest first. Show zero with a baseline and the number. Preserve the history screen
   through review, resume, edits and deletion, even when the last finished attempt is gone.
+
+### 2026-12-16 — P4 weak spots
+
+- Use the highest P2 word level for each tile so a single repeated mistake remains visible.
+  Count distinct ayat in finished revealed ranges and show the total in the selected intersection.
+  Keep uncovered areas disabled and distinguish them from covered areas with no marks.
+- Use one-based word positions within each ayah for the heatmap. Show the level in words as
+  well as tint. This keeps the map independent of passage text, snapshots and the renderer.
+  Each step pushes a screen so Back restores the previous grid and scroll position.

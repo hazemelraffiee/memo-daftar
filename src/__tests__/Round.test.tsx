@@ -5,6 +5,7 @@ import { openDatabaseSync } from 'expo-sqlite';
 import { Alert, AppState, type AppStateStatus } from 'react-native';
 import History from '@/app/passage/[passageId]';
 import Home from '@/app/index';
+import WeakSpots from '@/app/weak-spots';
 import Handover from '@/app/round/handover';
 import Listen from '@/app/round/listen';
 import Review from '@/app/round/review';
@@ -427,4 +428,79 @@ it('expands earlier passages, resets on profile switch and blocks incompatible r
   await screen.rerender(view(<History />));
   expect(screen.getByText(resources.en.marking.blocked)).toBeOnTheScreen();
   expect(screen.queryByTestId('saved-0')).toBeNull();
+});
+
+it.each(['ar', 'en'] as const)(
+  'drills into overlapping revealed marks and clean words in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const ar = lang === 'ar';
+    const first = source.store.start(profileId, 55, 55, 1);
+    first.dispatch({ kind: 'next' }, 2);
+    first.dispatch({ kind: 'tap', word: 110 }, 3);
+    first.dispatch({ kind: 'tap', word: 111 }, 4);
+    first.dispatch({ kind: 'toggle', type: 'forgot' }, 5);
+    first.dispatch({ kind: 'tap', word: 111 }, 6);
+    first.dispatch({ kind: 'toggle', type: 'vowel' }, 7);
+    mockParams = { profileId, version };
+    await render(view(<WeakSpots />));
+    expect(screen.getByTestId('weak-empty')).toBeOnTheScreen();
+    first.dispatch({ kind: 'finish' }, 8);
+    for (let i = 9; i <= 11; i++) source.store.start(profileId, 55, 55, i).dispatch({ kind: 'finish' }, i);
+    await screen.rerender(view(<WeakSpots />));
+    expect(screen.getByTestId('weak-juz-1')).toHaveAccessibleName(
+      ar ? /متوسط.*٢ من ٢٠٠/ : /Medium.*2 of 200/,
+    );
+    expect(screen.getByTestId('weak-juz-2')).toBeDisabled();
+    for (const [id, path] of [
+      ['juz-1', '1'],
+      ['surah-2', '1.2'],
+      ['page-6', '1.2.6'],
+    ] as const) {
+      await press('weak-' + id);
+      mockParams = { profileId, version, path };
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/weak-spots', params: mockParams });
+      await screen.rerender(view(<WeakSpots />));
+      if (path === '1') expect(screen.getByTestId('weak-surah-1')).toHaveAccessibleName(ar ? /خفيف/ : /Low/);
+      if (path === '1.2')
+        expect(screen.getByTestId('weak-page-6')).toHaveAccessibleName(ar ? /١ من ٥/ : /1 of 5/);
+    }
+    expect(screen.queryByTestId('heat-word-110')).toBeNull();
+    expect(screen.getByTestId('heat-word-111')).toHaveAccessibleName(
+      ar ? 'آية ١ · الكلمة ١ · متوسط' : 'Ayah 1 · Word 1 · Medium',
+    );
+    expect(screen.getByTestId('heat-word-112')).toHaveAccessibleName(ar ? /بلا أخطاء/ : /Clear/);
+    expect(screen.queryByTestId('heat-word-113')).toBeNull();
+    source.store.delete(first.state.round.id);
+    mockParams = { profileId, version };
+    await screen.rerender(view(<WeakSpots />));
+    expect(screen.getByTestId('weak-clean')).toBeOnTheScreen();
+  },
+);
+
+it('rejects invalid intersections, switched profiles, stale versions and unavailable maps', async () => {
+  source.store.start(profileId, 1, 1).dispatch({ kind: 'finish' });
+  const other = profiles().add('Other', '#222222').current!.id;
+  mockParams = { profileId, version };
+  await render(view(<WeakSpots />));
+  expect(mockRedirect).toHaveBeenCalledWith('/');
+  expect(screen.queryByTestId('weak-juz-1')).toBeNull();
+  mockParams = { profileId: other, version };
+  await screen.rerender(view(<WeakSpots />));
+  expect(screen.getByTestId('weak-empty')).toBeOnTheScreen();
+  const invalidRoutes: Record<string, string>[] = [{ path: '01' }, { path: '1.2.1' }, { version: 'stale' }];
+  for (const invalid of invalidRoutes) {
+    mockRedirect.mockClear();
+    mockParams = { profileId: other, version, ...invalid };
+    await screen.rerender(view(<WeakSpots />));
+    expect(mockRedirect).toHaveBeenCalledWith('/');
+  }
+  jest.mocked(provider.usePassages).mockReturnValue(null);
+  mockParams = { profileId: other, version };
+  await screen.rerender(view(<Home />));
+  expect(screen.queryByTestId('home-weak')).toBeNull();
+  mockRedirect.mockClear();
+  await screen.rerender(view(<WeakSpots />));
+  expect(mockRedirect).toHaveBeenCalledWith('/');
 });

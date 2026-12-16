@@ -76,7 +76,22 @@
   },
   "weakSpots": {
     "title": "Weak spots",
-    "body": "Juz' → surah → page, colored by weakness."
+    "body": "Each tile shows the highest word weakness and the number of ayat covered in finished rounds.",
+    "empty": "Finish a round to see your weak spots here.",
+    "clean": "No weak words in the covered ayat.",
+    "unseen": "Not covered",
+    "none": "Clear",
+    "light": "Low",
+    "medium": "Medium",
+    "strong": "High",
+    "coverage": "{{seen}} of {{total}}",
+    "tile": "{{area}} · {{level}} · Ayat covered: {{coverage}}",
+    "words": "Word positions",
+    "key": "Numbers show word positions within each ayah. Recent mistakes carry more weight.",
+    "word": "{{ayah}} · Word {{value}} · {{level}}",
+    "juz": "Choose a juz’",
+    "surah": "Choose a surah",
+    "page": "Choose a page"
   },
   "profiles": {
     "title": "Profiles",
