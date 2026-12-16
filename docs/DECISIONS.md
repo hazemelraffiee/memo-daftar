@@ -282,3 +282,16 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
   Preserve reversed endpoints for correction and withhold the estimate and navigation until valid.
 - Show a handover preview with edit and Home actions until the listener can start and recover a round.
   Keep selection in the picker and send only profile, version and global endpoints to handover.
+
+### 2026-12-16 — P3 listener and review
+
+- Keep the P1 synthetic opt-in and test label on every round screen. D-18 uses the existing
+  byte ranges, including prefix, intervening gaps and suffix from the same row. The synthetic
+  source supplies no separate opening text. Never insert an excerpt to simulate it.
+- Pin Expo Haptics 58.0.8 and Keep Awake 58.0.4 for SDK 58. Request a light impact after a
+  successful addition. Hold awake only while the active listener is focused and foregrounded.
+  Checkpoint every five seconds and on blur or background. Sudden process loss can cost the
+  interval since the last write. Never count downtime on reopen.
+- Show a covering mark’s global word endpoints to distinguish overlapping spans. Persist the
+  weak-spot switch locally per round, initially using the default preference. Keep untimed edits
+  inside review. Home lists completed rounds newest first so edits are reachable before P4.

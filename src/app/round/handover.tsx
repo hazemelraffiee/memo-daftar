@@ -1,6 +1,8 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator } from 'react-native';
+import { useRef } from 'react';
+import { profiles } from '@/db/profiles';
+import { Alert, ActivityIndicator } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
@@ -18,10 +20,29 @@ export default function HandoverScreen() {
   const { current } = useProfiles();
   const params = useLocalSearchParams<Partial<HandoverParams>>();
   const router = useRouter();
+  const busy = useRef(false);
+  const { t: tm } = useTranslation('marking');
   if (source === 'loading') return <ActivityIndicator />;
   if (!current || !source || source === 'error') return <Redirect href="/" />;
   const range = resolveSelection(source, current.id, params);
   if (!range) return <Redirect href="/" />;
+  const active = source.store.active(current.id)?.state.round;
+  const start = () => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      const id = profiles().read().current?.id;
+      if (!id || !resolveSelection(source, id, params)) return router.dismissTo('/');
+      const saved = source.store.active(id)?.state.round;
+      if (saved?.id !== active?.id || (saved && saved.quranDataVersion !== source.version))
+        return router.dismissTo('/');
+      const round = saved ?? source.store.start(id, range.startAyah, range.endAyah).state.round;
+      router.replace({ pathname: '/round/listen', params: { roundId: round.id } });
+    } catch {
+      busy.current = false;
+      Alert.alert(tm('error'));
+    }
+  };
   return (
     <Screen title={t('handover.preview')}>
       <AppText weight="semiBold" style={{ color: colors.primary }}>
@@ -33,17 +54,19 @@ export default function HandoverScreen() {
       <AppText weight="semiBold">{t('rangePicker.for', { name: current.name })}</AppText>
       <Summary index={source.read.index} range={range} />
       <AppText muted>{t('handover.body')}</AppText>
+      {active ? <AppText>{tm('conflict')}</AppText> : null}
+      <Button
+        kind="primary"
+        testID="handover-start"
+        label={active ? t('home.continueRound') : tm('start')}
+        onPress={start}
+      />
       <Button
         testID="handover-edit"
         label={t('handover.edit')}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/range-picker'))}
       />
-      <Button
-        kind="primary"
-        testID="handover-home"
-        label={t('home.title')}
-        onPress={() => router.dismissTo('/')}
-      />
+      <Button testID="handover-home" label={t('home.title')} onPress={() => router.dismissTo('/')} />
     </Screen>
   );
 }

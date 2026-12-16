@@ -5,10 +5,12 @@ import { initReactI18next } from 'react-i18next';
 
 import arCommon from '@messages/ar/common.json';
 import arDev from '@messages/ar/dev.json';
+import arMarking from '@messages/ar/marking.json';
 import arScreens from '@messages/ar/screens.json';
 import arSettings from '@messages/ar/settings.json';
 import enCommon from '@messages/en/common.json';
 import enDev from '@messages/en/dev.json';
+import enMarking from '@messages/en/marking.json';
 import enScreens from '@messages/en/screens.json';
 import enSettings from '@messages/en/settings.json';
 
@@ -19,11 +21,11 @@ import { isRtl, resolveLanguage, type Language } from './languages';
 export * from './languages';
 
 export const resources = {
-  ar: { common: arCommon, screens: arScreens, settings: arSettings, dev: arDev },
-  en: { common: enCommon, screens: enScreens, settings: enSettings, dev: enDev },
+  ar: { common: arCommon, screens: arScreens, settings: arSettings, dev: arDev, marking: arMarking },
+  en: { common: enCommon, screens: enScreens, settings: enSettings, dev: enDev, marking: enMarking },
 } as const;
 
-export const NAMESPACES = ['common', 'screens', 'settings', 'dev'] as const;
+export const NAMESPACES = ['common', 'screens', 'settings', 'dev', 'marking'] as const;
 
 const i18n = createInstance();
 let current: Language = 'en';

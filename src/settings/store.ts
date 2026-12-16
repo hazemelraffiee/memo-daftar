@@ -3,7 +3,16 @@ import { eq } from 'drizzle-orm';
 import { setting } from '@/db/schema';
 import { getUserDb } from '@/db/user';
 
-export type SettingKey = 'language' | 'theme' | 'rtl_reload_guard' | 'current_profile_id' | 'onboarding_name';
+export type SettingKey =
+  | 'language'
+  | 'theme'
+  | 'rtl_reload_guard'
+  | 'current_profile_id'
+  | 'onboarding_name'
+  | 'show_weak_spots_default'
+  | 'hidden_types'
+  | 'quran_font_scale'
+  | `round_weak_${string}`;
 
 export function getSetting(key: SettingKey, db = getUserDb()): string | null {
   return db.select().from(setting).where(eq(setting.key, key)).get()?.value ?? null;

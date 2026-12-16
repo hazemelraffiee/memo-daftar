@@ -84,7 +84,7 @@ checks the session revision and writes the changed rows before publishing the re
 leaves the handle unchanged. Reload stale handles. Undo and redo replay the stored mark including
 its original ID, snapshot and link, without reading the current text.
 
-P3 should dispatch `foreground` when returning to the active listener, `background` on leaving
+The listener dispatches `foreground` when returning to the active listener, `background` on leaving
 or losing foreground, and periodic `tick` checkpoints while listening. Start and explicit `resume`
 already run the clock. Opening a saved round never starts it implicitly. Use `finish` for review,
 `edit` and `review` for untimed corrections. Start a new handle after replacing the source database.
@@ -100,8 +100,8 @@ fontSize`. Inside it, one nested `<Text onPress>` per word interleaved with the 
 - **Highlights:** selection = theme selection background + primary text color; marks = per-type background tint
   (alpha ~0.3) **plus a small glyph badge** in the UI font after the word (color-blind safe). Underline is not used:
   `textDecorationColor` is ignored on Android.
-- Spike code lives in `src/dev/spike/` and is the starting point for the P3 listener screen (it will be rewritten
-  on top of the real reducer and `quran.db`, not promoted as-is).
+- Spike code lives in `src/dev/spike/` and is the starting point for the P3 listener screen.
+  The listener uses its own P2 session and reads only mounted blocks.
 
 ## 6. i18n and RTL
 
@@ -180,11 +180,12 @@ The P1 copy and count check finishes before the provider opens it. Home and prof
   `endAyah` are inclusive global IDs in canonical ASCII decimal, 1 through 6236. Never pass text,
   shortcut IDs or estimates. `resolveSelection(source, currentId, params)` validates these fields
   and derives the summary, returning undefined for stale or invalid links.
-- Handover is a preview. Back or `handover-edit` returns to the mounted picker. `handover-home`
-  dismisses to Home. No passage or round is created. For P3 listener integration replace the
-  preview message with a Start action only once listening and recovery work. On that press
-  re-read `profiles().read().current`, revalidate the params, guard double taps and check
-  `source.store.active(profileId)`. Offer continuation for an existing active slot. Otherwise
-  call `source.store.start(profileId, range.startAyah, range.endAyah)` once. Replace handover
-  with `/round/listen` using `{ roundId: handle.state.round.id }`. Home continuation uses the
-  same route. Validate ownership, version and active status on load. Follow §4 for the clock.
+- Handover revalidates the profile and range and checks the active slot on Start. Only the round
+  ID crosses into `/round/listen` or `/round/review`. Home offers continuation for an active slot
+  and opens saved reviews by ID. Both screens require the expected status, version and owner.
+- `src/rounds/session.ts` wraps a P2 handle. React observes the toolbar and each mounted block
+  through separate snapshots. Clock writes skip UI notifications. FlashList recycles by ayah ID.
+  The SQL in `slices.ts` reads byte ranges including their original gaps, without JS text indexing.
+- The active listener checkpoints every five seconds. Leaving it pauses the clock. Finishing
+  replaces it with review. Editing uses the same controls without timing or weak tints. Explicit
+  resume checks the active slot and returns to listening. P4 can open review with `{ roundId }`.
