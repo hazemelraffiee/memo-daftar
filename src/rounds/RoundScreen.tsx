@@ -48,6 +48,9 @@ function Content({ source, controller, active }: { source: Passages; controller:
   const { t: ts } = useTranslation('screens');
   const state = useSyncExternalStore(controller.subscribe, controller.read);
   const { round, editing } = state;
+  const { historyId } = useLocalSearchParams<{ historyId?: string }>();
+  const fromHistory = historyId === round.passageId;
+  const params = fromHistory ? { roundId: round.id, historyId } : { roundId: round.id };
   const weakKey = `round_weak_${round.id}` as const;
   const [weak, setWeak] = useState(
     () => !['0', 'false'].includes(getSetting(weakKey) ?? getSetting('show_weak_spots_default') ?? 'true'),
@@ -55,8 +58,9 @@ function Content({ source, controller, active }: { source: Passages; controller:
   useListenerClock(controller, active);
   const exit = useCallback(() => {
     if (controller.read().editing) controller.send({ kind: 'review' });
+    else if (fromHistory && router.canGoBack()) router.back();
     else router.dismissTo('/');
-  }, [controller, router]);
+  }, [controller, router, fromHistory]);
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -69,7 +73,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
   function finish() {
     if (editing) return exit();
     if (controller.read().round.status === 'active' && controller.send({ kind: 'finish' }))
-      router.replace({ pathname: '/round/review', params: { roundId: round.id } });
+      router.replace({ pathname: '/round/review', params });
   }
   function toggle() {
     try {
@@ -100,7 +104,11 @@ function Content({ source, controller, active }: { source: Passages; controller:
             {ts('rangePicker.test')}
           </AppText>
         </View>
-        <Button label={editing ? t('close') : ts('home.title')} testID="round-exit" onPress={exit} />
+        <Button
+          label={editing ? t('close') : ts(fromHistory ? 'passage.back' : 'home.title')}
+          testID="round-exit"
+          onPress={exit}
+        />
       </View>
       {active || editing ? (
         <>
@@ -155,7 +163,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
           <Controls state={state} session={controller} finish={finish} />
         </>
       ) : (
-        <Review source={source} session={controller} />
+        <Review source={source} session={controller} exit={exit} params={params} />
       )}
     </SafeAreaView>
   );

@@ -62,7 +62,17 @@
   },
   "passage": {
     "title": "Passage history",
-    "body": "Trend and the list of rounds."
+    "empty": "No finished rounds yet.",
+    "trend": "Mistakes per round",
+    "round": "Round {{value}}",
+    "latest": "Latest mistakes · {{value}}",
+    "earlier": "Earlier passages",
+    "newer": "Newer rounds",
+    "order": "Oldest to newest",
+    "point": "{{round}} · {{total}}",
+    "link": "{{range}} · {{summary}}",
+    "attempt": "{{round}} · {{date}} · {{duration}} · {{total}}",
+    "back": "History"
   },
   "weakSpots": {
     "title": "Weak spots",

@@ -62,7 +62,17 @@
   },
   "passage": {
     "title": "سجل المقطع",
-    "body": "التقدم وقائمة الجلسات."
+    "empty": "لا توجد جلسات مكتملة بعد.",
+    "trend": "عدد الأخطاء في كل جلسة",
+    "round": "الجلسة {{value}}",
+    "latest": "أخطاء آخر جلسة · {{value}}",
+    "earlier": "مقاطع أقدم",
+    "newer": "جلسات أحدث",
+    "order": "من الأقدم إلى الأحدث",
+    "point": "{{round}} · {{total}}",
+    "link": "{{range}} · {{summary}}",
+    "attempt": "{{round}} · {{date}} · {{duration}} · {{total}}",
+    "back": "السجل"
   },
   "weakSpots": {
     "title": "مواضع الضعف",

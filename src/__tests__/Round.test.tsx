@@ -3,6 +3,7 @@ import { impactAsync } from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { openDatabaseSync } from 'expo-sqlite';
 import { Alert, AppState, type AppStateStatus } from 'react-native';
+import History from '@/app/passage/[passageId]';
 import Home from '@/app/index';
 import Handover from '@/app/round/handover';
 import Listen from '@/app/round/listen';
@@ -18,7 +19,9 @@ import { setSetting } from '@/settings/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { version } from '../../scripts/data/synthetic.json';
 
-const mockReplace = jest.fn(),
+const mockPush = jest.fn(),
+  mockBack = jest.fn(),
+  mockReplace = jest.fn(),
   mockRedirect = jest.fn(),
   mockHome = jest.fn();
 let mockParams: Record<string, string>;
@@ -31,7 +34,13 @@ jest.mock('expo-router', () => ({
   },
   useFocusEffect: (fn: () => void) => jest.requireActual('react').useEffect(fn, [fn]),
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ replace: mockReplace, dismissTo: mockHome }),
+  useRouter: () => ({
+    push: mockPush,
+    replace: mockReplace,
+    dismissTo: mockHome,
+    back: mockBack,
+    canGoBack: () => true,
+  }),
 }));
 jest.mock('@shopify/flash-list', () => ({ FlashList: jest.requireActual('react-native').FlatList }));
 jest.mock('expo-crypto', () => ({
@@ -140,7 +149,7 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   await screen.rerender(view(<Listen />));
   await press('round-finish');
   await screen.rerender(view(<Home />));
-  expect(screen.getByTestId('saved-0')).toBeEnabled();
+  expect(screen.getByTestId('home-passage-0')).toBeEnabled();
   const next = source.store.start(profileId, 2, 2);
   next.dispatch({ kind: 'finish' });
   mockParams = { roundId: next.state.round.id };
@@ -303,3 +312,119 @@ it.each(['ar', 'en'] as const)(
     expect(impactAsync).toHaveBeenCalledTimes(2);
   },
 );
+
+it('scopes passage links, hides unavailable data and separates active from finished attempts', async () => {
+  const handle = source.store.start(profileId, 1, 1);
+  const { passageId } = handle.state.round;
+  mockParams = { passageId };
+  await render(view(<History />));
+  expect(screen.getByTestId('history-empty')).toBeOnTheScreen();
+  expect(screen.queryByRole('image')).toBeNull();
+  handle.dispatch({ kind: 'finish' });
+  const other = profiles().add('Other', '#222222').current!.id;
+  source.store.start(other, 1, 1).dispatch({ kind: 'finish' });
+  await screen.rerender(view(<History key="other" />));
+  expect(mockRedirect).toHaveBeenCalledWith('/');
+  expect(screen.queryByTestId('saved-0')).toBeNull();
+  expect(source.read.totals(other, passageId)).toEqual([]);
+  profiles().select(profileId);
+  jest.mocked(provider.usePassages).mockReturnValue(null);
+  await screen.rerender(view(<Home />));
+  expect(screen.queryByTestId('home-passage-0')).toBeNull();
+  expect(screen.getByTestId('home-settings')).toBeEnabled();
+  mockRedirect.mockClear();
+  await screen.rerender(view(<History />));
+  expect(mockRedirect).toHaveBeenCalledWith('/');
+});
+
+it.each(['ar', 'en'] as const)(
+  'labels chronological chart values and newest-first reviews in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const first = source.store.start(profileId, 1, 1, 1);
+    first.dispatch({ kind: 'tap', word: 1 }, 2);
+    first.dispatch({ kind: 'toggle', type: 'forgot' }, 3);
+    first.dispatch({ kind: 'finish' }, 4);
+    const { passageId, id } = first.state.round;
+    source.store.start(profileId, 1, 1, 5).dispatch({ kind: 'finish' }, 6);
+    mockParams = { passageId };
+    await render(view(<Home />));
+    expect(screen.getByTestId('home-passage-0')).toHaveAccessibleName(lang === 'ar' ? /١ · ٠$/ : /1 · 0$/);
+    expect(screen.queryByTestId('home-passage-1')).toBeNull();
+    await press('home-passage-0');
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/passage/[passageId]', params: mockParams });
+    await screen.rerender(view(<History />));
+    expect(screen.getByRole('image')).toHaveAccessibleName(
+      lang === 'ar'
+        ? /الجلسة ١ · الأخطاء · ١ · الجلسة ٢ · الأخطاء · ٠/
+        : /Round 1 · Mistakes · 1 · Round 2 · Mistakes · 0/,
+    );
+    expect(screen.getByTestId('saved-0')).toHaveAccessibleName(
+      lang === 'ar' ? /الجلسة ٢ .*٠$/ : /Round 2 .*0$/,
+    );
+    await press('saved-1');
+    mockParams = { roundId: id, historyId: passageId };
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/round/review', params: mockParams });
+    await screen.rerender(view(<Review />));
+    await press('review-edit');
+    await press('mark-undo');
+    await press('round-exit');
+    expect(mockBack).not.toHaveBeenCalled();
+    await press('review-done');
+    expect(mockBack).toHaveBeenCalledTimes(1);
+    mockParams = { passageId };
+    await screen.rerender(view(<History />));
+    expect(screen.getByTestId('saved-1')).toHaveAccessibleName(
+      lang === 'ar' ? /الأخطاء · ٠$/ : /Mistakes · 0$/,
+    );
+  },
+);
+
+it('pages older rounds and preserves the passage through resume, finish and delete', async () => {
+  const first = source.store.start(profileId, 2, 2, 1);
+  const { id, passageId } = first.state.round;
+  first.dispatch({ kind: 'finish' }, 2);
+  for (let i = 3; i <= 10; i++) source.store.start(profileId, 2, 2, i).dispatch({ kind: 'finish' }, i);
+  mockParams = { passageId };
+  await render(view(<History />));
+  expect(screen.getByTestId('saved-0')).toHaveAccessibleName(/^Round 9 /);
+  expect(screen.getByRole('image')).toHaveAccessibleName(/Round 2 .*Round 9 /);
+  await fireEvent.press(screen.getByText('Show older rounds'));
+  expect(screen.getByTestId('saved-0')).toHaveAccessibleName(/^Round 1 /);
+  expect(screen.queryByTestId('saved-1')).toBeNull();
+  mockParams = { roundId: id, historyId: passageId };
+  await screen.rerender(view(<Review />));
+  await press('review-resume');
+  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/listen', params: mockParams });
+  await screen.rerender(view(<Listen />));
+  await press('round-finish');
+  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/review', params: mockParams });
+  await screen.rerender(view(<Review />));
+  const alert = jest.spyOn(Alert, 'alert');
+  await press('review-delete');
+  alert.mock.calls[0]![2]![1]!.onPress!();
+  expect(mockBack).toHaveBeenCalled();
+  expect(source.read.totals(profileId, passageId)).toHaveLength(8);
+});
+
+it('expands earlier passages, resets on profile switch and blocks incompatible reviews', async () => {
+  const other = profiles().add('Other', '#222222').current!.id;
+  profiles().select(profileId);
+  for (let i = 1; i <= 4; i++) source.store.start(profileId, i, i, i).dispatch({ kind: 'finish' }, i);
+  const oldest = source.read.recent(profileId)[3]!;
+  await render(view(<Home />));
+  expect(screen.queryByTestId('home-passage-3')).toBeNull();
+  await fireEvent.press(screen.getByText('Earlier passages'));
+  await press('home-passage-3');
+  mockParams = { passageId: oldest.id };
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/passage/[passageId]', params: mockParams });
+  await press(`switch-${other}`);
+  expect(screen.queryByTestId('home-passage-0')).toBeNull();
+  await press(`switch-${profileId}`);
+  expect(screen.queryByTestId('home-passage-3')).toBeNull();
+  jest.mocked(provider.usePassages).mockReturnValue({ ...source, version: 'other' });
+  await screen.rerender(view(<History />));
+  expect(screen.getByText(resources.en.marking.blocked)).toBeOnTheScreen();
+  expect(screen.queryByTestId('saved-0')).toBeNull();
+});

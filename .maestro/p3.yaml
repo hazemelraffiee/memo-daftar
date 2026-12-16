@@ -13,6 +13,8 @@ name: Synthetic listening in English and Arabic
 - hideKeyboard
 - tapOn: { id: onboarding-create }
 - assertVisible: { id: current-name, text: Noor }
+- scrollUntilVisible:
+    element: { id: home-settings }
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-light }
 - back
@@ -31,8 +33,8 @@ name: Synthetic listening in English and Arabic
 - tapOn: { id: review-resume }
 - tapOn: { id: reveal-next }
 - assertVisible: { id: ayah-3 }
-- tapOn: { point: '990,712' }
-- tapOn: { point: '990,1030' }
+- tapOn: { id: ayah-2, point: '95%,25%' }
+- tapOn: { id: ayah-3, point: '95%,25%' }
 - assertVisible: { id: mark-status, text: Words selected · 14 }
 - tapOn: { id: type-skipped }
 - assertVisible: { id: mark-status, text: Mistakes · 2 }
@@ -42,6 +44,8 @@ name: Synthetic listening in English and Arabic
 - assertVisible: { id: count-skipped, text: '1' }
 - takeScreenshot: en-review
 - tapOn: { id: review-done }
+- scrollUntilVisible:
+    element: { id: home-settings }
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-dark }
 - tapOn: { id: settings-lang-ar }
@@ -66,6 +70,7 @@ name: Synthetic listening in English and Arabic
 - assertVisible: { id: count-forgot, text: '١' }
 - takeScreenshot: ar-review
 - tapOn: { id: review-done }
+- tapOn: { id: home-passage-0 }
 - assertVisible: { id: saved-1 }
 - tapOn: { id: saved-0 }
 - assertVisible: { id: review-total, text: الأخطاء · ١ }
