@@ -209,3 +209,15 @@ Pin reviewed upstream Actions releases by commit, discard checkout credentials a
 the matching lockfile cache. Run the four synthetic checks from P1 in the existing read-only gate.
 Review Actions updates monthly and npm security PRs promptly. Review routine Expo upgrades manually
 per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maintainer). No automerge.
+
+### 2026-12-16 — P2 user storage
+
+- Pin drizzle-orm 0.45.4 and drizzle-kit 0.31.11 with expo-sqlite 58.0.19. Bundle the journal and SQL
+  with Drizzle’s Node reader at generation time. Its synchronous SQLite dialect and Expo session finish
+  migration before the first language lookup. The initial generated SQL adds `IF NOT EXISTS` only to
+  `setting` before first commit. A conflicting new table should fail and roll back.
+- Use uuid 14.0.3 with expo-crypto 58.0.9 random bytes. IDs order by millisecond with random ties.
+  Use Node’s built-in SQLite for Jest to exercise file-backed migrations without another native dependency.
+- Enforce round ownership with a composite passage key and index history by passage and profile.
+  Validate inclusive bounds, count, stable mark types, link eligibility and nonempty snapshot arrays
+  in SQLite. The caller supplies the verbatim strings and their data version.
