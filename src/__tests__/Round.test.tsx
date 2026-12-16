@@ -622,3 +622,23 @@ it('preserves selection through notes, skips links and replays a linked reverse 
   expect(screen.queryByTestId('similar-close')).toBeNull();
   expect(read().marks).toEqual([]);
 });
+
+it.each(['ar', 'en'] as const)('links a computed-only match without a tip or marker in %s', async (lang) => {
+  setSetting('language', lang);
+  initI18n();
+  const roundId = source.store.start(profileId, 8, 8).state.round.id;
+  mockParams = { roundId };
+  expect(source.similar.tips(8, 8)).toEqual([]);
+  await render(view(<Listen />));
+  expect(screen.queryByTestId('marker-8')).toBeNull();
+  await press('word-15');
+  await press('type-mutashabih');
+  expect(screen.getByTestId('link-10')).toHaveAccessibleName(
+    lang === 'ar' ? /اقتراح آلي.*١:١٠/ : /Computed.*1:10/,
+  );
+  await press('link-10');
+  await press('round-finish');
+  expect(source.store.load(roundId)!.state.marks[0]).toMatchObject({ startWord: 15, linkedAyah: 10 });
+  await screen.rerender(view(<Review />));
+  expect(screen.getByTestId('comparison-8-10')).toBeOnTheScreen();
+});

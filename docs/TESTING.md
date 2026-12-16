@@ -9,7 +9,7 @@
 | Assets         | Font checksums + licenses present                                      | local + CI | `pnpm fonts:verify` |
 | Unit/component | Jest (`jest-expo`) + RNTL 14 + fast-check                              | local + CI | `pnpm test`         |
 | Data (P1)      | `quran:verify`, `mutashabih:verify`                                    | local + CI | —                   |
-| E2E (P3)       | Maestro flows on the emulator                                          | local only | see below           |
+| E2E (P3–P4)    | Maestro flows on the emulator                                          | local only | see below           |
 | Manual/visual  | Emulator screenshots read back                                         | local only | see below           |
 
 `pnpm gate` = typecheck → lint → fonts:verify → test. It must be green before every commit that is pushed.
@@ -85,7 +85,8 @@ maestro check-syntax .maestro/*.yaml .maestro/steps/*.yaml
 
 Use the [synthetic release build](#android-synthetic-smoke-test) below. **All flows erase app
 data.** Use a disposable English Android phone emulator with 1080×2400 pixels, density 420,
-font scale 1.0 and the default navigation insets. Disconnect other devices. From the repo root:
+the default navigation insets and 1.5× font scale for the [P4 audit](handoff/P4.md).
+The original P3 baseline used 1.0×. Disconnect other devices. From the repo root:
 
 ```bash
 version=$(node -p "require('./package.json').version")
@@ -135,8 +136,15 @@ disposable build. In English light and Arabic dark check the fictional note on s
 the first word of each column against 1:4, and the unchanged end markers. Check that the
 weak-spot switch dismisses the sheet, skipping keeps one mark and one undo removes a linked
 mark. Redo and finish to inspect the saved comparison. Turning tips off must survive restart.
-The SQLite-backed Round suite adds missing targets, singletons, ties, multiple groups, exact
-separators and reverse spans. Keep screenshots local.
+Use Back from tips to check the picker, then Continue. Back from a note must leave the
+listener open. Select a word, open the note and mark directly. Restart after review and reopen
+the linked attempt from history. Restore tips and choose synthetic juz’ 13. Block 1512 has
+only a fictional note. Its chooser must report no comparison and Back must preserve the mark.
+
+All computed pairs in the frozen preview already share a group. Run
+`pnpm exec jest --runInBand src/__tests__/Round.test.tsx` to check a computed-only choice
+through saved review in both languages, ties, multiple groups, exact separators and reverse
+spans. Keep screenshots local.
 
 ## 5. Backup (P5)
 

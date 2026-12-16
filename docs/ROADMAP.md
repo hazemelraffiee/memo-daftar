@@ -4,7 +4,9 @@ Each phase ends with green `pnpm gate`, green CI, and a handoff note in `docs/ha
 how to run, open issues, next step). Acceptance criteria are binding (PLAN §8).
 
 [P3](handoff/P3.md) adds local profiles and synthetic listening on the [P2](handoff/P2.md) model.
-R-29 remains open pending phone measurements. Next is P4 on synthetic inputs.
+[P4](handoff/P4.md) adds history, trends, weak spots and similar-passage interactions to the
+opt-in synthetic preview. R-29 still needs phone measurements and R-43 needs cleared notes.
+Next is P5 on synthetic inputs.
 [P0.5 contacts](handoff/P0.5.md) and [P1 source clearance and accuracy](handoff/P1.md)
 remain open. See the [owner decisions](DECISIONS.md). Routine green PRs may merge. Hazem reviews sensitive changes.
 
