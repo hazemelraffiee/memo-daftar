@@ -17,9 +17,9 @@
 ## 2. Unit and property tests
 
 - Tests live next to the code in `__tests__/` folders (`src/**`, `plugins/**`).
-- `jest.setup.ts` replaces `expo-sqlite` with an in-memory fake (`execSync`, `getFirstSync`, `runSync`), enough for
-  the settings store. P2 replaces it with a real SQLite (better-sqlite3 behind the same interface) for repository
-  tests.
+- `jest.setup.ts` maps the synchronous Expo calls to real SQLite via Node 22.16+ (`test/sqlite.ts`).
+  Run `pnpm exec jest src/db src/settings` for fresh and P0 files, reopen, rollback, constraints and settings.
+  The migration test compares the Metro bundle to the Kit journal and SQL, including their hashes.
 - RNTL 14: `render()` is async — `await render(<X />)`.
 - Pure logic gets **fast-check** properties (P2): round reducer (undo∘do = identity, redo after undo restores,
   no duplicate `(type, start, end)`, normalized spans), range math (shortcut → `[start, end]` within 1..6236),

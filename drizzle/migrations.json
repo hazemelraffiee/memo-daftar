@@ -1,0 +1,20 @@
+[
+  {
+    "sql": [
+      "CREATE TABLE `mark` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`round_id` text NOT NULL,\n\t`type` text NOT NULL,\n\t`start_word` integer NOT NULL,\n\t`end_word` integer NOT NULL,\n\t`word_count` integer NOT NULL,\n\t`text_snapshot` text NOT NULL,\n\t`quran_data_version` text NOT NULL,\n\t`linked_ayah` integer,\n\t`created_at` integer NOT NULL,\n\tFOREIGN KEY (`round_id`) REFERENCES `round`(`id`) ON UPDATE no action ON DELETE cascade,\n\tCONSTRAINT \"mark_type\" CHECK(\"mark\".\"type\" IN ('forgot', 'wrong_word', 'skipped', 'vowel', 'tajweed', 'hesitation', 'mutashabih')),\n\tCONSTRAINT \"mark_bounds\" CHECK(\"mark\".\"start_word\" >= 1 AND \"mark\".\"start_word\" <= \"mark\".\"end_word\" AND \"mark\".\"end_word\" <= 77429 AND \"mark\".\"word_count\" = \"mark\".\"end_word\" - \"mark\".\"start_word\" + 1),\n\tCONSTRAINT \"mark_link\" CHECK(\"mark\".\"linked_ayah\" IS NULL OR (\"mark\".\"type\" = 'mutashabih' AND \"mark\".\"linked_ayah\" BETWEEN 1 AND 6236)),\n\tCONSTRAINT \"mark_snapshot\" CHECK(json_valid(\"mark\".\"text_snapshot\") AND json_type(\"mark\".\"text_snapshot\") = 'array' AND json_array_length(\"mark\".\"text_snapshot\") > 0)\n);\n",
+      "\nCREATE UNIQUE INDEX `mark_span` ON `mark` (`round_id`,`type`,`start_word`,`end_word`);",
+      "\nCREATE TABLE `passage` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`profile_id` text NOT NULL,\n\t`start_ayah` integer NOT NULL,\n\t`end_ayah` integer NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`last_round_at` integer,\n\tFOREIGN KEY (`profile_id`) REFERENCES `profile`(`id`) ON UPDATE no action ON DELETE cascade,\n\tCONSTRAINT \"passage_bounds\" CHECK(\"passage\".\"start_ayah\" >= 1 AND \"passage\".\"start_ayah\" <= \"passage\".\"end_ayah\" AND \"passage\".\"end_ayah\" <= 6236)\n);\n",
+      "\nCREATE UNIQUE INDEX `passage_range` ON `passage` (`profile_id`,`start_ayah`,`end_ayah`);",
+      "\nCREATE UNIQUE INDEX `passage_owner` ON `passage` (`id`,`profile_id`);",
+      "\nCREATE TABLE `profile` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`name` text NOT NULL,\n\t`color` text NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`archived_at` integer\n);\n",
+      "\nCREATE TABLE `round` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`profile_id` text NOT NULL,\n\t`passage_id` text NOT NULL,\n\t`status` text NOT NULL,\n\t`started_at` integer NOT NULL,\n\t`ended_at` integer,\n\t`active_ms` integer DEFAULT 0 NOT NULL,\n\t`revealed_start_ayah` integer NOT NULL,\n\t`revealed_end_ayah` integer NOT NULL,\n\t`quran_data_version` text NOT NULL,\n\tFOREIGN KEY (`profile_id`) REFERENCES `profile`(`id`) ON UPDATE no action ON DELETE cascade,\n\tFOREIGN KEY (`passage_id`,`profile_id`) REFERENCES `passage`(`id`,`profile_id`) ON UPDATE no action ON DELETE cascade,\n\tCONSTRAINT \"round_status\" CHECK(\"round\".\"status\" IN ('active','done')),\n\tCONSTRAINT \"round_duration\" CHECK(\"round\".\"active_ms\" >= 0),\n\tCONSTRAINT \"revealed_bounds\" CHECK(\"round\".\"revealed_start_ayah\" >= 1 AND \"round\".\"revealed_start_ayah\" <= \"round\".\"revealed_end_ayah\" AND \"round\".\"revealed_end_ayah\" <= 6236)\n);\n",
+      "\nCREATE UNIQUE INDEX `one_active_round` ON `round` (`profile_id`) WHERE \"round\".\"status\" = 'active';",
+      "\nCREATE INDEX `round_history` ON `round` (`passage_id`,`started_at`);",
+      "\nCREATE INDEX `profile_rounds` ON `round` (`profile_id`,`started_at`);",
+      "\nCREATE TABLE IF NOT EXISTS `setting` (\n\t`key` text PRIMARY KEY NOT NULL,\n\t`value` text NOT NULL\n);\n"
+    ],
+    "bps": true,
+    "folderMillis": 1797431067299,
+    "hash": "f7ad996587be64f877781e35226f0f0890da154416b764bad84925a5e4680c6b"
+  }
+]
