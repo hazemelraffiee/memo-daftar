@@ -3,8 +3,9 @@
 Each phase ends with green `pnpm gate`, green CI, and a handoff note in `docs/handoff/` (what was done, versions,
 how to run, open issues, next step). Acceptance criteria are binding (PLAN §8).
 
-**After P0, run P0.5 and P1 in parallel** as two attended chat chains. See [NEXT-STEPS](handoff/NEXT-STEPS.md)
-and the [owner decisions](DECISIONS.md). Routine green PRs may merge. Hazem reviews sensitive changes.
+[P2](handoff/P2.md) completes the storage and domain work with synthetic tests. Next is P3 on
+synthetic inputs. [P0.5 contacts](handoff/P0.5.md) and [P1 source clearance and accuracy](handoff/P1.md)
+remain open. See the [owner decisions](DECISIONS.md). Routine green PRs may merge. Hazem reviews sensitive changes.
 
 | Phase    | Content                                                                                                                                                                                                                                                                                                                                                                                                                                             | Done when                                                                                                                                                                                                                                             |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

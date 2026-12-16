@@ -6,7 +6,14 @@ module.exports = {
   ),
   setupFiles: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/'],
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts', '!src/dev/**', '!src/app/**'],
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx,js,jsx}',
+    '!src/**/*.d.ts',
+    '!src/**/__tests__/**',
+    '!src/dev/**',
+    '!src/app/**',
+  ],
+  coverageThreshold: { './src/domain/': { lines: 90 } },
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@messages/(.*)$': '<rootDir>/messages/$1',

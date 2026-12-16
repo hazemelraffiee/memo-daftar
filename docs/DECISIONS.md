@@ -249,3 +249,15 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
   All divisions come from the verified ayah rows. No shortcut identity is saved.
 - Share the existing comparison-only skeleton with the build. Break ambiguous LCS ties in a
   consistent input order so swapping ayat swaps highlights. Return only positions and common length.
+
+### 2026-12-16 — P2 manual backup and coverage
+
+- Use plain v1 JSON with caller-supplied export metadata. Project known fields on both paths
+  so unknown extensions and local session state cannot enter the portable model. Canonicalize
+  UUIDv7 case to lowercase before checking uniqueness and references. Preserve row order and
+  snapshot strings. Keep the per-mark version independent of the round and export versions.
+- Allow only portable settings listed in DATA-MODEL. Keep string values, with positive decimal
+  font scales, boolean strings (`true`/`false` or `1`/`0`), unique hidden type IDs encoded as a
+  JSON array and a current profile ID present in the file. Ignore device keys on read and write.
+- Run coverage with the shared test script so the local gate and GitHub Actions enforce the
+  same aggregate domain line threshold. Keep direct Jest available for focused development.

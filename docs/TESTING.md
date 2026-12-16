@@ -24,7 +24,10 @@
 - Pure logic gets **fast-check** properties (P2): round reducer (undo∘do = identity, redo after undo restores,
   no duplicate `(type, start, end)`, normalized spans), range math (shortcut → `[start, end]` within 1..6236),
   weakness (monotone in hits, bounded by `Σ 0.5^(i/H)`), word diff, backup round-trip.
-- Coverage: `src/domain` ≥ 90 % lines from P2 (`pnpm test --coverage`); `src/dev` and `src/app` are excluded.
+- `pnpm test` enables coverage in both `pnpm gate` and CI. Jest enforces ≥ 90% lines across
+  `src/domain/` as one directory, including nested and unimported production files. The overall
+  report also includes other source folders. Tests, declarations, `src/dev` and `src/app` are excluded.
+  Use `pnpm exec jest src/domain` for focused runs without the coverage gate.
 
 Run `pnpm test` or focus on a directory with `pnpm exec jest src/i18n`.
 
