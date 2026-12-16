@@ -113,8 +113,8 @@ fontSize`. Inside it, one nested `<Text onPress>` per word interleaved with the 
 - Changing language in Settings asks for confirmation, saves, and reloads.
 - Styles use logical properties only; ESLint bans physical ones in `src/**` (see CLAUDE.md "Conventions").
 - Arabic-Indic digits for UI numbers via `formatNumber()` (`ar-u-nu-arab`).
-- `expo-localization`'s `supportedLocales` (Android per-app language) is deliberately **not** enabled yet; see
-  DECISIONS.
+- The in-app picker owns language. Leave Android per-app locales disabled (P0-13).
+  `plugins/withLauncherLabel.js` adds the Arabic launcher name for Arabic device locales.
 
 ## 7. Native configuration (Continuous Native Generation)
 
