@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { DeveloperPreview } from '@/components/DeveloperPreview';
 import { Screen } from '@/components/Screen';
 import { currentLanguage, formatNumber } from '@/i18n';
+import { usePassages } from '@/passages/PassageProvider';
 import { useProfiles } from '@/profiles/useProfiles';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
@@ -15,6 +16,8 @@ export default function Home() {
   const { t: tc } = useTranslation();
   const { colors } = useTheme();
   const { current, active, apply } = useProfiles();
+  const source = usePassages();
+  const ready = source && typeof source === 'object';
   if (!current) return <Redirect href="/onboarding" />;
   return (
     <Screen title={tc('appName')}>
@@ -35,6 +38,11 @@ export default function Home() {
         </AppText>
         <AppText muted>{t('home.local')}</AppText>
       </View>
+      {ready ? (
+        <Link href="/range-picker" asChild>
+          <Button kind="primary" label={t('rangePicker.preview')} testID="home-new-round" />
+        </Link>
+      ) : null}
       {active.length > 1 ? (
         <>
           <AppText weight="semiBold">{t('home.switchTitle')}</AppText>
@@ -55,7 +63,7 @@ export default function Home() {
         </>
       ) : null}
       <Link href="/settings/profiles" asChild>
-        <Button kind="primary" label={t('home.manage')} testID="home-profiles" />
+        <Button kind={ready ? 'secondary' : 'primary'} label={t('home.manage')} testID="home-profiles" />
       </Link>
       <Link href="/settings" asChild>
         <Button label={t('home.settings')} testID="home-settings" />

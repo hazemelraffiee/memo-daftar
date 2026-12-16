@@ -122,3 +122,15 @@ bash scripts/emu/session.sh scripts/emu/steps-data.sh \
 The script checks the developer counts on onboarding on clean launch and after a process restart,
 then runs the P0 rendering probe with its separate synthetic workload. Inspect the screenshots
 and compare timings with the P0 table in DECISIONS. No data from the private review is needed.
+
+### Synthetic range preview
+
+Run the three synthetic build and verification commands above. Start a fresh Metro process with
+`EXPO_PUBLIC_SYNTHETIC_DB=1 pnpm start` for the local debug client. Release probes additionally
+require `EXPO_PUBLIC_SHOW_DEV=1`. Restart Metro without flags to check ordinary operation.
+
+Create a profile and open the test preview from Home. Check each shortcut, change the start to
+a later surah than the end and verify that the preview action is disabled. Choose a valid
+cross-surah range, preview it, edit it and check the same endpoints. Return Home and check that
+the round count has not changed. Repeat in Arabic dark mode and compare the digits and field order.
+`pnpm exec jest src/__tests__/Picker.test.tsx` includes seeded recents for two profiles.

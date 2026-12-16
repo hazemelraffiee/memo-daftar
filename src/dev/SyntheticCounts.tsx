@@ -1,18 +1,13 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/AppText';
 import { currentLanguage, formatNumber } from '@/i18n';
-import { readSynthetic } from './synthetic';
+import { usePassages } from '@/passages/PassageProvider';
 
-let pending: ReturnType<typeof readSynthetic> | undefined;
 export function SyntheticCounts() {
   const { t } = useTranslation();
-  const [counts, setCounts] = useState<Awaited<ReturnType<typeof readSynthetic>> | null>();
-  useEffect(() => {
-    pending ??= readSynthetic(require('../../artifacts/synthetic/quran.db'));
-    void pending.then(setCounts, () => setCounts(null));
-  }, []);
-  if (counts === undefined) return null;
+  const source = usePassages();
+  if (!source || source === 'loading') return null;
+  const counts = source === 'error' ? null : source.counts;
   const number = (n: number) => formatNumber(n, currentLanguage());
   return (
     <AppText testID="synthetic-counts" variant="caption">

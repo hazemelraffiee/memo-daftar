@@ -271,3 +271,14 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Use the existing setting `current_profile_id`. Onboarding keeps a draft name locally only on
   confirmed language reload and clears it on creation. The draft stays outside manual backups.
   Keep profile management independent of passage assets and hide links to unfinished routes.
+
+### 2026-12-16 — P3 synthetic passage preview
+
+- Keep P1’s developer opt-in and frozen asset. Share counts and the query-only connection across
+  routes. Show the test label on Home, picker, number wheels and handover. Hide entry on failure
+  and redirect unavailable or stale routes home. Ordinary builds need no passage file.
+- Start with the first artificial page. Shortcuts and the profile’s ten latest passages fill both
+  editable endpoints. Keep the ayah number when changing surah, clamping to its last ayah if needed.
+  Preserve reversed endpoints for correction and withhold the estimate and navigation until valid.
+- Show a handover preview with edit and Home actions until the listener can start and recover a round.
+  Keep selection in the picker and send only profile, version and global endpoints to handover.
