@@ -255,7 +255,7 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   mockParams = { roundId: previous.state.round.id };
   await screen.rerender(view(<Review />));
   expect(screen.getByTestId('count-forgot')).toHaveTextContent('١');
-  expect(screen.getByTestId('word-1')).toHaveTextContent('●');
+  expect(screen.getByTestId('word-1')).toHaveTextContent('α β●');
   await press('review-edit');
   await press('word-1');
   await screen.rerender(view(<Home />));
