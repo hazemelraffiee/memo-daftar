@@ -37,7 +37,7 @@ Primary source changed on 2026-12-15 from the quran.com API to KFGQPC's own data
 
 - Publisher: King Fahd Glorious Quran Printing Complex, the same publisher and encoding as the Quran font.
   `UthmanicHafs_v2-0.zip`, mirror `https://cdn.quran.ws/KFGQPC/resources/quran-dev/uthmanic-hafs/UthmanicHafs_v2-0.zip`
-  (the official `download.qurancomplex.gov.sa` is geo-blocked from the build server). Seen 2026-12-15: zip sha256
+  (mirror used after the official download failed). Seen 2026-12-15: zip sha256
   `a7b0e5591945712ec5e4d6142938ae4d1e9b49bdc89dff06222789bfebdfd72c`, data version 2.0 (2022-09-07, update 13.0).
 - Contents: `hafsData_v2-0.{json,csv,txt,xml,sql,html,xlsx}`, one row per ayah (6,236): `jozz`, `page`, `sura_no`,
   `sura_name_ar`, `line_start`, `line_end`, `aya_no`, `aya_text` (body, usually U+00A0, then the
@@ -51,7 +51,16 @@ Primary source changed on 2026-12-15 from the quran.com API to KFGQPC's own data
   offsets and similarity processing, mark snapshots in backups, excerpts or screenshots. Hold all of these.
   Seek written coverage for each use and required notices from the Complex. Credit the Complex and version
   if cleared. The mirror and §1 font EULA confer no demonstrated data rights.
-- Rechecked the zip hash above. Extracted `hafsData_v2-0.json` SHA-256
+- **Publisher scope, 2026-12-16.** The Complex’s [usage rights](https://qurancomplex.gov.sa/mushaf-printing)
+  allow free software use of the listed Illustrator vectors. They do not identify the developer JSON.
+  The [Hafs font catalogue](https://qurancomplex.gov.sa/fonts/hafs) lists ZIPs for 3.0, 2.2 and 0.13.
+  None of their published SHA-256 values matches the target ZIP. A HEAD request to the
+  [legacy URL](https://download.qurancomplex.gov.sa/resources_dev/UthmanicHafs_v2-0.zip) redirected
+  to a 404. Request an authoritative package identifier and terms. Ask separately about byte offsets,
+  rendering exact word spans and storing extracted substrings. Permission for one need not cover the others.
+  QUL marks both [ayah](https://qul.tarteel.ai/resources/quran-script/qpc-hafs-script-ayah-by-ayah)
+  and [word](https://qul.tarteel.ai/resources/quran-script/kfgqpc-hafs-script-word-by-word) licences unconfirmed.
+- Rechecked the zip hash on 2026-12-15. Extracted `hafsData_v2-0.json` SHA-256
   `d2960b3217962e7e4252abdcece67bea3d6b48271e4cd3af45bbbb2dd5c872ca`.
   **Separator exception** to the usual layout above: 6,235 rows have U+00A0 immediately before the marker,
   but 2:286 has U+0020. All 6,236 final code points agree with the documented numbering.
@@ -130,7 +139,10 @@ inferred for an offset manifest. Record rights and review exact mappings before 
   Counted distinct (surah, ayah, word) coordinates, ignoring morphology segment numbers. Positions start
   at 1 without gaps in each of 6,236 ayat. Total **77,429**, consistent with the
   [Corpus FAQ](https://corpus.quran.com/faq.jsp). This checks a counting convention independently,
-  without establishing byte offsets in hafsData.
+  without establishing byte offsets in hafsData. The [publisher’s download terms](https://corpus.quran.com/download/)
+  link [GPL v3](https://corpus.quran.com/license.jsp) but also specify unchanged file copies, source credit
+  and link for app use, and notices for copies, derivatives or works using substantial portions. Resolve
+  the scope for extracted positions before distributing a derived index. Comparison only.
 - [Quran.ws Hafs CSV](https://github.com/quran-ws/quran-text/blob/c3b19838f0c46adc09be0b6a2c7db337052993a5/data/mushaf/hafs.csv.gz)
   (v3 edition, compressed SHA-256 `e1364d0869c146ac73d96fc00f552770e4907577dda514caa266d5587ba03b9d`).
   [CC BY 4.0 for their work](https://github.com/quran-ws/quran-text/blob/c3b19838f0c46adc09be0b6a2c7db337052993a5/LICENSE),
@@ -154,6 +166,10 @@ inferred for an offset manifest. Record rights and review exact mappings before 
   printed-sign check cannot both pass for this edition. **Block real builds pending owner review.**
   Follow KFGQPC `jozz` (3:92 and 9:94) and `page` (25 of 604 page starts differ from XML).
   Require a separately cleared and reconciled table. Do not silently relocate quarters.
+- [quran-meta’s provenance](https://github.com/quran-center/quran-meta/blob/a7b9fd09792aa290b8c706c1310ff5a02c528842/README.md#data-sources-and-verification)
+  identifies Quranpedia dumps as the source of its generated lists. KFGQPC and Tanzil are cross-checks.
+  Do not count those lists as independent corroboration of Quranpedia or rely on the library’s MIT
+  licence to clear upstream data.
 
 ## 3. Curated mutashabihat: Quranpedia `similar.json` (P1)
 
@@ -186,6 +202,11 @@ inferred for an offset manifest. Record rights and review exact mappings before 
 - Manifest removals concern books. No book imports here. The [change feed](https://quranpedia.net/api/v1/changes?since=2026-12-12)
   reported no changes or removals through 2026-12-15 18:36 UTC. It has no separate similar list,
   so also compare the dump hash directly.
+- **2026-12-16, manifest and terms only.** The new manifest still lists the 2026-12-12 build and
+  digest above for `similar`. Replacing the live licence’s version date with 2026-12-12 reproduced
+  the pinned licence hash. The feed showed no changes or removals through 14:24 UTC. No dump was
+  fetched. Keep the existing credit and scope. Check all 2,123 distinct IDs, including the 32 ranges,
+  against the approved ayah table before relying on the grouping counts.
 
 ### Refresh procedure
 
