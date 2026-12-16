@@ -295,3 +295,17 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Show a covering mark’s global word endpoints to distinguish overlapping spans. Persist the
   weak-spot switch locally per round, initially using the default preference. Keep untimed edits
   inside review. Home lists completed rounds newest first so edits are reachable before P4.
+
+### 2026-12-16 — P3 emulator checks
+
+- Keep Maestro local and outside the app dependency graph. Reset only disposable test installations.
+  Use native IDs and localized assertions, with two calibrated points for nested word spans.
+  Compare two rounds in the same profile across a language reload so history must survive the change.
+- Keep screenshots and Maestro diagnostics under ignored artifacts. Use the existing synthetic
+  spike for comparison across phases. Its frame callback excludes listener persistence and cannot
+  establish phone performance or accuracy.
+- Reserve the bottom system inset on scrollable screens. At enlarged font scale the navigation
+  gesture bar covered the last line on Home.
+- Android still listed the inner native switch after setting accessibility flags. Draw its
+  indicator with passive views and keep the checked state on the single 48 dp row. Give marking
+  labels more width above 1.2× system font scale to avoid mid-word wraps on the test phone.

@@ -1,0 +1,33 @@
+appId: io.github.hazemelraffiee.memodaftar
+---
+- tapOn: { id: home-new-round }
+- tapOn: { id: shortcut-juz }
+- tapOn: { id: choice-2 }
+- tapOn: { id: shortcut-hizb }
+- tapOn: { id: choice-1 }
+- tapOn: { id: shortcut-quarter }
+- tapOn: { id: choice-2 }
+- tapOn: { id: shortcut-page }
+- tapOn: { id: choice-1 }
+- tapOn: { id: shortcut-surah }
+- tapOn: { id: choice-1 }
+- tapOn: { id: range-start-surah }
+- tapOn: { id: choice-2 }
+- assertVisible: { id: range-next, enabled: false }
+- assertNotVisible: { id: range-estimate }
+- tapOn: { id: range-start-surah }
+- tapOn: { id: choice-1 }
+- tapOn: { id: range-end-surah }
+- tapOn: { id: choice-2 }
+- tapOn: { id: range-end-ayah }
+- tapOn: { id: choice-6 }
+- assertVisible: { id: range-next, enabled: true }
+- assertVisible: '${INTERVAL}'
+- tapOn: { id: range-next }
+- assertVisible: '${INTERVAL}'
+- tapOn: { id: handover-edit }
+- assertVisible: '${INTERVAL}'
+- tapOn: { id: range-next }
+- tapOn: { id: handover-home }
+- assertVisible: { id: home-new-round }
+- assertNotVisible: { id: saved-0 }
