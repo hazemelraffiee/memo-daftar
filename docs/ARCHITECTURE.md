@@ -201,3 +201,12 @@ History passes `{ roundId, historyId: passageId }` to review. After checking rou
 status and version, the round screen carries a matching history ID through resume and finish.
 Done, deletion and Back return to the existing history screen. Back while editing ends the edit.
 A normal round still exits to Home.
+
+## Weak spots (P4)
+
+Home opens `/weak-spots` with the current profile ID and open version. The optional `path`
+contains decimal juz’, surah and page IDs in order, separated by dots. Reject invalid paths
+and empty intersections. Each screen reads one finished-round snapshot for its window.
+`weakMap` and the listener share the same P2 scoring function. Count ayah coverage separately
+with interval differences so clean attempts count and overlapping ranges never inflate totals.
+The final page groups word positions by ayah and uses the same tint thresholds as the listener.

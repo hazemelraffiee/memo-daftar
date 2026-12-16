@@ -33,6 +33,9 @@ export function RoundEntry({ source, profileId }: Props) {
           <Button kind="primary" label={t('home.newRound')} testID="home-new-round" />
         </Link>
       )}
+      <Link href={{ pathname: '/weak-spots', params: { profileId, version: source.version } }} asChild>
+        <Button label={t('home.weakSpots')} testID="home-weak" />
+      </Link>
     </>
   );
 }

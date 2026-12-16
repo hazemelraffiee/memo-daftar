@@ -1,0 +1,109 @@
+appId: io.github.hazemelraffiee.memodaftar
+name: Weak spots across a revealed span, two profiles and both languages
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: { id: profile-name }
+    timeout: 60000
+- tapOn: { id: profile-name }
+- inputText: Noor
+- hideKeyboard
+- tapOn: { id: onboarding-create }
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-light }
+- back
+- tapOn: { id: home-weak }
+- assertVisible: { id: weak-empty }
+- back
+- tapOn: { id: home-new-round }
+- tapOn: { id: shortcut-surah }
+- tapOn: { id: choice-1 }
+- tapOn: { id: range-start-ayah }
+- tapOn: { id: choice-2 }
+- tapOn: { id: range-end-ayah }
+- tapOn: { id: choice-2 }
+- assertVisible: From 1:2 to 1:2
+- tapOn: { id: range-next }
+- assertVisible: From 1:2 to 1:2
+- tapOn: { id: handover-start }
+- assertVisible: { id: ayah-2 }
+- assertVisible: { id: type-forgot, enabled: false }
+- tapOn: { id: weak-toggle }
+- tapOn: { id: reveal-next }
+- tapOn: { id: ayah-2, point: '95%,25%' }
+- assertVisible: { id: type-forgot, enabled: true }
+- tapOn: { id: type-forgot }
+- assertVisible: { id: mark-status, text: Mistakes · 1 }
+- tapOn: { id: ayah-2, point: '95%,25%' }
+- tapOn: { id: ayah-3, point: '95%,25%' }
+- assertVisible: { id: mark-status, text: Words selected · 14 }
+- tapOn: { id: type-skipped }
+- tapOn: { id: round-finish }
+- assertVisible: { id: review-total, text: Mistakes · 2 }
+- tapOn: { id: review-done }
+- tapOn: { id: home-weak }
+- assertVisible: Synthetic test data · Not Quran text
+- assertVisible: { id: weak-juz-1, text: '.*Medium.*2 of .*' }
+- assertVisible: { id: weak-juz-2, enabled: false }
+- takeScreenshot: en-juz
+- tapOn: { id: weak-juz-1 }
+- assertVisible: { id: weak-surah-1, text: '.*Medium.*' }
+- takeScreenshot: en-surah
+- tapOn: { id: weak-surah-1 }
+- assertVisible: { id: weak-page-1, text: '.*Medium.*' }
+- takeScreenshot: en-page
+- tapOn: { id: weak-page-1 }
+- assertVisible: { id: heat-word-14, text: Ayah 2 · Word 1 · Medium }
+- takeScreenshot: en-words
+- scrollUntilVisible:
+    element: { id: heat-word-35 }
+- assertVisible: { id: heat-word-27, text: Ayah 3 · Word 1 · Medium }
+- assertVisible: { id: heat-word-28, text: Ayah 3 · Word 2 · Clear }
+- takeScreenshot: en-revealed
+- back
+- assertVisible: { id: weak-page-1 }
+- back
+- back
+- back
+- scrollUntilVisible:
+    element: { id: home-profiles }
+- tapOn: { id: home-profiles }
+- tapOn: { id: profile-add }
+- tapOn: { id: profile-name }
+- inputText: Mira
+- hideKeyboard
+- tapOn: { id: profile-save }
+- back
+- assertVisible: { id: current-name, text: Mira }
+- tapOn: { id: home-weak }
+- assertVisible: { id: weak-empty }
+- assertNotVisible: { id: weak-juz-1 }
+- back
+- tapOn: { id: 'switch-.*' }
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-dark }
+- tapOn: { id: settings-lang-ar }
+- tapOn: { id: 'android:id/button1' }
+- extendedWaitUntil:
+    visible: { id: home-weak }
+    timeout: 60000
+- tapOn: { id: home-weak }
+- assertVisible: بيانات اختبار مصطنعة وليست نصًّا قرآنيًّا
+- assertVisible: { id: weak-juz-1, text: '.*متوسط.*٢ من .*' }
+- takeScreenshot: ar-juz
+- tapOn: { id: weak-juz-1 }
+- takeScreenshot: ar-surah
+- tapOn: { id: weak-surah-1 }
+- takeScreenshot: ar-page
+- tapOn: { id: weak-page-1 }
+- assertVisible: { id: heat-word-14, text: آية ٢ · الكلمة ١ · متوسط }
+- takeScreenshot: ar-words
+- scrollUntilVisible:
+    element: { id: heat-word-35 }
+- assertVisible: { id: heat-word-28, text: آية ٣ · الكلمة ٢ · بلا أخطاء }
+- takeScreenshot: ar-revealed

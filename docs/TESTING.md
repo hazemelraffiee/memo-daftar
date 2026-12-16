@@ -118,6 +118,16 @@ to an empty history and removal from Home. The point tap uses the P3 geometry ab
 The SQLite-backed Round suite also exercises profile isolation, missing data, pagination
 and resume through history. Screen reader sign-off remains in P5.
 
+### Weak spots (P4)
+
+Run `maestro test --test-output-dir artifacts/weak .maestro/weak-spots.yaml` on the same
+synthetic build. Check the empty profile, then follow the first juz’, surah and page.
+The first mark and a revealed span overlap at word 14. It must stay medium, as must
+word 27 at the start of the next ayah. Word 28 is clear. Check that Back returns one
+level at a time, the second profile is empty and the Arabic dark grid mirrors English
+light with localized digits and labels. Keep all ten captures local. The Round suite
+also checks the split page, decay, deletion, invalid paths and ordinary builds.
+
 ## 5. Backup (P5)
 
 `adb shell bmgr enable true`, `adb shell bmgr backupnow io.github.hazemelraffiee.memodaftar`, uninstall, reinstall,

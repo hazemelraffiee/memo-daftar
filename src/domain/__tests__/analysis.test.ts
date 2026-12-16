@@ -2,6 +2,7 @@ import * as fc from 'fast-check';
 import { diff } from '../diff';
 import { ranges, type Ayah, type Shortcut } from '../ranges';
 import { comparison, trend } from '../trend';
+import { mapTiles, mapWindow } from '../weakMap';
 import { tint, weakness } from '../weakness';
 
 const span = (startWord: number, endWord = startWord) => ({ startWord, endWord });
@@ -163,6 +164,40 @@ test('reversing two attempts negates each comparison', () => {
       expect(forward.activeMs + backward.activeMs).toBe(0);
       expect(forward.byType.vowel + backward.byType.vowel).toBe(0);
       expect(forward.byType.vowel + forward.byType.forgot).toBe(forward.total);
+    }),
+  );
+});
+
+test('weak tiles partition only the selected intersection, counting each covered ayah once', () => {
+  const last = mapWindow(rows, [30, 114, 604])!;
+  expect(mapTiles(last, new Map(), [{ startAyah: 1, endAyah: 1 }]).every((t) => !t.covered)).toBe(true);
+  expect(mapWindow(rows, [1, 114])).toBeUndefined();
+  expect(mapWindow(rows, [1, 1, 1, 1])).toBeUndefined();
+  fc.assert(
+    fc.property(fc.integer({ min: 0, max: rows.length - 1 }), fc.integer({ min: 0, max: 3 }), (i, depth) => {
+      const row = rows[i]!;
+      const path = [row.juz, row.surah, row.page].slice(0, depth);
+      const window = mapWindow(rows, path)!;
+      const expected = rows.filter(
+        (r) =>
+          (depth < 1 || r.juz === row.juz) &&
+          (depth < 2 || r.surah === row.surah) &&
+          (depth < 3 || r.page === row.page),
+      );
+      expect(window.startAyah).toBe(expected[0]!.gid);
+      expect(window.endAyah).toBe(expected.at(-1)!.gid);
+      const rounds = [
+        { startAyah: row.gid, endAyah: row.gid + 1 },
+        { startAyah: Math.max(1, row.gid - 1), endAyah: row.gid },
+      ];
+      const tiles = mapTiles(window, new Map([[row.endWord, 1.5]]), rounds);
+      expect(tiles.reduce((n, t) => n + t.total, 0)).toBe(expected.length);
+      expect(tiles.reduce((n, t) => n + t.covered, 0)).toBe(
+        expected.filter((r) => Math.abs(r.gid - row.gid) <= 1).length,
+      );
+      expect(tiles.filter((t) => t.level)).toEqual([
+        expect.objectContaining({ id: window.unit ? row[window.unit] : row.gid, level: 3 }),
+      ]);
     }),
   );
 });
