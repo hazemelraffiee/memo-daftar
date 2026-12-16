@@ -309,3 +309,13 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Android still listed the inner native switch after setting accessibility flags. Draw its
   indicator with passive views and keep the checked state on the single 48 dp row. Give marking
   labels more width above 1.2× system font scale to avoid mid-word wraps on the test phone.
+
+### 2026-12-16 — P4 passage history
+
+- Pin react-native-svg 15.16.0 (MIT), matching Expo SDK 58. Use native columns for RTL order,
+  scaling labels and exact totals. The chart exposes one localized description with each value.
+- Home starts with three passages and can expand to earlier ones. Preview the latest eight
+  finished attempts. Keep active-only passages visible with an empty state and Continue on Home.
+- Page history eight rounds at a time with a common scale. Plot oldest first in reading order
+  and list newest first. Show zero with a baseline and the number. Preserve the history screen
+  through review, resume, edits and deletion, even when the last finished attempt is gone.

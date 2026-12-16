@@ -83,7 +83,7 @@ maestro --version
 maestro check-syntax .maestro/*.yaml .maestro/steps/*.yaml
 ```
 
-Use the [synthetic release build](#android-synthetic-smoke-test) below. **Both flows erase app
+Use the [synthetic release build](#android-synthetic-smoke-test) below. **All flows erase app
 data.** Use a disposable English Android phone emulator with 1080×2400 pixels, density 420,
 font scale 1.0 and the default navigation insets. Disconnect other devices. From the repo root:
 
@@ -103,10 +103,20 @@ Run one top-level YAML file to isolate a failure. The files under `steps/` are s
   dark mode. Both runs stop and relaunch the process with a selected mark, check Continue,
   remove and replay a mark, edit without advancing duration and resume. Check the cross-block
   span, earlier tints, comparison and the surviving review after deletion.
-- Both flows exercise the five shortcuts, reversed range, cross-surah preview, editing and cancel.
-  Android exposes a block as one text node. The two point taps target synthetic words 14 and 27
-  at this geometry. On another layout recalibrate against the first word of blocks 2 and 3.
+- The two P3 flows exercise the five shortcuts, reversed range, cross-surah preview, editing and cancel.
+  Android exposes a block as one text node. Taps at 95% across and 25% down each
+  block target synthetic words 14 and 27. Recalibrate if the number of wrapped lines changes.
   Keep the exact removal ID and span length assertions. These taps do not test TalkBack navigation.
+
+### Passage history (P4)
+
+Run `maestro test --test-output-dir artifacts/history .maestro/history.yaml` on the same
+disposable synthetic build. Inspect the English light and Arabic dark captures. The first
+round has one mistake and the next has zero. Check the chronological bars against the
+newest-first list, profile switching, Back during editing, Done, undo and redo across opens, deletion down
+to an empty history and removal from Home. The point tap uses the P3 geometry above.
+The SQLite-backed Round suite also exercises profile isolation, missing data, pagination
+and resume through history. Screen reader sign-off remains in P5.
 
 ## 5. Backup (P5)
 
@@ -176,5 +186,5 @@ via `home-continue`. Check the selection, switch and covering mark. Remove the m
 and reveal another block. Tap across blocks and pick a type. End with `round-finish`. Verify
 the review count, edit without changing duration and resume. Finish again, return Home and
 repeat the original range in Arabic dark mode. Check earlier tints, comparison, reopening
-`saved-0` and confirmed deletion. Keep captures local. This cannot verify physical feedback,
+`home-passage-0` then `saved-0` and confirmed deletion. Keep captures local. This cannot verify physical feedback,
 phone latency or the accuracy of real material.

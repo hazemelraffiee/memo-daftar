@@ -180,12 +180,24 @@ The P1 copy and count check finishes before the provider opens it. Home and prof
   `endAyah` are inclusive global IDs in canonical ASCII decimal, 1 through 6236. Never pass text,
   shortcut IDs or estimates. `resolveSelection(source, currentId, params)` validates these fields
   and derives the summary, returning undefined for stale or invalid links.
-- Handover revalidates the profile and range and checks the active slot on Start. Only the round
-  ID crosses into `/round/listen` or `/round/review`. Home offers continuation for an active slot
-  and opens saved reviews by ID. Both screens require the expected status, version and owner.
+- Handover revalidates the profile and range and checks the active slot on Start. From handover, only the round
+  ID crosses into `/round/listen`. Home offers continuation for an active slot
+  and opens saved passages by ID. Both screens require the expected status, version and owner.
 - `src/rounds/session.ts` wraps a P2 handle. React observes the toolbar and each mounted block
   through separate snapshots. Clock writes skip UI notifications. FlashList recycles by ayah ID.
   The SQL in `slices.ts` reads byte ranges including their original gaps, without JS text indexing.
 - The active listener checkpoints every five seconds. Leaving it pauses the clock. Finishing
   replaces it with review. Editing uses the same controls without timing or weak tints. Explicit
-  resume checks the active slot and returns to listening. P4 can open review with `{ roundId }`.
+  resume checks the active slot and returns to listening.
+
+## Passage history (P4)
+
+Home reads `recent` for the current profile and opens `/passage/[passageId]`. The route calls
+`passageFor(profileId, passageId)` before displaying a range. Both screens use `useProfiles`
+to refresh on focus. The `totals` query counts mark IDs with a left join so a clean round has
+a zero. It reads no mark contents. Only rounds matching the open version link to review.
+
+History passes `{ roundId, historyId: passageId }` to review. After checking round ownership,
+status and version, the round screen carries a matching history ID through resume and finish.
+Done, deletion and Back return to the existing history screen. Back while editing ends the edit.
+A normal round still exits to Home.

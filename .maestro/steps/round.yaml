@@ -21,11 +21,11 @@ appId: io.github.hazemelraffiee.memodaftar
 - takeScreenshot: ${LANG_ID}-listener
 - tapOn: { id: weak-toggle }
 # Nested word spans share one Android text node. See TESTING for the device geometry.
-- tapOn: { point: '990,712' }
+- tapOn: { id: ayah-2, point: '95%,25%' }
 - assertVisible: { id: type-forgot, enabled: true }
 - tapOn: { id: type-forgot }
 - assertVisible: { id: mark-status, text: '${ONE}' }
-- tapOn: { point: '990,712' }
+- tapOn: { id: ayah-2, point: '95%,25%' }
 - assertVisible: { id: remove-forgot-14-14 }
 - stopApp
 - launchApp

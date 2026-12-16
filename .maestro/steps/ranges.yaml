@@ -30,4 +30,4 @@ appId: io.github.hazemelraffiee.memodaftar
 - tapOn: { id: range-next }
 - tapOn: { id: handover-home }
 - assertVisible: { id: home-new-round }
-- assertNotVisible: { id: saved-0 }
+- assertNotVisible: { id: home-passage-0 }

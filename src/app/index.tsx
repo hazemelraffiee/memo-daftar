@@ -7,7 +7,7 @@ import { DeveloperPreview } from '@/components/DeveloperPreview';
 import { Screen } from '@/components/Screen';
 import { currentLanguage, formatNumber } from '@/i18n';
 import { usePassages } from '@/passages/PassageProvider';
-import { RoundEntry, SavedRounds } from '@/rounds/HomeRounds';
+import { RoundEntry, RecentPassages } from '@/rounds/HomeRounds';
 import { useProfiles } from '@/profiles/useProfiles';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
@@ -40,6 +40,7 @@ export default function Home() {
         <AppText muted>{t('home.local')}</AppText>
       </View>
       {ready ? <RoundEntry source={source} profileId={current.id} /> : null}
+      {ready ? <RecentPassages key={current.id} source={source} profileId={current.id} /> : null}
       {active.length > 1 ? (
         <>
           <AppText weight="semiBold">{t('home.switchTitle')}</AppText>
@@ -65,7 +66,6 @@ export default function Home() {
       <Link href="/settings" asChild>
         <Button label={t('home.settings')} testID="home-settings" />
       </Link>
-      {ready ? <SavedRounds key={current.id} source={source} profileId={current.id} /> : null}
       <DeveloperPreview />
     </Screen>
   );

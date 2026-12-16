@@ -13,7 +13,17 @@ import { radii, spacing } from '@/theme/tokens';
 import { Passage } from './Passage';
 import type { Session } from './session';
 
-export function Review({ source, session }: { source: Passages; session: Session }) {
+export function Review({
+  source,
+  session,
+  exit,
+  params,
+}: {
+  source: Passages;
+  session: Session;
+  exit: () => void;
+  params: { roundId: string; historyId?: string };
+}) {
   const { t } = useTranslation('marking');
   const { t: tc } = useTranslation();
   const { colors } = useTheme();
@@ -35,7 +45,7 @@ export function Review({ source, session }: { source: Passages; session: Session
             if (profiles().read().current?.id !== profileId) return;
             setSetting(`round_weak_${id}`, null);
             source.store.delete(id);
-            router.dismissTo('/');
+            exit();
           } catch {
             Alert.alert(t('error'));
           }
@@ -46,8 +56,7 @@ export function Review({ source, session }: { source: Passages; session: Session
   function resume() {
     if (session.read().round.status !== 'done' || profiles().read().current?.id !== profileId) return;
     if (source.store.active(profileId)) return Alert.alert(t('conflict'));
-    if (session.send({ kind: 'resume' }))
-      router.replace({ pathname: '/round/listen', params: { roundId: id } });
+    if (session.send({ kind: 'resume' })) router.replace({ pathname: '/round/listen', params });
   }
   const summary = (
     <View style={{ padding: spacing.md, gap: spacing.sm }}>
@@ -120,7 +129,7 @@ export function Review({ source, session }: { source: Passages; session: Session
         label={t('close')}
         kind="primary"
         style={{ margin: spacing.sm }}
-        onPress={() => router.dismissTo('/')}
+        onPress={exit}
       />
     </>
   );

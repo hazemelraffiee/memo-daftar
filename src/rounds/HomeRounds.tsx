@@ -1,14 +1,14 @@
-import { and, desc, eq } from 'drizzle-orm';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Pressable, View, StyleSheet } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { passage, round } from '@/db/schema';
-import { getUserDb } from '@/db/user';
 import type { Passages } from '@/passages/PassageProvider';
-import { currentLanguage, numberLocale } from '@/i18n';
-import { useRangeLabel } from '@/passages/Summary';
+import { number, useRangeLabel } from '@/passages/Summary';
+import { Trend, useTrendLabel, windowSize } from '@/passages/Trend';
+import { useTheme } from '@/theme/ThemeProvider';
+import { minTapTarget, radii, spacing } from '@/theme/tokens';
 
 type Props = { source: Passages; profileId: string };
 export function RoundEntry({ source, profileId }: Props) {
@@ -36,51 +36,60 @@ export function RoundEntry({ source, profileId }: Props) {
     </>
   );
 }
-export function SavedRounds({ source, profileId }: Props) {
-  const { t } = useTranslation('marking');
+export function RecentPassages({ source, profileId }: Props) {
+  const { t } = useTranslation('screens');
+  const router = useRouter();
+  const { colors } = useTheme();
   const label = useRangeLabel(source.read.index);
+  const describe = useTrendLabel();
   const [limit, setLimit] = useState(3);
-  const rows = getUserDb()
-    .select({
-      startedAt: round.startedAt,
-      id: round.id,
-      startAyah: passage.startAyah,
-      endAyah: passage.endAyah,
-    })
-    .from(round)
-    .innerJoin(passage, eq(round.passageId, passage.id))
-    .where(
-      and(
-        eq(round.profileId, profileId),
-        eq(round.status, 'done'),
-        eq(round.quranDataVersion, source.version),
-      ),
-    )
-    .orderBy(desc(round.startedAt), desc(round.id))
-    .limit(limit + 1)
-    .all();
+  const rows = source.read.recent(profileId, limit + 1);
   if (!rows.length) return null;
-  const stamp = new Intl.DateTimeFormat(numberLocale(currentLanguage()), {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
   return (
     <>
       <AppText variant="title" weight="semiBold">
-        {t('saved')}
+        {t('rangePicker.recent')}
       </AppText>
-      {rows.slice(0, limit).map((row, i) => (
-        <Link key={row.id} href={{ pathname: '/round/review', params: { roundId: row.id } }} asChild>
-          <Button
-            testID={`saved-${i}`}
-            label={t('attempt', { range: label(row), value: stamp.format(row.startedAt) })}
-          />
-        </Link>
-      ))}
-      {rows.length > limit ? <Button label={t('older')} onPress={() => setLimit(limit + 10)} /> : null}
+      {rows.slice(0, limit).map((row, i) => {
+        const points = source.read.totals(profileId, row.id, windowSize);
+        const latest = points.at(-1);
+        const range = label(row);
+        const summary = latest ? t('passage.latest', { value: number(latest.total) }) : t('passage.empty');
+        return (
+          <Pressable
+            key={row.id}
+            onPress={() => router.push({ pathname: '/passage/[passageId]', params: { passageId: row.id } })}
+            testID={`home-passage-${i}`}
+            accessibilityRole="button"
+            accessibilityLabel={t('passage.link', { range, summary: latest ? describe(points) : summary })}
+            style={({ pressed }) => [
+              styles.card,
+              { backgroundColor: pressed ? colors.surfaceAlt : colors.surface },
+            ]}
+          >
+            <View style={{ flex: 1 }}>
+              <AppText weight="semiBold">{range}</AppText>
+              <AppText muted variant="caption">
+                {summary}
+              </AppText>
+            </View>
+            <Trend points={points} mini />
+          </Pressable>
+        );
+      })}
+      {rows.length > limit ? (
+        <Button label={t('passage.earlier')} onPress={() => setLimit(limit + 10)} />
+      ) : null}
     </>
   );
 }
+const styles = StyleSheet.create({
+  card: {
+    minHeight: minTapTarget,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+});

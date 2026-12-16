@@ -36,6 +36,5 @@
   "error": "Could not save. Reopen the round from Home.",
   "saved": "Saved rounds",
   "older": "Show older rounds",
-  "attempt": "{{range}} · {{value}}",
   "blocked": "This round needs a different data version."
 }

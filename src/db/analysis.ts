@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNotNull, lte, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, isNotNull, lte, type SQL } from 'drizzle-orm';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { diff } from '../domain/diff';
 import { ranges, type Ayah } from '../domain/ranges';
@@ -56,6 +56,32 @@ export function analysis(source: SQLiteDatabase, db = getUserDb()) {
   return {
     index,
     history,
+    passageFor(profileId: string, id: string) {
+      return db
+        .select()
+        .from(passage)
+        .where(and(eq(passage.profileId, profileId), eq(passage.id, id)))
+        .get();
+    },
+    // Bound Home reads to the most recent points. Match history's order including ties.
+    totals(profileId: string, passageId: string, limit = -1) {
+      return db
+        .select({
+          id: round.id,
+          startedAt: round.startedAt,
+          activeMs: round.activeMs,
+          version: round.quranDataVersion,
+          total: count(mark.id),
+        })
+        .from(round)
+        .leftJoin(mark, eq(round.id, mark.roundId))
+        .where(and(eq(round.profileId, profileId), eq(round.passageId, passageId), eq(round.status, 'done')))
+        .groupBy(round.id)
+        .orderBy(desc(round.startedAt), desc(round.id))
+        .limit(limit)
+        .all()
+        .reverse();
+    },
     compare: (profileId: string, passageId: string, id: string) =>
       comparison(history(profileId, passageId), id),
     recent(profileId: string, limit = 10) {
