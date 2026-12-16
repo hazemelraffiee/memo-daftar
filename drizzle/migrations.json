@@ -16,5 +16,14 @@
     "bps": true,
     "folderMillis": 1797431067299,
     "hash": "f7ad996587be64f877781e35226f0f0890da154416b764bad84925a5e4680c6b"
+  },
+  {
+    "sql": [
+      "CREATE TABLE `round_change` (\n\t`round_id` text NOT NULL,\n\t`position` integer NOT NULL,\n\t`change` text NOT NULL,\n\tPRIMARY KEY(`round_id`, `position`),\n\tFOREIGN KEY (`round_id`) REFERENCES `round`(`id`) ON UPDATE no action ON DELETE cascade\n);\n",
+      "\nCREATE TABLE `round_session` (\n\t`round_id` text PRIMARY KEY NOT NULL,\n\t`revision` integer NOT NULL,\n\t`selection` text,\n\t`editing` integer NOT NULL,\n\t`cursor` integer NOT NULL,\n\tFOREIGN KEY (`round_id`) REFERENCES `round`(`id`) ON UPDATE no action ON DELETE cascade\n);\n"
+    ],
+    "bps": true,
+    "folderMillis": 1797433897198,
+    "hash": "f56cc9bf0ddbc460e418d11bd62e03e6214c6586c780da4c72e9964bbad41579"
   }
 ]

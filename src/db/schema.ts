@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, foreignKey, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+  check,
+  foreignKey,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
+import type { Change, State } from '../domain/round';
 import { MISTAKE_TYPE_IDS } from '../domain/mistakeTypes';
 
 export const setting = sqliteTable('setting', {
@@ -105,4 +115,27 @@ export const mark = sqliteTable(
       sql`json_valid(${t.textSnapshot}) AND json_type(${t.textSnapshot}) = 'array' AND json_array_length(${t.textSnapshot}) > 0`,
     ),
   ],
+);
+
+// Local listener state. Manual backups carry canonical rounds and marks only.
+export const session = sqliteTable('round_session', {
+  roundId: text('round_id')
+    .primaryKey()
+    .references(() => round.id, { onDelete: 'cascade' }),
+  revision: integer().notNull(),
+  selection: text({ mode: 'json' }).$type<State['selection']>(),
+  editing: integer({ mode: 'boolean' }).notNull(),
+  cursor: integer().notNull(),
+});
+
+export const history = sqliteTable(
+  'round_change',
+  {
+    roundId: text('round_id')
+      .notNull()
+      .references(() => round.id, { onDelete: 'cascade' }),
+    position: integer().notNull(),
+    change: text({ mode: 'json' }).$type<Change>().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.roundId, t.position] })],
 );

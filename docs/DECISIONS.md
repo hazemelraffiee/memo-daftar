@@ -221,3 +221,17 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Enforce round ownership with a composite passage key and index history by passage and profile.
   Validate inclusive bounds, count, stable mark types, link eligibility and nonempty snapshot arrays
   in SQLite. The caller supplies the verbatim strings and their data version.
+
+### 2026-12-16 — P2 round recovery
+
+- Keep selection, edit mode, a revision counter and an undo cursor in a local session row. Store one
+  reversible change per edit so a tap or timer checkpoint never rewrites the history. Keep history
+  through review and restart. A new edit drops the redo suffix. An immediate link choice updates
+  the add so one undo removes both. A later change to an older mark is reversible separately.
+- A marked word is selectable and its covering marks are available for removal. Keep the first
+  tap as anchor, move the other endpoint on subsequent taps and clear on either selected endpoint.
+- Editing a finished round leaves duration and completion intact. Explicit resume reserves the
+  profile's active slot and restarts timing. Persist elapsed time on every action. Reopen paused
+  so downtime is excluded. Sudden process loss can cost the interval since the last checkpoint.
+- Keep the manual v1 backup contract unchanged. Local editing history follows its round on device
+  and is removed by cascading deletion. Restored canonical rows start without a local session.
