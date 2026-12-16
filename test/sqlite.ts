@@ -9,6 +9,7 @@ export const sqlite = {
       closeSync: () => db.close(),
       execSync: (sql: string) => db.exec(sql),
       getFirstSync: (sql: string, ...params: Value[]) => db.prepare(sql).get(...params) ?? null,
+      getAllSync: (sql: string, ...params: Value[]) => db.prepare(sql).all(...params),
       runSync: (sql: string, ...params: Value[]) => db.prepare(sql).run(...params),
       prepareSync: (sql: string) => {
         const stmt = db.prepare(sql);

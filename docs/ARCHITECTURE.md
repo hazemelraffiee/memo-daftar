@@ -73,11 +73,21 @@ User data references Quran data only by global indexes (ayah 1..6236, word 1..77
 
 ## 4. Round state (P2)
 
-The round is a **pure reducer** in `src/domain/round/`: state = selection, marks, undo/redo stacks, revealed range.
-Each action is applied in memory and then persisted to `user.db` in the same tick (a single small write per action:
-insert/delete mark, update round). The reducer is property-tested (undo∘do = id, no duplicate `(type, span)`,
-spans normalized). On launch an `active` round is rehydrated from the DB. No global state library is needed; React
-context holds the current profile and settings.
+Pass a query-only Quran connection to `rounds(roundSource(client))` from `src/db/`. Call
+`start(profileId, startAyah, endAyah)`, `active(profileId)` or `load(roundId)` for a handle.
+Read `handle.state` and call `handle.dispatch(command)` synchronously. Treat state as immutable.
+The adapter supplies visible bounds, new IDs, versions and verbatim per-ayah slices. On a tap with
+no prior selection, use `marksAt(state, word)` to offer removal alongside selection.
+
+The pure reducer in `src/domain/round/` computes the next state. A single user.db transaction
+checks the session revision and writes the changed rows before publishing the result. A failure
+leaves the handle unchanged. Reload stale handles. Undo and redo replay the stored mark including
+its original ID, snapshot and link, without reading the current text.
+
+P3 should dispatch `foreground` when returning to the active listener, `background` on leaving
+or losing foreground, and periodic `tick` checkpoints while listening. Start and explicit `resume`
+already run the clock. Opening a saved round never starts it implicitly. Use `finish` for review,
+`edit` and `review` for untimed corrections. Start a new handle after replacing the source database.
 
 ## 5. Rendering the passage (decided by the P0 spike, D-18)
 

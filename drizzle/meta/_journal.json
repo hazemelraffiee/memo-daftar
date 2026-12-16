@@ -8,6 +8,13 @@
       "when": 1797431067299,
       "tag": "0000_user",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797433897198,
+      "tag": "0001_round_session",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,558 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "bb2239f4-5d65-47c9-942f-d0f31f4a2fdc",
+  "prevId": "eaf5388c-92f6-4dbf-94dd-a711e9aa03bc",
+  "tables": {
+    "round_change": {
+      "name": "round_change",
+      "columns": {
+        "round_id": {
+          "name": "round_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "change": {
+          "name": "change",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "round_change_round_id_round_id_fk": {
+          "name": "round_change_round_id_round_id_fk",
+          "tableFrom": "round_change",
+          "tableTo": "round",
+          "columnsFrom": [
+            "round_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "round_change_round_id_position_pk": {
+          "columns": [
+            "round_id",
+            "position"
+          ],
+          "name": "round_change_round_id_position_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "mark": {
+      "name": "mark",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "round_id": {
+          "name": "round_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "start_word": {
+          "name": "start_word",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end_word": {
+          "name": "end_word",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "word_count": {
+          "name": "word_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "text_snapshot": {
+          "name": "text_snapshot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "quran_data_version": {
+          "name": "quran_data_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "linked_ayah": {
+          "name": "linked_ayah",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "mark_span": {
+          "name": "mark_span",
+          "columns": [
+            "round_id",
+            "type",
+            "start_word",
+            "end_word"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "mark_round_id_round_id_fk": {
+          "name": "mark_round_id_round_id_fk",
+          "tableFrom": "mark",
+          "tableTo": "round",
+          "columnsFrom": [
+            "round_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "mark_type": {
+          "name": "mark_type",
+          "value": "\"mark\".\"type\" IN ('forgot', 'wrong_word', 'skipped', 'vowel', 'tajweed', 'hesitation', 'mutashabih')"
+        },
+        "mark_bounds": {
+          "name": "mark_bounds",
+          "value": "\"mark\".\"start_word\" >= 1 AND \"mark\".\"start_word\" <= \"mark\".\"end_word\" AND \"mark\".\"end_word\" <= 77429 AND \"mark\".\"word_count\" = \"mark\".\"end_word\" - \"mark\".\"start_word\" + 1"
+        },
+        "mark_link": {
+          "name": "mark_link",
+          "value": "\"mark\".\"linked_ayah\" IS NULL OR (\"mark\".\"type\" = 'mutashabih' AND \"mark\".\"linked_ayah\" BETWEEN 1 AND 6236)"
+        },
+        "mark_snapshot": {
+          "name": "mark_snapshot",
+          "value": "json_valid(\"mark\".\"text_snapshot\") AND json_type(\"mark\".\"text_snapshot\") = 'array' AND json_array_length(\"mark\".\"text_snapshot\") > 0"
+        }
+      }
+    },
+    "passage": {
+      "name": "passage",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "profile_id": {
+          "name": "profile_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "start_ayah": {
+          "name": "start_ayah",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end_ayah": {
+          "name": "end_ayah",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_round_at": {
+          "name": "last_round_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "passage_range": {
+          "name": "passage_range",
+          "columns": [
+            "profile_id",
+            "start_ayah",
+            "end_ayah"
+          ],
+          "isUnique": true
+        },
+        "passage_owner": {
+          "name": "passage_owner",
+          "columns": [
+            "id",
+            "profile_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "passage_profile_id_profile_id_fk": {
+          "name": "passage_profile_id_profile_id_fk",
+          "tableFrom": "passage",
+          "tableTo": "profile",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "passage_bounds": {
+          "name": "passage_bounds",
+          "value": "\"passage\".\"start_ayah\" >= 1 AND \"passage\".\"start_ayah\" <= \"passage\".\"end_ayah\" AND \"passage\".\"end_ayah\" <= 6236"
+        }
+      }
+    },
+    "profile": {
+      "name": "profile",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "round": {
+      "name": "round",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "profile_id": {
+          "name": "profile_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "passage_id": {
+          "name": "passage_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "active_ms": {
+          "name": "active_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "revealed_start_ayah": {
+          "name": "revealed_start_ayah",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revealed_end_ayah": {
+          "name": "revealed_end_ayah",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "quran_data_version": {
+          "name": "quran_data_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "one_active_round": {
+          "name": "one_active_round",
+          "columns": [
+            "profile_id"
+          ],
+          "isUnique": true,
+          "where": "\"round\".\"status\" = 'active'"
+        },
+        "round_history": {
+          "name": "round_history",
+          "columns": [
+            "passage_id",
+            "started_at"
+          ],
+          "isUnique": false
+        },
+        "profile_rounds": {
+          "name": "profile_rounds",
+          "columns": [
+            "profile_id",
+            "started_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "round_profile_id_profile_id_fk": {
+          "name": "round_profile_id_profile_id_fk",
+          "tableFrom": "round",
+          "tableTo": "profile",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "round_passage_id_profile_id_passage_id_profile_id_fk": {
+          "name": "round_passage_id_profile_id_passage_id_profile_id_fk",
+          "tableFrom": "round",
+          "tableTo": "passage",
+          "columnsFrom": [
+            "passage_id",
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id",
+            "profile_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "round_status": {
+          "name": "round_status",
+          "value": "\"round\".\"status\" IN ('active','done')"
+        },
+        "round_duration": {
+          "name": "round_duration",
+          "value": "\"round\".\"active_ms\" >= 0"
+        },
+        "revealed_bounds": {
+          "name": "revealed_bounds",
+          "value": "\"round\".\"revealed_start_ayah\" >= 1 AND \"round\".\"revealed_start_ayah\" <= \"round\".\"revealed_end_ayah\" AND \"round\".\"revealed_end_ayah\" <= 6236"
+        }
+      }
+    },
+    "round_session": {
+      "name": "round_session",
+      "columns": {
+        "round_id": {
+          "name": "round_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "selection": {
+          "name": "selection",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "editing": {
+          "name": "editing",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cursor": {
+          "name": "cursor",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "round_session_round_id_round_id_fk": {
+          "name": "round_session_round_id_round_id_fk",
+          "tableFrom": "round_session",
+          "tableTo": "round",
+          "columnsFrom": [
+            "round_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "setting": {
+      "name": "setting",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

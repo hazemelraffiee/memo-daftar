@@ -157,3 +157,33 @@ it('rolls back earlier DDL and leaves settings intact on a conflicting table', (
     client.closeSync();
   }
 });
+
+it('upgrades the first Drizzle schema with existing active rounds and marks', () => {
+  const client = openDatabaseSync(':memory:');
+  try {
+    const first = migrations[0]!;
+    for (const statement of first.sql) client.execSync(statement);
+    client.execSync(
+      'CREATE TABLE __drizzle_migrations (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at numeric)',
+    );
+    client.runSync(
+      'INSERT INTO __drizzle_migrations(hash,created_at) VALUES (?,?)',
+      first.hash,
+      first.folderMillis,
+    );
+    client.execSync(
+      "INSERT INTO profile VALUES ('a','A','blue',1,NULL); INSERT INTO passage VALUES ('p','a',1,2,1,1); INSERT INTO round VALUES ('r','a','p','active',1,NULL,0,1,2,'synthetic-1')",
+    );
+    client.runSync(
+      "INSERT INTO mark VALUES ('m','r','forgot',1,2,2,?,'synthetic-2',NULL,2)",
+      JSON.stringify(sample.textSnapshot),
+    );
+    const db = initializeUserDb(client);
+    expect(db.select().from(mark).get()).toEqual(sample);
+    expect(db.select().from(round).get()).toMatchObject(active);
+    expect(client.getAllSync('SELECT * FROM round_session')).toEqual([]);
+    expect(client.getAllSync('SELECT * FROM round_change')).toEqual([]);
+  } finally {
+    client.closeSync();
+  }
+});
