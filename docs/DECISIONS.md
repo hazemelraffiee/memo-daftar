@@ -235,3 +235,17 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
   so downtime is excluded. Sudden process loss can cost the interval since the last checkpoint.
 - Keep the manual v1 backup contract unchanged. Local editing history follows its round on device
   and is removed by cascading deletion. Restored canonical rows start without a local session.
+
+### 2026-12-16 — P2 passage analysis
+
+- Count finished rounds by start time, breaking ties by ID. Reviews compare with the immediately
+  preceding finished round of the same passage. Signed differences are current minus previous.
+  Count each mark once for trend, including hidden types. Recents also include active rounds.
+- For weakness, use the entire revealed interval across passages of the profile. A clean covering
+  round ages a hit, an unrelated round does nothing and overlapping marks give one hit per word.
+  Keep positive scores below 0.75 light, 0.75 to below 1.5 medium and 1.5 or higher strong.
+  One fresh hit is medium, after three clean coverings it is light, and another hit then makes it strong.
+- Estimate range duration at 80 words per minute rounded up to seconds as an initial picker hint.
+  All divisions come from the verified ayah rows. No shortcut identity is saved.
+- Share the existing comparison-only skeleton with the build. Break ambiguous LCS ties in a
+  consistent input order so swapping ayat swaps highlights. Return only positions and common length.

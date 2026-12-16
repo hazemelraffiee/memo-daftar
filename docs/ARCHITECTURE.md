@@ -138,3 +138,18 @@ fontSize`. Inside it, one nested `<Text onPress>` per word interleaved with the 
 - **Fallback:** EAS Build in the cloud (needs the owner's Expo account).
 - **CI:** GitHub Actions runs install, typecheck, lint (ESLint + Prettier + i18n parity), font verify and Jest on
   every push/PR. Native builds stay local.
+
+## Passage analysis
+
+Create `analysis(queryOnlyClient)` from `src/db/analysis.ts` once per open asset. It indexes ordered
+ayah metadata in memory and reads current user rows from the shared user database on each call.
+Use `index.free` or `index.shortcut` for picker hints and pass only the inclusive ayah endpoints to
+`rounds.start`. `recent(profileId)` returns the latest passages. `history(profileId, passageId)`
+returns chart points oldest first. `compare(profileId, passageId, roundId)` returns undefined for
+a missing attempt and a null delta on the first attempt.
+
+`weakness(profileId, startAyah, endAyah)` returns a sparse map by global word ID. Use
+`tint(scores.get(gid) ?? 0)` from `src/domain/weakness.ts`. This assumes stable global word IDs
+across asset updates. Revisit compatibility before changing segmentation. `diff(a, b)` accepts
+ayah IDs and returns zero-based differing positions in each ordered word array. Render the
+original slices, never the comparison keys.
