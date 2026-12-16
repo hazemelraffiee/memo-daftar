@@ -1,28 +1,157 @@
-import { render, screen } from '@testing-library/react-native';
-
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import Home from '@/app/index';
+import Onboarding from '@/app/onboarding';
+import Editor from '@/app/settings/profile';
+import Profiles from '@/app/settings/profiles';
+import { profiles } from '@/db/profiles';
+import { profile, setting } from '@/db/schema';
+import { getUserDb } from '@/db/user';
 import { initI18n, resources } from '@/i18n';
-import { setSetting } from '@/settings/store';
+import { getSetting, setSetting } from '@/settings/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
+let mockId: string | undefined;
+const mockRedirect = jest.fn();
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => children,
   Stack: { Screen: () => null },
+  Redirect: ({ href }: { href: string }) => {
+    mockRedirect(href);
+    return null;
+  },
+  useFocusEffect: jest.fn(),
+  useLocalSearchParams: () => ({ id: mockId }),
+  useRouter: () => ({ canGoBack: () => true, back: jest.fn() }),
 }));
+jest.mock('expo-crypto', () => ({
+  getRandomValues: (bytes: Uint8Array) => jest.requireActual('node:crypto').randomFillSync(bytes),
+}));
+jest.mock('expo', () => ({ ...jest.requireActual('expo'), reloadAppAsync: jest.fn() }));
 
-it.each(['ar', 'en'] as const)('shows only localized UI copy in the %s Home header', async (lang) => {
-  setSetting('language', lang);
+beforeEach(() => {
+  mockId = undefined;
+  mockRedirect.mockClear();
+  getUserDb().delete(profile).run();
+  getUserDb().delete(setting).run();
+  setSetting('language', 'en');
   initI18n();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+it.each(['ar', 'en'] as const)(
+  'creates the first profile in %s, then returns directly to Home',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const { screens } = resources[lang];
+    await render(
+      <ThemeProvider>
+        <Home />
+      </ThemeProvider>,
+    );
+    expect(mockRedirect).toHaveBeenCalledWith('/onboarding');
+    await screen.rerender(
+      <ThemeProvider>
+        <Onboarding />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId(`settings-lang-${lang}`)).toBeSelected();
+    const field = screen.getByLabelText(screens.profiles.name);
+    await fireEvent.changeText(field, '   ');
+    expect(screen.getByTestId('onboarding-create')).toBeDisabled();
+    await fireEvent.changeText(field, '  نور  ');
+    await fireEvent.press(screen.getByTestId('onboarding-create'));
+    expect(mockRedirect).toHaveBeenCalledWith('/');
+    await screen.rerender(
+      <ThemeProvider>
+        <Home />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId('current-name')).toHaveTextContent('نور');
+    expect(screen.getByText(screens.home.empty)).toBeOnTheScreen();
+    expect(screen.getByTestId('home-spike')).toBeOnTheScreen();
+    expect(screen.queryByTestId('home-new-round')).toBeNull();
+  },
+);
+
+it('preserves the draft only on confirmed language change', async () => {
+  const alert = jest.spyOn(Alert, 'alert');
+  await render(
+    <ThemeProvider>
+      <Onboarding />
+    </ThemeProvider>,
+  );
+  await fireEvent.changeText(screen.getByTestId('profile-name'), 'Draft');
+  await fireEvent.press(screen.getByTestId('settings-lang-ar'));
+  expect(getSetting('language')).toBe('en');
+  expect(getSetting('onboarding_name')).toBeNull();
+  alert.mock.calls[0]![2]![1]!.onPress!();
+  expect(getSetting('language')).toBe('ar');
+  expect(getSetting('onboarding_name')).toBe('Draft');
+});
+
+it('switches in one tap, omits archived profiles and offers restore', async () => {
+  const store = profiles();
+  const first = store.add('First', store.read().nextColor).current!;
+  const hidden = store.add('Hidden', store.read().nextColor).current!;
+  store.add('Third', store.read().nextColor);
+  store.archive(hidden);
   await render(
     <ThemeProvider>
       <Home />
     </ThemeProvider>,
   );
-
-  const { appName, tagline, sampleNumber } = resources[lang].common;
-  const number = lang === 'ar' ? '٦٬٢٣٦' : '6,236';
-  expect(screen.getByTestId('home-hero')).toHaveTextContent(
-    appName + tagline + sampleNumber.replace('{{value}}', number),
-    { exact: true },
+  expect(screen.queryByText('Hidden')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Switch to First'));
+  expect(screen.getByTestId('current-name')).toHaveTextContent('First');
+  expect(getSetting('current_profile_id')).toBe(first.id);
+  await screen.rerender(
+    <ThemeProvider>
+      <Profiles />
+    </ThemeProvider>,
   );
+  await fireEvent.press(screen.getByText('Restore'));
+  expect(store.read().archived).toHaveLength(0);
+});
+
+it('protects the last profile and confirms deletion with the localized loss count', async () => {
+  setSetting('language', 'ar');
+  initI18n();
+  const store = profiles();
+  mockId = store.add('A', store.read().nextColor).current!.id;
+  const alert = jest.spyOn(Alert, 'alert');
+  await render(
+    <ThemeProvider>
+      <Editor />
+    </ThemeProvider>,
+  );
+  expect(screen.queryByTestId('profile-archive')).toBeNull();
+  expect(screen.queryByTestId('profile-delete')).toBeNull();
+  store.add('B', store.read().nextColor);
+  await screen.rerender(
+    <ThemeProvider>
+      <Editor key="reopen" />
+    </ThemeProvider>,
+  );
+  await fireEvent.press(screen.getByTestId('profile-delete'));
+  expect(alert.mock.calls[0]![1]).toContain('٠');
+  expect(store.read().active).toHaveLength(2);
+});
+
+it('edits the name and color together', async () => {
+  const store = profiles();
+  mockId = store.add('A', store.read().nextColor).current!.id;
+  await render(
+    <ThemeProvider>
+      <Editor />
+    </ThemeProvider>,
+  );
+  await fireEvent.changeText(screen.getByTestId('profile-name'), 'Test');
+  await fireEvent.press(screen.getByTestId('color-plum'));
+  await fireEvent.press(screen.getByTestId('profile-save'));
+  expect(store.read().current).toMatchObject({ name: 'Test', color: '#815188' });
 });

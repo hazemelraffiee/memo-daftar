@@ -1,94 +1,71 @@
-import { Link, type Href } from 'expo-router';
+import { Link, Redirect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { DeveloperPreview } from '@/components/DeveloperPreview';
 import { Screen } from '@/components/Screen';
-import { SyntheticCounts } from '@/dev/SyntheticCounts';
 import { currentLanguage, formatNumber } from '@/i18n';
+import { useProfiles } from '@/profiles/useProfiles';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
 
-// Placeholder Home (P3 builds the real one). Also the entry to every skeleton screen.
 export default function Home() {
-  const { t } = useTranslation();
-  const { t: ts } = useTranslation('screens');
+  const { t } = useTranslation('screens');
+  const { t: tc } = useTranslation();
   const { colors } = useTheme();
-  const lang = currentLanguage();
-
-  const screens: { href: Href; label: string }[] = [
-    { href: '/onboarding', label: ts('onboarding.title') },
-    { href: '/range-picker', label: ts('rangePicker.title') },
-    { href: '/round/tips', label: ts('tips.title') },
-    { href: '/round/handover', label: ts('handover.title') },
-    { href: '/round/listen', label: ts('listen.title') },
-    { href: '/round/review', label: ts('review.title') },
-    { href: '/passage/demo', label: ts('passage.title') },
-    { href: '/weak-spots', label: ts('weakSpots.title') },
-    { href: '/settings/profiles', label: ts('profiles.title') },
-    { href: '/settings/backup', label: ts('backup.title') },
-    { href: '/settings/about', label: t('appName') },
-  ];
-
+  const { current, active, apply } = useProfiles();
+  if (!current) return <Redirect href="/onboarding" />;
   return (
-    <Screen title={t('appName')}>
+    <Screen title={tc('appName')}>
       <View
         testID="home-hero"
-        style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        style={[styles.hero, { backgroundColor: colors.surface, borderColor: current.color }]}
       >
-        <AppText variant="display" weight="bold" testID="home-title">
-          {t('appName')}
+        <AppText muted weight="medium">
+          {t('home.currentProfile')}
         </AppText>
-        <AppText muted>{t('tagline')}</AppText>
-        <AppText variant="caption" muted>
-          {t('sampleNumber', { value: formatNumber(6236, lang) })}
+        <AppText variant="display" weight="bold" testID="current-name">
+          {current.name}
         </AppText>
+        <AppText style={{ color: colors.primary }} weight="semiBold">
+          {current.rounds
+            ? t('profiles.rounds', { total: formatNumber(current.rounds, currentLanguage()) })
+            : t('home.empty')}
+        </AppText>
+        <AppText muted>{t('home.local')}</AppText>
       </View>
-
-      <AppText variant="caption" muted>
-        {ts('home.currentProfile')}
-      </AppText>
-      <AppText weight="medium">{ts('home.noProfile')}</AppText>
-
-      <Link href="/range-picker" asChild>
-        <Button kind="primary" label={ts('home.newRound')} testID="home-new-round" />
-      </Link>
-      <View style={styles.row}>
-        <Link href="/weak-spots" asChild>
-          <Button label={ts('home.weakSpots')} style={styles.flex} />
-        </Link>
-        <Link href="/settings" asChild>
-          <Button label={ts('home.settings')} style={styles.flex} testID="home-settings" />
-        </Link>
-      </View>
-
-      {__DEV__ || process.env.EXPO_PUBLIC_SHOW_DEV === '1' ? (
+      {active.length > 1 ? (
         <>
-          <AppText variant="title" weight="semiBold" style={styles.section}>
-            {t('devSection')}
-          </AppText>
-          <Link href="/spike" asChild>
-            <Button label={ts('spike.title')} testID="home-spike" />
-          </Link>
-          {process.env.EXPO_PUBLIC_SYNTHETIC_DB === '1' ? <SyntheticCounts /> : null}
-          <AppText variant="caption" muted>
-            {t('allScreens')}
-          </AppText>
-          {screens.map((s) => (
-            <Link key={String(s.href)} href={s.href} asChild>
-              <Button label={s.label} />
-            </Link>
-          ))}
+          <AppText weight="semiBold">{t('home.switchTitle')}</AppText>
+          <View style={styles.choices}>
+            {active
+              .filter((p) => p.id !== current.id)
+              .map((p) => (
+                <Button
+                  key={p.id}
+                  label={p.name}
+                  accessibilityLabel={t('home.switchTo', { name: p.name })}
+                  style={{ borderStartWidth: 5, borderStartColor: p.color, maxWidth: '100%' }}
+                  testID={`switch-${p.id}`}
+                  onPress={() => apply((store) => store.select(p.id))}
+                />
+              ))}
+          </View>
         </>
       ) : null}
+      <Link href="/settings/profiles" asChild>
+        <Button kind="primary" label={t('home.manage')} testID="home-profiles" />
+      </Link>
+      <Link href="/settings" asChild>
+        <Button label={t('home.settings')} testID="home-settings" />
+      </Link>
+      <DeveloperPreview />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, gap: spacing.sm },
-  row: { flexDirection: 'row', gap: spacing.md },
-  flex: { flex: 1 },
-  section: { marginTop: spacing.lg },
+  hero: { borderStartWidth: 7, borderRadius: radii.lg, padding: spacing.xl, gap: spacing.xs },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

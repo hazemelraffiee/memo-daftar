@@ -35,7 +35,7 @@ Run `pnpm test` or focus on a directory with `pnpm exec jest src/i18n`.
 
 Use the [Android setup](../CONTRIBUTING.md#android) with one disposable AVD. Run
 `pnpm build:apk debug x86_64` for an x86_64 emulator, install the APK, reverse port 8081 and run
-`pnpm start`. Open the dev client and connect to `http://127.0.0.1:8081`. From Home, open Settings,
+`pnpm start`. Open the dev client and connect to `http://127.0.0.1:8081`. Create the first profile. From Home, open Settings,
 check About, switch to Arabic and confirm the restart. Check Home, Settings and About in RTL.
 Select dark mode, switch back to English and check that the theme persists.
 
@@ -119,6 +119,6 @@ bash scripts/emu/session.sh scripts/emu/steps-data.sh \
   "artifacts/memo-daftar-release-$version-x86_64.apk"
 ```
 
-The script checks Home’s developer counts on clean launch and after a process restart,
+The script checks the developer counts on onboarding on clean launch and after a process restart,
 then runs the P0 rendering probe with its separate synthetic workload. Inspect the screenshots
 and compare timings with the P0 table in DECISIONS. No data from the private review is needed.

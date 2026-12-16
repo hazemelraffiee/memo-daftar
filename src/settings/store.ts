@@ -3,14 +3,13 @@ import { eq } from 'drizzle-orm';
 import { setting } from '@/db/schema';
 import { getUserDb } from '@/db/user';
 
-export type SettingKey = 'language' | 'theme' | 'rtl_reload_guard';
+export type SettingKey = 'language' | 'theme' | 'rtl_reload_guard' | 'current_profile_id' | 'onboarding_name';
 
-export function getSetting(key: SettingKey): string | null {
-  return getUserDb().select().from(setting).where(eq(setting.key, key)).get()?.value ?? null;
+export function getSetting(key: SettingKey, db = getUserDb()): string | null {
+  return db.select().from(setting).where(eq(setting.key, key)).get()?.value ?? null;
 }
 
-export function setSetting(key: SettingKey, value: string | null): void {
-  const db = getUserDb();
+export function setSetting(key: SettingKey, value: string | null, db = getUserDb()): void {
   if (value === null) db.delete(setting).where(eq(setting.key, key)).run();
   else
     db.insert(setting)

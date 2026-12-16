@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# P0 skeleton check: open the dev client against Metro, screenshot Home/Settings/About in English and Arabic.
+# Profile smoke check: open the dev client against Metro, screenshot Home/Settings/About in English and Arabic.
 # Needs METRO_PORT (usually 8081) and a debug dev-client APK. Clears app data.
 : "${METRO_PORT:?set METRO_PORT to the Metro port}"
 # Without Metro the dev client shows its error screen (black on the software GPU) and the wait below times out.
@@ -22,7 +22,13 @@ reopen_app
 
 # The first bundle on a cold Metro can take minutes on this box; wait_node clears the dev client's sheets and system
 # ANR dialogs meanwhile (dismiss_overlays in lib.sh).
-wait_node resource-id home-new-round 150 || exit 1
+wait_node resource-id onboarding-create 150
+shot en-onboarding
+tap_id profile-name
+adb_ shell input text Noor
+adb_ shell input keyevent 66
+tap_id onboarding-create
+wait_node resource-id current-name 30
 sleep 2
 shot en-home
 tap_id home-settings
@@ -38,7 +44,7 @@ sleep 1
 # Switch to Arabic → confirm → app reloads in RTL.
 tap_id settings-lang-ar
 tap_id android:id/button1
-wait_node resource-id home-new-round 150
+wait_node resource-id current-name 150
 sleep 3
 shot ar-home
 tap_id home-settings
@@ -52,9 +58,11 @@ adb_ shell input keyevent 4
 sleep 1
 
 # Dark theme in Arabic, then back to English (checks the reverse direction switch).
-tap_node text "داكن" 5 && sleep 1 && shot ar-settings-dark || true
+tap_id settings-theme-dark
+sleep 1
+shot ar-settings-dark
 tap_id settings-lang-en
 tap_id android:id/button1
-wait_node resource-id home-new-round 150
+wait_node resource-id current-name 150
 sleep 3
 shot en-home-dark-after-switch

@@ -17,14 +17,15 @@ export function Button({ label, kind = 'secondary', selected, style, ...rest }: 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: !!selected }}
+      accessibilityLabel={label}
+      accessibilityState={{ selected: !!selected, disabled: !!rest.disabled }}
       {...rest}
       style={(state) => [
         styles.base,
         {
           backgroundColor: primary ? colors.primary : colors.surface,
           borderColor: primary ? colors.primary : colors.border,
-          opacity: state.pressed ? 0.7 : 1,
+          opacity: rest.disabled ? 0.5 : state.pressed ? 0.7 : 1,
         },
         typeof style === 'function' ? style(state) : style,
       ]}
@@ -39,6 +40,7 @@ export function Button({ label, kind = 'secondary', selected, style, ...rest }: 
 const styles = StyleSheet.create({
   base: {
     minHeight: minTapTarget,
+    minWidth: minTapTarget,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.md,
     borderWidth: 1,
