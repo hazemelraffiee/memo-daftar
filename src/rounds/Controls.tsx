@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { MISTAKE_TYPE_IDS, MISTAKE_TYPES } from '@/domain/mistakeTypes';
@@ -26,6 +26,7 @@ export function Controls({ state, session, finish }: { state: State; session: Se
   const { t: ts } = useTranslation('screens');
   const { colors } = useTheme();
   const [types] = useState(visibleTypes);
+  const { fontScale } = useWindowDimensions();
   const span = selected(state);
   const existing = span && span.startWord === span.endWord ? marksAt(state, span.startWord) : [];
   return (
@@ -79,6 +80,7 @@ export function Controls({ state, session, finish }: { state: State; session: Se
                 onPress={() => session.send({ kind: 'toggle', type })}
                 style={({ pressed }) => [
                   styles.type,
+                  fontScale > 1.2 && { flexBasis: '30%' },
                   {
                     borderColor: marked ? color : colors.border,
                     backgroundColor: pressed || marked ? withAlpha(color, 0.3) : colors.surface,

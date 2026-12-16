@@ -10,7 +10,8 @@ import Review from '@/app/round/review';
 import { profiles } from '@/db/profiles';
 import { profile, setting } from '@/db/schema';
 import { getUserDb } from '@/db/user';
-import { initI18n } from '@/i18n';
+import { MISTAKE_TYPE_IDS } from '@/domain/mistakeTypes';
+import { initI18n, resources } from '@/i18n';
 import * as provider from '@/passages/PassageProvider';
 import { slices } from '@/rounds/slices';
 import { setSetting } from '@/settings/store';
@@ -263,3 +264,42 @@ it('rejects a stale handover press and unpublished changes after a failed commit
   expect(screen.getByTestId('mark-status')).toHaveTextContent('Words selected · 1');
   await screen.unmount();
 });
+
+it.each(['ar', 'en'] as const)(
+  'exposes labeled marking controls and overlapping types in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const { marking } = resources[lang];
+    const roundId = source.store.start(profileId, 1, 1).state.round.id;
+    mockParams = { roundId };
+    await render(view(<Listen />));
+    expect(screen.getAllByRole('switch')).toHaveLength(1);
+    const toggle = screen.getByRole('switch', { name: marking.weak });
+    expect(toggle).toBeChecked();
+    expect(toggle).toHaveStyle({ minHeight: 48 });
+    await fireEvent.press(toggle);
+    expect(toggle).not.toBeChecked();
+    for (const type of MISTAKE_TYPE_IDS) {
+      const button = screen.getByRole('button', { name: marking.mistakeTypes[type] });
+      expect(button).toBeDisabled();
+      expect(button).toHaveStyle({ minHeight: 48, minWidth: 48 });
+    }
+    await press('word-1');
+    expect(screen.getByTestId('word-1')).toBeSelected();
+    await press('word-1');
+    expect(screen.getByTestId('type-forgot')).toBeDisabled();
+    for (const type of ['forgot', 'tajweed']) {
+      await press('word-1');
+      await press(`type-${type}`);
+    }
+    await press('word-1');
+    for (const type of ['forgot', 'tajweed']) {
+      expect(screen.getByTestId(`type-${type}`)).toBeSelected();
+      expect(screen.getByTestId(`remove-${type}-1-1`)).toBeEnabled();
+    }
+    await press('type-forgot');
+    expect(source.store.load(roundId)!.state.marks.map((mark) => mark.type)).toEqual(['tajweed']);
+    expect(impactAsync).toHaveBeenCalledTimes(2);
+  },
+);

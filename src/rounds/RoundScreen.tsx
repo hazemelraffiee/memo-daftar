@@ -1,7 +1,7 @@
 import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, BackHandler, Pressable, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -9,7 +9,7 @@ import { profiles } from '@/db/profiles';
 import { usePassages, type Passages } from '@/passages/PassageProvider';
 import { getSetting, setSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
-import { minTapTarget, spacing } from '@/theme/tokens';
+import { minTapTarget, radii, spacing } from '@/theme/tokens';
 import { Controls } from './Controls';
 import { useListenerClock } from './lifecycle';
 import { Passage } from './Passage';
@@ -122,12 +122,26 @@ function Content({ source, controller, active }: { source: Passages; controller:
               <AppText weight="medium" style={{ flex: 1 }}>
                 {t('weak')}
               </AppText>
-              <Switch
-                accessible={false}
+              {/* The full row is the only switch in the Android accessibility tree. */}
+              <View
                 pointerEvents="none"
-                value={weak}
-                trackColor={{ true: colors.primary }}
-              />
+                style={{
+                  width: 44,
+                  padding: spacing.xs,
+                  borderRadius: radii.pill,
+                  backgroundColor: weak ? colors.primary : colors.textMuted,
+                  alignItems: weak ? 'flex-end' : 'flex-start',
+                }}
+              >
+                <View
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: radii.pill,
+                    backgroundColor: weak ? colors.onPrimary : colors.background,
+                  }}
+                />
+              </View>
             </Pressable>
           ) : null}
           <Passage

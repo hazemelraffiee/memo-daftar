@@ -1,0 +1,78 @@
+appId: io.github.hazemelraffiee.memodaftar
+name: Synthetic listening in English and Arabic
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: { id: profile-name }
+    timeout: 60000
+- assertVisible: { id: onboarding-create, enabled: false }
+- takeScreenshot: en-onboarding
+- tapOn: { id: profile-name }
+- inputText: Noor
+- hideKeyboard
+- tapOn: { id: onboarding-create }
+- assertVisible: { id: current-name, text: Noor }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-light }
+- back
+- runFlow:
+    file: steps/ranges.yaml
+    env:
+      INTERVAL: From 1:1 to 2:6
+- runFlow:
+    file: steps/round.yaml
+    env:
+      LANG_ID: en
+      NOTICE: Synthetic test data · Not Quran text
+      ONE: Mistakes · 1
+      TYPE: Forgot
+- assertVisible: { id: review-comparison, text: First round for this passage }
+- tapOn: { id: review-resume }
+- tapOn: { id: reveal-next }
+- assertVisible: { id: ayah-3 }
+- tapOn: { point: '990,712' }
+- tapOn: { point: '990,1030' }
+- assertVisible: { id: mark-status, text: Words selected · 14 }
+- tapOn: { id: type-skipped }
+- assertVisible: { id: mark-status, text: Mistakes · 2 }
+- takeScreenshot: en-span
+- tapOn: { id: round-finish }
+- assertVisible: { id: review-total, text: Mistakes · 2 }
+- assertVisible: { id: count-skipped, text: '1' }
+- takeScreenshot: en-review
+- tapOn: { id: review-done }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-dark }
+- tapOn: { id: settings-lang-ar }
+- tapOn: { id: 'android:id/button1' }
+- extendedWaitUntil:
+    visible: { id: home-new-round }
+    timeout: 60000
+- runFlow:
+    file: steps/round.yaml
+    env:
+      LANG_ID: ar
+      NOTICE: بيانات اختبار مصطنعة وليست نصًّا قرآنيًّا
+      ONE: الأخطاء · ١
+      TYPE: نسيان
+- assertVisible: { id: review-comparison, text: أقل من المرة السابقة بـ ١ }
+- tapOn: { id: review-resume }
+- tapOn: { id: reveal-previous }
+- assertVisible: { id: ayah-1 }
+- takeScreenshot: ar-reveal
+- tapOn: { id: round-finish }
+- assertVisible: { id: review-total, text: الأخطاء · ١ }
+- assertVisible: { id: count-forgot, text: '١' }
+- takeScreenshot: ar-review
+- tapOn: { id: review-done }
+- assertVisible: { id: saved-1 }
+- tapOn: { id: saved-0 }
+- assertVisible: { id: review-total, text: الأخطاء · ١ }
+- tapOn: { id: review-delete }
+- tapOn: { id: 'android:id/button1' }
+- assertVisible: { id: saved-0 }
+- assertNotVisible: { id: saved-1 }
+- tapOn: { id: saved-0 }
+- assertVisible: { id: review-total, text: الأخطاء · ٢ }
+- tapOn: { id: review-done }

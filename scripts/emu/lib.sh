@@ -102,7 +102,7 @@ elif "package=\"com.google.android.apps.nexuslauncher\"" in xml and "package=\"i
 
 # wait_node <attr> <value> [tries]
 wait_node() {
-  local tries="${3:-30}"
+  local i tries="${3:-30}"
   for i in $(seq "$tries"); do
     [ -n "$(node_center "$1" "$2")" ] && return 0
     dismiss_overlays

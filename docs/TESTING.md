@@ -69,10 +69,44 @@ alignment, list order), clipping, font (Quran text in the KFGQPC font with ayah 
 
 ## 4. Maestro (P3)
 
-Not installed in P0. P3 installs the Maestro CLI under `~/.maestro` (official installer; Java 17 is present), adds
-flows under `.maestro/` (testIDs such as `home-new-round`, `settings-lang-ar`, `type-forgot` are already in place),
-and runs them with `maestro test .maestro/`. Flows take
-screenshots with `takeScreenshot`, which are read back as above.
+Use Java 17 and the [official CLI installer](https://get.maestro.mobile.dev) locally.
+The tested CLI is 2.14.0. No account or cloud run is needed.
+
+```bash
+installer=$(mktemp)
+curl -fsSL https://get.maestro.mobile.dev -o "$installer"
+# Inspect the installer before running it. It adds ~/.maestro/bin to your shell path.
+MAESTRO_VERSION=2.14.0 bash "$installer"
+export PATH="$HOME/.maestro/bin:$ANDROID_HOME/platform-tools:$PATH"
+export MAESTRO_CLI_NO_ANALYTICS=1
+maestro --version
+maestro check-syntax .maestro/*.yaml .maestro/steps/*.yaml
+```
+
+Use the [synthetic release build](#android-synthetic-smoke-test) below. **Both flows erase app
+data.** Use a disposable English Android phone emulator with 1080×2400 pixels, density 420,
+font scale 1.0 and the default navigation insets. Disconnect other devices. From the repo root:
+
+```bash
+version=$(node -p "require('./package.json').version")
+AVD=My_Test_AVD SHOTS=artifacts/p3 bash scripts/emu/session.sh scripts/emu/steps-maestro.sh \
+  "artifacts/memo-daftar-release-$version-x86_64.apk"
+```
+
+For an already installed build on a running disposable AVD, run
+`maestro test --test-output-dir artifacts/p3/maestro .maestro/`. Inspect the screenshots locally.
+Run one top-level YAML file to isolate a failure. The files under `steps/` are shared subflows.
+
+- `profiles.yaml` confirms the language reload keeps the draft, then checks Arabic profile
+  creation, last-profile protection, editing, switching, restart, archive, restore and deletion.
+- `p3.yaml` creates a profile, records an English light round and repeats the passage in Arabic
+  dark mode. Both runs stop and relaunch the process with a selected mark, check Continue,
+  remove and replay a mark, edit without advancing duration and resume. Check the cross-block
+  span, earlier tints, comparison and the surviving review after deletion.
+- Both flows exercise the five shortcuts, reversed range, cross-surah preview, editing and cancel.
+  Android exposes a block as one text node. The two point taps target synthetic words 14 and 27
+  at this geometry. On another layout recalibrate against the first word of blocks 2 and 3.
+  Keep the exact removal ID and span length assertions. These taps do not test TalkBack navigation.
 
 ## 5. Backup (P5)
 
