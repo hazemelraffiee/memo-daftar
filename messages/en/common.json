@@ -6,8 +6,6 @@
   "confirm": "Confirm",
   "comingIn": "Placeholder. Built in {{phase}}.",
   "devSection": "Developer",
-  "allScreens": "All screens (placeholders)",
-  "sampleNumber": "Sample number: {{value}}",
   "syntheticCounts": "Synthetic only · {{surahs}} surahs · {{ayahs}} ayahs · {{words}} words · {{groups}} groups · {{pairs}} pairs",
   "syntheticError": "Cannot open synthetic database"
 }

@@ -2,30 +2,81 @@
   "home": {
     "title": "Home",
     "currentProfile": "Current profile",
-    "noProfile": "No profile yet",
     "newRound": "New round",
     "continueRound": "Continue round",
     "weakSpots": "Weak spots",
-    "settings": "Settings"
+    "settings": "Settings",
+    "switchTitle": "Switch profile",
+    "manage": "Manage profiles",
+    "empty": "No rounds yet",
+    "local": "Each reciter has a separate history on this device.",
+    "switchTo": "Switch to {{name}}"
   },
-  "onboarding": { "title": "Welcome", "body": "Choose a language and create the first profile." },
+  "onboarding": {
+    "title": "Welcome",
+    "body": "Create a profile for the reciter. You can add more profiles on this device later.",
+    "create": "Create profile"
+  },
   "rangePicker": {
     "title": "Choose a passage",
     "body": "Recent passages, surah, juz', hizb, quarter, page or a free range."
   },
-  "tips": { "title": "Before you start", "body": "Look-alike ayat in this passage, with tips." },
+  "tips": {
+    "title": "Before you start",
+    "body": "Look-alike ayat in this passage, with tips."
+  },
   "handover": {
     "title": "Hand the phone to the listener",
     "body": "The listener follows the passage and taps the mistakes."
   },
-  "listen": { "title": "Listening", "body": "Tap a word, then a mistake type." },
+  "listen": {
+    "title": "Listening",
+    "body": "Tap a word, then a mistake type."
+  },
   "review": {
     "title": "Round review",
     "body": "This round's mistakes, counts and the comparison with last time."
   },
-  "passage": { "title": "Passage history", "body": "Trend and the list of rounds." },
-  "weakSpots": { "title": "Weak spots", "body": "Juz' → surah → page, colored by weakness." },
-  "profiles": { "title": "Profiles", "body": "Add, rename, recolor, archive and delete profiles." },
-  "backup": { "title": "Backup and restore", "body": "Export a backup file and import it on another phone." },
-  "spike": { "title": "Rendering spike" }
+  "passage": {
+    "title": "Passage history",
+    "body": "Trend and the list of rounds."
+  },
+  "weakSpots": {
+    "title": "Weak spots",
+    "body": "Juz' → surah → page, colored by weakness."
+  },
+  "profiles": {
+    "title": "Profiles",
+    "name": "Reciter’s name",
+    "hint": "Name or nickname",
+    "add": "Add profile",
+    "edit": "Edit profile",
+    "editName": "Edit {{name}}",
+    "color": "Profile color",
+    "save": "Save changes",
+    "current": "Current",
+    "archive": "Archive profile",
+    "archived": "Archived",
+    "restore": "Restore",
+    "delete": "Delete profile",
+    "archiveBody": "Hide “{{name}}” from Home? You can restore this profile and all its rounds from Archived.",
+    "deleteBody": "Permanently delete “{{name}}” and all marks? Rounds that will be lost: {{total}}. This cannot be undone.",
+    "last": "Add or restore another profile before archiving or deleting this one.",
+    "rounds": "Rounds: {{total}}",
+    "error": "Could not save this change. Check the profile and try again.",
+    "colors": {
+      "jade": "Jade",
+      "blue": "Blue",
+      "plum": "Plum",
+      "clay": "Clay",
+      "ochre": "Ochre"
+    }
+  },
+  "backup": {
+    "title": "Backup and restore",
+    "body": "Export a backup file and import it on another phone."
+  },
+  "spike": {
+    "title": "Rendering preview · Test data only"
+  }
 }

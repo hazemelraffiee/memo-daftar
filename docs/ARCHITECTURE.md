@@ -153,3 +153,14 @@ a missing attempt and a null delta on the first attempt.
 across asset updates. Revisit compatibility before changing segmentation. `diff(a, b)` accepts
 ayah IDs and returns zero-based differing positions in each ordered word array. Render the
 original slices, never the comparison keys.
+
+## Profile selection
+
+Use `useProfiles()` from `src/profiles/useProfiles.ts` in routes. It refreshes on focus and after
+a successful write. Home redirects to onboarding when `current` is absent. Scope recents, active
+rounds and picker navigation to `current.id`. On returning from another route, check the selected
+ID again before starting a round. The `rounds` field counts all attempts, including ongoing ones.
+
+`profiles().read()` also works outside React. It resolves a missing or stale setting against active
+rows. Mutations save the resolved ID in the same user database transaction. The editor at
+`/settings/profile` accepts an existing profile `id` or creates a new profile when omitted.

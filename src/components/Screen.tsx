@@ -14,6 +14,7 @@ export function Screen({ title, children }: { title: string; children: ReactNode
       <ScrollView
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
       >
         {children}

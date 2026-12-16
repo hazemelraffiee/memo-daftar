@@ -261,3 +261,13 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
   JSON array and a current profile ID present in the file. Ignore device keys on read and write.
 - Run coverage with the shared test script so the local gate and GitHub Actions enforce the
   same aggregate domain line threshold. Keep direct Jest available for focused development.
+
+### 2026-12-16 — P3 profiles
+
+- A new profile becomes current. Restoring one keeps the current selection. Archiving or deleting
+  the current profile selects the oldest remaining active profile (creation time, then ID). Keep
+  one active profile. Confirm archive and delete, counting both ongoing and finished rounds for
+  deletion. Recheck the target and count in the same transaction as the change.
+- Use the existing setting `current_profile_id`. Onboarding keeps a draft name locally only on
+  confirmed language reload and clears it on creation. The draft stays outside manual backups.
+  Keep profile management independent of passage assets and hide links to unfinished routes.
