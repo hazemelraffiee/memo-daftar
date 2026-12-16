@@ -1,21 +1,16 @@
 {
   "spikeIntro": "{{ayat}} ayat · {{words}} words · juz' {{juz}}",
   "style": "Highlight",
-  "styles": { "tint": "Tint", "tintBadge": "Tint + badge", "underline": "Underline" },
+  "styles": {
+    "tint": "Tint",
+    "tintBadge": "Tint + badge",
+    "underline": "Underline"
+  },
   "stats": "select n={{n}} p50={{p50}} p95={{p95}} max={{max}} ms",
   "statsMark": "mark n={{n}} p50={{p50}} p95={{p95}} max={{max}} ms",
   "statsMount": "first render {{ms}} ms",
   "statsScroll": "JS fps while scrolling: {{fps}}",
   "reset": "Reset",
   "toEnd": "To end",
-  "toStart": "To start",
-  "mistakeTypes": {
-    "forgot": "Forgot",
-    "wrong_word": "Wrong word",
-    "skipped": "Skipped",
-    "vowel": "Vowel",
-    "tajweed": "Tajweed",
-    "hesitation": "Hesitation",
-    "mutashabih": "Similar ayah"
-  }
+  "toStart": "To start"
 }

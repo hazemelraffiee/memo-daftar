@@ -30,6 +30,7 @@ const DATA = AYAT.map((_, i) => i);
 export function SpikeScreen() {
   const { t } = useTranslation('dev');
   const { t: ts } = useTranslation('screens');
+  const { t: tm } = useTranslation('marking');
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [highlight, setHighlight] = useState<HighlightStyle>('tintBadge');
@@ -167,7 +168,7 @@ export function SpikeScreen() {
               {MISTAKE_TYPES[id].glyph}
             </AppText>
             <AppText variant="caption" numberOfLines={1}>
-              {t(`mistakeTypes.${id}`)}
+              {tm(`mistakeTypes.${id}`)}
             </AppText>
           </Pressable>
         ))}

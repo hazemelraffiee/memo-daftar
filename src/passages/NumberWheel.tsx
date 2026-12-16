@@ -34,7 +34,7 @@ export function NumberWheel({ choice, close }: { choice: Choice; close: () => vo
             data={Array.from({ length: choice.max }, (_, i) => i + 1)}
             keyExtractor={String}
             snapToInterval={height}
-            initialScrollIndex={Math.max(0, choice.current - 5)}
+            initialScrollIndex={choice.max <= 10 ? undefined : Math.max(0, choice.current - 5)}
             getItemLayout={(_, i) => ({ length: height, offset: i * height, index: i })}
             renderItem={({ item }) => {
               const selected = choice.exact !== false && item === choice.current;

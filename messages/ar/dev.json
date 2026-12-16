@@ -1,21 +1,16 @@
 {
   "spikeIntro": "{{ayat}} آية · {{words}} كلمة · الجزء {{juz}}",
   "style": "التظليل",
-  "styles": { "tint": "تلوين", "tintBadge": "تلوين + شارة", "underline": "تسطير" },
+  "styles": {
+    "tint": "تلوين",
+    "tintBadge": "تلوين + شارة",
+    "underline": "تسطير"
+  },
   "stats": "تحديد n={{n}} p50={{p50}} p95={{p95}} max={{max}} ms",
   "statsMark": "تعليم n={{n}} p50={{p50}} p95={{p95}} max={{max}} ms",
   "statsMount": "أول عرض {{ms}} ms",
   "statsScroll": "إطارات JS أثناء التمرير: {{fps}}",
   "reset": "مسح",
   "toEnd": "إلى النهاية",
-  "toStart": "إلى البداية",
-  "mistakeTypes": {
-    "forgot": "نسيان",
-    "wrong_word": "تبديل",
-    "skipped": "إسقاط",
-    "vowel": "تشكيل",
-    "tajweed": "تجويد",
-    "hesitation": "تردد",
-    "mutashabih": "متشابه"
-  }
+  "toStart": "إلى البداية"
 }

@@ -1,0 +1,265 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { impactAsync } from 'expo-haptics';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { openDatabaseSync } from 'expo-sqlite';
+import { Alert, AppState, type AppStateStatus } from 'react-native';
+import Home from '@/app/index';
+import Handover from '@/app/round/handover';
+import Listen from '@/app/round/listen';
+import Review from '@/app/round/review';
+import { profiles } from '@/db/profiles';
+import { profile, setting } from '@/db/schema';
+import { getUserDb } from '@/db/user';
+import { initI18n } from '@/i18n';
+import * as provider from '@/passages/PassageProvider';
+import { slices } from '@/rounds/slices';
+import { setSetting } from '@/settings/store';
+import { ThemeProvider } from '@/theme/ThemeProvider';
+import { version } from '../../scripts/data/synthetic.json';
+
+const mockReplace = jest.fn(),
+  mockRedirect = jest.fn(),
+  mockHome = jest.fn();
+let mockParams: Record<string, string>;
+jest.mock('expo-router', () => ({
+  Stack: { Screen: () => null },
+  Link: ({ children }: { children: React.ReactNode }) => children,
+  Redirect: ({ href }: { href: string }) => {
+    mockRedirect(href);
+    return null;
+  },
+  useFocusEffect: (fn: () => void) => jest.requireActual('react').useEffect(fn, [fn]),
+  useLocalSearchParams: () => mockParams,
+  useRouter: () => ({ replace: mockReplace, dismissTo: mockHome }),
+}));
+jest.mock('@shopify/flash-list', () => ({ FlashList: jest.requireActual('react-native').FlatList }));
+jest.mock('expo-crypto', () => ({
+  getRandomValues: (bytes: Uint8Array) => jest.requireActual('node:crypto').randomFillSync(bytes),
+}));
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(async () => {}),
+  ImpactFeedbackStyle: { Light: 'light' },
+}));
+jest.mock('expo-keep-awake', () => ({
+  activateKeepAwakeAsync: jest.fn(async () => {}),
+  deactivateKeepAwake: jest.fn(async () => {}),
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: jest.requireActual('react-native').View,
+}));
+
+const client = openDatabaseSync(':memory:');
+let source: provider.Passages;
+let profileId: string;
+beforeAll(() => {
+  client.execSync(`CREATE TABLE meta(key,value);
+ INSERT INTO meta VALUES('data_version','${version}');
+ CREATE TABLE ayah(gid INTEGER PRIMARY KEY,surah,number,page,juz,hizb,quarter,first_word,last_word,aya_text);
+ CREATE TABLE word(gid INTEGER PRIMARY KEY,ayah,start_byte,end_byte);
+ WITH RECURSIVE seq(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM seq WHERE i<6235)
+ INSERT INTO ayah SELECT i+1,i/55+1,i%55+1,i/10+1,i/200+1,i/100+1,i/25+1,i*2+1,i*2+2,' α β  ! #' FROM seq;
+ INSERT INTO word SELECT first_word,gid,1,6 FROM ayah;
+ INSERT INTO word SELECT last_word,gid,8,9 FROM ayah;`);
+  source = {
+    ...provider.connectPassages(client),
+    counts: { surahs: 114, ayahs: 6236, words: 12472, groups: 0, pairs: 0 },
+  };
+});
+afterAll(() => client.closeSync());
+beforeEach(() => {
+  jest.clearAllMocks();
+  getUserDb().delete(profile).run();
+  getUserDb().delete(setting).run();
+  profileId = profiles().add('Noor', '#111111').current!.id;
+  setSetting('language', 'en');
+  initI18n();
+  jest.spyOn(provider, 'usePassages').mockReturnValue(source);
+  mockParams = { profileId, version, startAyah: '2', endAyah: '2' };
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+const view = (node: React.ReactNode) => <ThemeProvider>{node}</ThemeProvider>;
+it('keeps internal spaces, UTF-8 bytes, prefix, gaps and suffix', () => {
+  expect(slices(client, source.read.index.ayah(1))).toEqual([
+    { gid: 1, gap: ' ', body: 'α β', suffix: '' },
+    { gid: 2, gap: '  ', body: '!', suffix: ' #' },
+  ]);
+});
+it('starts once, reveals, persists a span, recovers edits and compares finished attempts', async () => {
+  await render(view(<Handover />));
+  await press('handover-start');
+  await press('handover-start');
+  const saved = source.store.active(profileId)!;
+  const roundId = saved.state.round.id;
+  mockParams = { roundId };
+  expect(mockReplace).toHaveBeenCalledTimes(1);
+  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/listen', params: mockParams });
+  await screen.rerender(view(<Listen />));
+  expect(screen.getByTestId('type-forgot')).toBeDisabled();
+  await press('reveal-previous');
+  await press('reveal-next');
+  await press('weak-toggle');
+  await press('word-5');
+  await press('word-2');
+  await press('type-forgot');
+  expect(impactAsync).toHaveBeenCalledWith('light');
+  await press('word-3');
+  const read = () => source.store.load(roundId)!.state;
+  expect(read().marks[0]).toMatchObject({ startWord: 2, endWord: 5, textSnapshot: ['!', 'α β  !', 'α β'] });
+  await screen.rerender(view(<Home />));
+  expect(screen.getByTestId('home-continue')).toBeOnTheScreen();
+  expect(screen.queryByTestId('home-new-round')).toBeNull();
+  await screen.rerender(view(<Listen />));
+  expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
+  await press('remove-forgot-2-5');
+  expect(read().marks).toHaveLength(0);
+  await press('mark-undo');
+  await press('mark-redo');
+  await press('mark-undo');
+  await press('word-3');
+  await press('type-tajweed');
+  expect(read().marks).toHaveLength(2);
+  await press('round-finish');
+  expect(mockReplace).toHaveBeenLastCalledWith({ pathname: '/round/review', params: mockParams });
+  const duration = read().round.activeMs;
+  await screen.rerender(view(<Review />));
+  expect(screen.getByTestId('review-total')).toHaveTextContent('Mistakes · 2');
+  expect(screen.getByTestId('count-tajweed')).toHaveTextContent('1');
+  await press('review-edit');
+  await press('word-3');
+  await press('remove-tajweed-3-3');
+  await press('round-finish');
+  expect(read().round.activeMs).toBe(duration);
+  expect(screen.getByTestId('review-total')).toHaveTextContent('Mistakes · 1');
+  await press('review-resume');
+  expect(read().round.status).toBe('active');
+  await screen.rerender(view(<Listen />));
+  await press('round-finish');
+  await screen.rerender(view(<Home />));
+  expect(screen.getByTestId('saved-0')).toBeEnabled();
+  const next = source.store.start(profileId, 2, 2);
+  next.dispatch({ kind: 'finish' });
+  mockParams = { roundId: next.state.round.id };
+  await screen.rerender(view(<Review />));
+  expect(screen.getByTestId('review-comparison')).toHaveTextContent('1 fewer than last time');
+  const alert = jest.spyOn(Alert, 'alert');
+  await press('review-delete');
+  expect(source.store.load(mockParams.roundId!)).toBeDefined();
+  alert.mock.calls[0]![2]![1]!.onPress!();
+  expect(source.store.load(mockParams.roundId!)).toBeUndefined();
+  expect(mockHome).toHaveBeenCalledWith('/');
+}, 30000);
+it('checkpoints on foreground, background and blur and only holds awake while listening', async () => {
+  jest.useFakeTimers();
+  let change!: (s: AppStateStatus) => void;
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((event, fn) => {
+    change = fn;
+    return { remove: jest.fn() };
+  });
+  const id = source.store.start(profileId, 1, 1).state.round.id;
+  mockParams = { roundId: id };
+  const elapsed = () => source.store.load(id)!.state.round.activeMs;
+  await render(view(<Listen />));
+  change('active');
+  expect(activateKeepAwakeAsync).toHaveBeenCalledWith(id);
+  await act(async () => {
+    jest.advanceTimersByTime(6200);
+  });
+  expect(elapsed()).toBe(5000);
+  change('background');
+  expect(deactivateKeepAwake).toHaveBeenCalledWith(id);
+  expect(elapsed()).toBe(6200);
+  await act(async () => {
+    jest.advanceTimersByTime(30000);
+  });
+  change('active');
+  await act(async () => {
+    jest.advanceTimersByTime(700);
+  });
+  await screen.unmount();
+  expect(elapsed()).toBe(6900);
+});
+it('guards profile, status and version and never steals another active slot', async () => {
+  const handle = source.store.start(profileId, 2, 2);
+  const roundId = handle.state.round.id;
+  await render(view(<Handover />));
+  await press('handover-start');
+  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/listen', params: { roundId } });
+  mockParams = { roundId };
+  await screen.rerender(view(<Review />));
+  expect(mockRedirect).toHaveBeenCalledWith('/');
+  handle.dispatch({ kind: 'finish' });
+  source.store.start(profileId, 3, 3);
+  await screen.rerender(view(<Review key="valid" />));
+  expect(screen.queryByTestId('review-resume')).toBeNull();
+  jest.mocked(provider.usePassages).mockReturnValue({ ...source, version: 'other' });
+  await screen.rerender(view(<Review key="version" />));
+  expect(screen.queryByTestId('review-edit')).toBeNull();
+  jest.mocked(provider.usePassages).mockReturnValue(source);
+  profiles().add('Other', '#222222');
+  await screen.rerender(view(<Review key="owner" />));
+  expect(screen.queryByTestId('review-edit')).toBeNull();
+});
+
+it('keeps hidden marks removable and honors weak defaults and Arabic labels', async () => {
+  setSetting('language', 'ar');
+  setSetting('hidden_types', '["forgot"]');
+  setSetting('show_weak_spots_default', 'false');
+  setSetting('theme', 'dark');
+  initI18n();
+  const previous = source.store.start(profileId, 1, 1);
+  previous.dispatch({ kind: 'tap', word: 1 });
+  previous.dispatch({ kind: 'toggle', type: 'forgot' });
+  previous.dispatch({ kind: 'finish' });
+  const handle = source.store.start(profileId, 1, 1);
+  mockParams = { roundId: handle.state.round.id };
+  await render(view(<Listen />));
+  expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
+  await press('weak-toggle');
+  expect(screen.getByTestId('word-1')).toHaveStyle({ backgroundColor: '#F2B7054D' });
+  expect(screen.queryByTestId('type-forgot')).toBeNull();
+  await press('word-1');
+  await press('type-skipped');
+  expect(screen.getByTestId('mark-status')).toHaveTextContent('الأخطاء · ١');
+  await press('word-1');
+  await press('type-skipped');
+  expect(screen.getByTestId('mark-undo')).toBeEnabled();
+  expect(source.store.load(mockParams.roundId!)!.state.marks).toHaveLength(0);
+  await screen.rerender(view(<Home />));
+  mockParams = { roundId: previous.state.round.id };
+  await screen.rerender(view(<Review />));
+  expect(screen.getByTestId('count-forgot')).toHaveTextContent('١');
+  await press('review-edit');
+  await press('word-1');
+  await screen.rerender(view(<Home />));
+  await screen.rerender(view(<Review />));
+  await press('remove-forgot-1-1');
+  await press('round-finish');
+  expect(screen.getByTestId('count-forgot')).toHaveTextContent('٠');
+});
+
+it('rejects a stale handover press and unpublished changes after a failed commit', async () => {
+  await render(view(<Handover />));
+  profiles().add('Changed', '#333333');
+  await press('handover-start');
+  expect(mockHome).toHaveBeenCalledWith('/');
+  expect(source.store.active(profileId)).toBeUndefined();
+  expect(mockReplace).not.toHaveBeenCalled();
+  profiles().select(profileId);
+  const handle = source.store.start(profileId, 1, 1);
+  mockParams = { roundId: handle.state.round.id };
+  await screen.rerender(view(<Listen />));
+  await press('word-1');
+  const other = source.store.load(mockParams.roundId!)!;
+  other.dispatch({ kind: 'clear' });
+  const alert = jest.spyOn(Alert, 'alert');
+  await press('type-forgot');
+  expect(alert).toHaveBeenCalled();
+  expect(impactAsync).not.toHaveBeenCalled();
+  expect(source.store.load(mockParams.roundId!)!.state.marks).toHaveLength(0);
+  expect(screen.getByTestId('mark-status')).toHaveTextContent('Words selected · 1');
+  await screen.unmount();
+});

@@ -123,14 +123,24 @@ The script checks the developer counts on onboarding on clean launch and after a
 then runs the P0 rendering probe with its separate synthetic workload. Inspect the screenshots
 and compare timings with the P0 table in DECISIONS. No data from the private review is needed.
 
-### Synthetic range preview
+### Synthetic round
 
 Run the three synthetic build and verification commands above. Start a fresh Metro process with
 `EXPO_PUBLIC_SYNTHETIC_DB=1 pnpm start` for the local debug client. Release probes additionally
 require `EXPO_PUBLIC_SHOW_DEV=1`. Restart Metro without flags to check ordinary operation.
 
-Create a profile and open the test preview from Home. Check each shortcut, change the start to
-a later surah than the end and verify that the preview action is disabled. Choose a valid
+Create a profile and start a test round from Home. Check each shortcut, change the start to
+a later surah than the end and verify that the handover action is disabled. Choose a valid
 cross-surah range, preview it, edit it and check the same endpoints. Return Home and check that
 the round count has not changed. Repeat in Arabic dark mode and compare the digits and field order.
 `pnpm exec jest src/__tests__/Picker.test.tsx` includes seeded recents for two profiles.
+
+Use `pnpm exec jest src/__tests__/Round.test.tsx` for SQLite-backed screen tests. On Android,
+select surah 1 and set both ayah fields to 2. Tap `range-next`, then `handover-start`. Toggle
+`weak-toggle`, tap a word, choose `type-forgot`, then tap the same word. Kill the app and reopen
+via `home-continue`. Check the selection, switch and covering mark. Remove the mark, undo, redo
+and reveal another block. Tap across blocks and pick a type. End with `round-finish`. Verify
+the review count, edit without changing duration and resume. Finish again, return Home and
+repeat the original range in Arabic dark mode. Check earlier tints, comparison, reopening
+`saved-0` and confirmed deletion. Keep captures local. This cannot verify physical feedback,
+phone latency or the accuracy of real material.

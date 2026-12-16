@@ -1,0 +1,146 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
+import { MISTAKE_TYPE_IDS, MISTAKE_TYPES } from '@/domain/mistakeTypes';
+import { marksAt, matching, selected, type State } from '@/domain/round';
+import { number } from '@/passages/Summary';
+import { getSetting } from '@/settings/store';
+import { useTheme } from '@/theme/ThemeProvider';
+import { minTapTarget, radii, spacing, withAlpha } from '@/theme/tokens';
+import type { Session } from './session';
+
+function visibleTypes() {
+  try {
+    const hidden: unknown = JSON.parse(getSetting('hidden_types') ?? '[]');
+    if (Array.isArray(hidden)) return MISTAKE_TYPE_IDS.filter((id) => !hidden.includes(id));
+  } catch {
+    /* Ignore invalid local preferences. */
+  }
+  return MISTAKE_TYPE_IDS;
+}
+
+export function Controls({ state, session, finish }: { state: State; session: Session; finish: () => void }) {
+  const { t } = useTranslation('marking');
+  const { t: ts } = useTranslation('screens');
+  const { colors } = useTheme();
+  const [types] = useState(visibleTypes);
+  const span = selected(state);
+  const existing = span && span.startWord === span.endWord ? marksAt(state, span.startWord) : [];
+  return (
+    <View
+      style={{ backgroundColor: colors.surfaceAlt, padding: spacing.sm, gap: spacing.xs, maxHeight: '52%' }}
+    >
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: spacing.xs }}>
+        <View style={styles.row}>
+          <AppText
+            accessibilityLiveRegion="polite"
+            variant="caption"
+            weight="medium"
+            style={{ flex: 1 }}
+            testID="mark-status"
+          >
+            {span
+              ? t('selected', { value: number(span.endWord - span.startWord + 1) })
+              : state.marks.length
+                ? t('total', { value: number(state.marks.length) })
+                : ts('listen.body')}
+          </AppText>
+          {span ? (
+            <Button testID="mark-clear" label={t('clear')} onPress={() => session.send({ kind: 'clear' })} />
+          ) : null}
+        </View>
+        {existing.map((m) => (
+          <Button
+            key={m.id}
+            testID={`remove-${m.type}-${m.startWord}-${m.endWord}`}
+            label={t('remove', {
+              type: t(`mistakeTypes.${m.type}`),
+              start: number(m.startWord),
+              end: number(m.endWord),
+            })}
+            onPress={() => session.send({ kind: 'remove', id: m.id })}
+          />
+        ))}
+        <View style={[styles.row, { flexWrap: 'wrap' }]}>
+          {types.map((type) => {
+            const { glyph, color } = MISTAKE_TYPES[type];
+            const label = t(`mistakeTypes.${type}`);
+            const marked = !!matching(state, type);
+            return (
+              <Pressable
+                key={type}
+                testID={`type-${type}`}
+                accessibilityLabel={label}
+                accessibilityRole="button"
+                disabled={!span}
+                accessibilityState={{ disabled: !span, selected: marked }}
+                onPress={() => session.send({ kind: 'toggle', type })}
+                style={({ pressed }) => [
+                  styles.type,
+                  {
+                    borderColor: marked ? color : colors.border,
+                    backgroundColor: pressed || marked ? withAlpha(color, 0.3) : colors.surface,
+                  },
+                ]}
+              >
+                <AppText weight="bold" style={{ color }}>
+                  {glyph}
+                </AppText>
+                <AppText
+                  variant="caption"
+                  weight="semiBold"
+                  muted={!span}
+                  style={{ textAlign: 'center', flexShrink: 1 }}
+                >
+                  {label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
+      <View style={styles.row}>
+        <Button
+          style={styles.action}
+          testID="mark-undo"
+          label={t('undo')}
+          disabled={!state.cursor}
+          onPress={() => session.send({ kind: 'undo' })}
+        />
+        <Button
+          style={styles.action}
+          testID="mark-redo"
+          label={t('redo')}
+          disabled={state.cursor === state.history.length}
+          onPress={() => session.send({ kind: 'redo' })}
+        />
+        <Button
+          style={{ ...styles.action, flex: 1.55 }}
+          kind="primary"
+          testID="round-finish"
+          label={state.editing ? t('close') : t('finish')}
+          onPress={finish}
+        />
+      </View>
+    </View>
+  );
+}
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', gap: spacing.xs, alignItems: 'center' },
+  type: {
+    flexBasis: '23%',
+    flexGrow: 1,
+    minHeight: minTapTarget,
+    minWidth: minTapTarget,
+    flexDirection: 'row',
+    gap: spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radii.md,
+  },
+  action: { flex: 1, paddingHorizontal: spacing.xs },
+});
