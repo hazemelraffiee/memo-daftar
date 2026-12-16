@@ -1,3 +1,4 @@
+import { tipsEnabled } from '@/settings/store';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -117,7 +118,10 @@ export function Picker({ source, profileId, name }: { source: Passages; profileI
         onPress={() => {
           if (range)
             router.push({
-              pathname: '/round/handover',
+              pathname:
+                tipsEnabled() && source.similar.tips(range.startAyah, range.endAyah).length
+                  ? '/round/tips'
+                  : '/round/handover',
               params: handoverParams(profileId, source.version, range),
             });
         }}

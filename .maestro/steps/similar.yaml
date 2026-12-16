@@ -1,0 +1,43 @@
+appId: io.github.hazemelraffiee.memodaftar
+---
+- tapOn: { id: home-new-round }
+- tapOn: { id: shortcut-surah }
+- tapOn: { id: choice-1 }
+- tapOn: { id: range-start-ayah }
+- tapOn: { id: choice-3 }
+- tapOn: { id: range-end-ayah }
+- tapOn: { id: choice-3 }
+- tapOn: { id: range-next }
+- assertVisible: '${FICTION}'
+- assertVisible: { id: compared-4 }
+- takeScreenshot: ${LANG_ID}-tips
+- tapOn: { id: tips-skip }
+- tapOn: { id: handover-start }
+- assertVisible: { id: marker-3 }
+- takeScreenshot: ${LANG_ID}-marker
+- tapOn: { id: marker-3 }
+- assertVisible: '${FICTION}'
+- takeScreenshot: ${LANG_ID}-sheet
+- tapOn: { id: weak-toggle }
+- assertNotVisible: { id: similar-close }
+- tapOn: { id: ayah-3, point: '95%,25%' }
+- tapOn: { id: type-mutashabih }
+- assertVisible: { id: link-4 }
+- takeScreenshot: ${LANG_ID}-chooser
+- tapOn: { id: similar-close }
+- assertVisible: { id: mark-status, text: '${ONE}' }
+- tapOn: { id: mark-undo }
+- tapOn: { id: ayah-3, point: '95%,25%' }
+- tapOn: { id: type-mutashabih }
+- tapOn: { id: link-4 }
+- tapOn: { id: mark-undo }
+- assertNotVisible: { id: mark-status, text: '${ONE}' }
+- tapOn: { id: mark-redo }
+- tapOn: { id: round-finish }
+- assertVisible: { id: review-total, text: '${ONE}' }
+- scrollUntilVisible:
+    element: { id: compared-4 }
+    visibilityPercentage: 95
+- assertVisible: { id: compared-3 }
+- takeScreenshot: ${LANG_ID}-linked
+- tapOn: { id: review-done }

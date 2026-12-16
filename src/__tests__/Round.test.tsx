@@ -3,6 +3,10 @@ import { impactAsync } from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { openDatabaseSync } from 'expo-sqlite';
 import { Alert, AppState, type AppStateStatus } from 'react-native';
+import Settings from '@/app/settings';
+import Tips from '@/app/round/tips';
+import RangePicker from '@/app/range-picker';
+import { fonts } from '@/theme/tokens';
 import History from '@/app/passage/[passageId]';
 import Home from '@/app/index';
 import WeakSpots from '@/app/weak-spots';
@@ -70,7 +74,15 @@ beforeAll(() => {
  WITH RECURSIVE seq(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM seq WHERE i<6235)
  INSERT INTO ayah SELECT i+1,i/55+1,i%55+1,i/10+1,i/200+1,i/100+1,i/25+1,i*2+1,i*2+2,' α β  ! #' FROM seq;
  INSERT INTO word SELECT first_word,gid,1,6 FROM ayah;
- INSERT INTO word SELECT last_word,gid,8,9 FROM ayah;`);
+ INSERT INTO word SELECT last_word,gid,8,9 FROM ayah;
+ UPDATE ayah SET aya_text=' α β  ? #' WHERE gid IN (10,12);
+ CREATE TABLE mutashabih_group(id,note);
+ CREATE TABLE mutashabih_group_ayah(group_id,ayah);
+ CREATE TABLE similar_pair(a,b,score);
+ INSERT INTO mutashabih_group VALUES (1,'Synthetic 1'),(2,'Synthetic 2'),(3,'Synthetic 3'),(4,'');
+ INSERT INTO mutashabih_group_ayah VALUES (1,10),(1,11),(1,12),(2,9),(3,10),(3,11),(4,7);
+ INSERT INTO similar_pair VALUES (8,10,1),(10,11,0.5),(10,13,1),(10,14,0.8),(10,15,0.7),(10,16,0.95),(10,7000,1);
+ DELETE FROM word WHERE ayah=16;`);
   source = {
     ...provider.connectPassages(client),
     counts: { surahs: 114, ayahs: 6236, words: 12472, groups: 0, pairs: 0 },
@@ -503,4 +515,110 @@ it('rejects invalid intersections, switched profiles, stale versions and unavail
   mockRedirect.mockClear();
   await screen.rerender(view(<WeakSpots />));
   expect(mockRedirect).toHaveBeenCalledWith('/');
+});
+
+it('orders tips, keeps singletons and ranks unique valid destinations before truncating', () => {
+  const { similar } = source;
+  expect(similar.tips(7, 11)).toEqual([9, 10, 11]);
+  expect(similar.notes(9)).toHaveLength(1);
+  expect(similar.choices(9)).toEqual([]);
+  expect(similar.choices(10).map((c) => [c.gid, c.curated])).toEqual([
+    [12, true],
+    [11, true],
+    [8, false],
+    [13, false],
+    [14, false],
+  ]);
+  expect(similar.choices(8)).toEqual([{ gid: 10, curated: false, score: 1 }]);
+  expect(similar.compare(10, 16)).toBeUndefined();
+  expect(similar.compare(10, 7000)).toBeUndefined();
+  expect(similar.origin(31)).toBeUndefined();
+});
+
+it.each(['ar', 'en'] as const)(
+  'shows fictional notes and original UTF-8 comparison slices in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    mockParams = { profileId, version, startAyah: '9', endAyah: '10' };
+    await render(view(<Tips />));
+    expect(screen.getByText(resources[lang].screens.tips.single)).toBeOnTheScreen();
+    expect(screen.getAllByText(resources[lang].screens.tips.fiction)).toHaveLength(3);
+    expect(screen.queryByText(/quranpedia/i)).toBeNull();
+    expect(screen.getByTestId('note-9-2')).toHaveStyle({ fontFamily: fonts.ui });
+    expect(screen.queryByTestId('compared-9')).toBeNull();
+    expect(screen.getByTestId('comparison-10-12')).toBeOnTheScreen();
+    expect(screen.getByTestId('compared-11')).toHaveStyle({ fontFamily: fonts.quran });
+    expect(screen.getByTestId('compared-11')).toHaveTextContent(' α β  ! #', { normalizer: (text) => text });
+    expect(screen.getByTestId('token-22')).toHaveStyle({ textDecorationLine: 'underline' });
+    expect(screen.getByTestId('token-21')).not.toHaveStyle({ textDecorationLine: 'underline' });
+    await press('tips-skip');
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/handover', params: mockParams });
+    expect(source.store.active(profileId)).toBeFalsy();
+  },
+);
+
+it('bypasses disabled tips, retains the preference and guards unavailable and stale routes', async () => {
+  await render(view(<RangePicker />));
+  await press('range-next');
+  expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: '/round/tips' }));
+  await screen.rerender(view(<Settings />));
+  await press('tips-off');
+  await screen.rerender(view(<RangePicker />));
+  await press('range-next');
+  expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: '/round/handover' }));
+  await screen.rerender(view(<Settings />));
+  expect(screen.getByTestId('tips-off')).toBeSelected();
+  await press('tips-on');
+  await screen.rerender(view(<Tips />));
+  expect(mockRedirect).toHaveBeenLastCalledWith({ pathname: '/round/handover', params: mockParams });
+  mockParams = { ...mockParams, profileId: 'stale', endAyah: '10' };
+  await screen.rerender(view(<Tips />));
+  expect(mockRedirect).toHaveBeenLastCalledWith('/');
+  jest.mocked(provider.usePassages).mockReturnValue(null);
+  await screen.rerender(view(<Settings />));
+  expect(screen.queryByTestId('tips-off')).toBeNull();
+  mockRedirect.mockClear();
+  await screen.rerender(view(<Tips />));
+  expect(mockRedirect).toHaveBeenCalledWith('/');
+});
+
+it('preserves selection through notes, skips links and replays a linked reverse span across reopen', async () => {
+  const roundId = source.store.start(profileId, 9, 11).state.round.id;
+  mockParams = { roundId };
+  const read = () => source.store.load(roundId)!.state;
+  await render(view(<Listen />));
+  await press('word-21');
+  await press('marker-9');
+  expect(screen.getByText(resources.en.screens.tips.single)).toBeOnTheScreen();
+  await press('similar-close');
+  await press('word-20');
+  await press('type-mutashabih');
+  expect(read().marks[0]).toMatchObject({ startWord: 20, endWord: 21, linkedAyah: null });
+  await press('similar-close');
+  await press('mark-undo');
+  await press('word-21');
+  await press('word-20');
+  await press('type-mutashabih');
+  expect(screen.getByTestId('link-8')).toHaveAccessibleName(/Computed/);
+  await press('link-11');
+  const mark = read().marks[0];
+  expect(mark).toMatchObject({ linkedAyah: 11, textSnapshot: ['?', 'α β'] });
+  await screen.rerender(view(<Home />));
+  await screen.rerender(view(<Listen />));
+  await press('mark-undo');
+  expect(read().marks).toEqual([]);
+  await press('mark-redo');
+  expect(read().marks).toEqual([mark]);
+  expect(screen.queryByTestId('link-11')).toBeNull();
+  await press('round-finish');
+  await screen.rerender(view(<Review />));
+  expect(screen.getByTestId('comparison-10-11')).toBeOnTheScreen();
+  expect(screen.queryByTestId('marker-10')).toBeNull();
+  await press('review-edit');
+  await press('word-20');
+  await press('word-21');
+  await press('type-mutashabih');
+  expect(screen.queryByTestId('similar-close')).toBeNull();
+  expect(read().marks).toEqual([]);
 });

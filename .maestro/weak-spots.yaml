@@ -27,6 +27,7 @@ name: Weak spots across a revealed span, two profiles and both languages
 - tapOn: { id: choice-2 }
 - assertVisible: From 1:2 to 1:2
 - tapOn: { id: range-next }
+- tapOn: { id: tips-skip }
 - assertVisible: From 1:2 to 1:2
 - tapOn: { id: handover-start }
 - assertVisible: { id: ayah-2 }

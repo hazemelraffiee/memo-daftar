@@ -5,6 +5,7 @@ import { getUserDb } from '@/db/user';
 
 export type SettingKey =
   | 'language'
+  | 'tips_enabled'
   | 'theme'
   | 'rtl_reload_guard'
   | 'current_profile_id'
@@ -25,4 +26,8 @@ export function setSetting(key: SettingKey, value: string | null, db = getUserDb
       .values({ key, value })
       .onConflictDoUpdate({ target: setting.key, set: { value } })
       .run();
+}
+
+export function tipsEnabled() {
+  return !['0', 'false'].includes(getSetting('tips_enabled') ?? 'true');
 }

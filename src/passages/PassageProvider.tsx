@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { analysis } from '@/db/analysis';
 import { roundSource } from '@/db/roundSource';
 import { rounds } from '@/db/rounds';
+import { similar } from '@/rounds/similar';
 import { readSynthetic } from '@/dev/synthetic';
 import { version } from '../../scripts/data/synthetic.json';
 
@@ -12,7 +13,14 @@ export function connectPassages(client: SQLiteDatabase) {
   if (source.version !== version) throw new Error('Unexpected synthetic data version');
   const read = analysis(client);
   const last = read.index.ayah(6236);
-  return { client, version: source.version, read, last, store: rounds(source) };
+  return {
+    client,
+    similar: similar(client, read.index),
+    version: source.version,
+    read,
+    last,
+    store: rounds(source),
+  };
 }
 
 async function openPassages() {

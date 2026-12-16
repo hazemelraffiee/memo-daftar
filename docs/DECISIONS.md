@@ -328,3 +328,16 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Use one-based word positions within each ayah for the heatmap. Show the level in words as
   well as tint. This keeps the map independent of passage text, snapshots and the renderer.
   Each step pushes a screen so Back restores the previous grid and scroll position.
+
+### 2026-12-16 — P4 synthetic mutashabihat
+
+- Use the first word in reading order for a mark spanning several ayat, regardless of tap order.
+  Keep a maximum of five distinct choices, group members first, then computed matches. Within
+  each tier sort by descending similarity and then ascending global ayah ID. For group members
+  without a stored score use the same common-word fraction as the synthetic build.
+- Show a tip for each group at each matching passage position. Keep a singleton’s note on its own.
+  The setting defaults on. Skipping leaves the preference alone. The listener sheet sits above
+  the controls and a skipped choice leaves the new mark unlinked.
+- Label each test note fictional. The frozen notes have English identifiers. Preserve them in
+  the UI font without provider credit or an Arabic language label. Real notes, attribution and
+  accuracy review remain pending. Only comparison highlights use the skeleton alignment.

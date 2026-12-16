@@ -128,6 +128,16 @@ level at a time, the second profile is empty and the Arabic dark grid mirrors En
 light with localized digits and labels. Keep all ten captures local. The Round suite
 also checks the split page, decay, deletion, invalid paths and ordinary builds.
 
+### Synthetic mutashabihat (P4)
+
+Run `maestro test --test-output-dir artifacts/similar .maestro/similar.yaml` on the same
+disposable build. In English light and Arabic dark check the fictional note on synthetic 1:3,
+the first word of each column against 1:4, and the unchanged end markers. Check that the
+weak-spot switch dismisses the sheet, skipping keeps one mark and one undo removes a linked
+mark. Redo and finish to inspect the saved comparison. Turning tips off must survive restart.
+The SQLite-backed Round suite adds missing targets, singletons, ties, multiple groups, exact
+separators and reverse spans. Keep screenshots local.
+
 ## 5. Backup (P5)
 
 `adb shell bmgr enable true`, `adb shell bmgr backupnow io.github.hazemelraffiee.memodaftar`, uninstall, reinstall,
@@ -190,7 +200,7 @@ the round count has not changed. Repeat in Arabic dark mode and compare the digi
 `pnpm exec jest src/__tests__/Picker.test.tsx` includes seeded recents for two profiles.
 
 Use `pnpm exec jest src/__tests__/Round.test.tsx` for SQLite-backed screen tests. On Android,
-select surah 1 and set both ayah fields to 2. Tap `range-next`, then `handover-start`. Toggle
+select surah 1 and set both ayah fields to 2. Tap `range-next`, `tips-skip`, then `handover-start`. Toggle
 `weak-toggle`, tap a word, choose `type-forgot`, then tap the same word. Kill the app and reopen
 via `home-continue`. Check the selection, switch and covering mark. Remove the mark, undo, redo
 and reveal another block. Tap across blocks and pick a type. End with `round-finish`. Verify

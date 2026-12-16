@@ -10,6 +10,7 @@ import { usePassages, type Passages } from '@/passages/PassageProvider';
 import { getSetting, setSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, radii, spacing } from '@/theme/tokens';
+import { SimilarSheet, type Sheet } from './SimilarSheet';
 import { Controls } from './Controls';
 import { useListenerClock } from './lifecycle';
 import { Passage } from './Passage';
@@ -55,6 +56,9 @@ function Content({ source, controller, active }: { source: Passages; controller:
   const [weak, setWeak] = useState(
     () => !['0', 'false'].includes(getSetting(weakKey) ?? getSetting('show_weak_spots_default') ?? 'true'),
   );
+  const [sheet, setSheet] = useState<Sheet>();
+  const onMarker = useCallback((ayah: number) => setSheet({ ayah }), []);
+  const close = () => setSheet(undefined);
   useListenerClock(controller, active);
   const exit = useCallback(() => {
     if (controller.read().editing) controller.send({ kind: 'review' });
@@ -64,11 +68,12 @@ function Content({ source, controller, active }: { source: Passages; controller:
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        exit();
+        if (sheet) setSheet(undefined);
+        else exit();
         return true;
       });
       return () => sub.remove();
-    }, [exit]),
+    }, [exit, sheet]),
   );
   function finish() {
     if (editing) return exit();
@@ -87,6 +92,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
     <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
       <Stack.Screen options={{ headerShown: false }} />
       <View
+        onTouchStart={sheet ? close : undefined}
         style={{
           paddingHorizontal: spacing.md,
           paddingVertical: spacing.xs,
@@ -114,6 +120,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
         <>
           {active ? (
             <Pressable
+              onTouchStart={sheet ? close : undefined}
               testID="weak-toggle"
               accessibilityRole="switch"
               accessibilityState={{ checked: weak }}
@@ -152,15 +159,38 @@ function Content({ source, controller, active }: { source: Passages; controller:
               </View>
             </Pressable>
           ) : null}
-          <Passage
-            source={source}
+          <View style={{ flex: 1 }}>
+            <View style={{ flex: 1 }} onTouchStart={sheet ? close : undefined}>
+              <Passage
+                source={source}
+                session={controller}
+                start={round.revealedStartAyah}
+                end={round.revealedEndAyah}
+                weak={active && weak}
+                interactive
+                onMarker={onMarker}
+              />
+            </View>
+            {sheet ? (
+              <SimilarSheet
+                key={sheet.markId ?? sheet.ayah}
+                sheet={sheet}
+                source={source}
+                session={controller}
+                close={close}
+              />
+            ) : null}
+          </View>
+          <Controls
+            dismiss={close}
+            state={state}
             session={controller}
-            start={round.revealedStartAyah}
-            end={round.revealedEndAyah}
-            weak={active && weak}
-            interactive
+            finish={finish}
+            offer={(markId, word) => {
+              const ayah = source.similar.origin(word);
+              if (ayah) setSheet({ markId, ayah });
+            }}
           />
-          <Controls state={state} session={controller} finish={finish} />
         </>
       ) : (
         <Review source={source} session={controller} exit={exit} params={params} />
