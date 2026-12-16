@@ -21,7 +21,19 @@ function visibleTypes() {
   return MISTAKE_TYPE_IDS;
 }
 
-export function Controls({ state, session, finish }: { state: State; session: Session; finish: () => void }) {
+export function Controls({
+  state,
+  session,
+  finish,
+  offer,
+  dismiss,
+}: {
+  dismiss: () => void;
+  offer: (id: string, word: number) => void;
+  state: State;
+  session: Session;
+  finish: () => void;
+}) {
   const { t } = useTranslation('marking');
   const { t: ts } = useTranslation('screens');
   const { colors } = useTheme();
@@ -31,6 +43,7 @@ export function Controls({ state, session, finish }: { state: State; session: Se
   const existing = span && span.startWord === span.endWord ? marksAt(state, span.startWord) : [];
   return (
     <View
+      onTouchStart={dismiss}
       style={{ backgroundColor: colors.surfaceAlt, padding: spacing.sm, gap: spacing.xs, maxHeight: '52%' }}
     >
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: spacing.xs }}>
@@ -77,7 +90,13 @@ export function Controls({ state, session, finish }: { state: State; session: Se
                 accessibilityRole="button"
                 disabled={!span}
                 accessibilityState={{ disabled: !span, selected: marked }}
-                onPress={() => session.send({ kind: 'toggle', type })}
+                onPress={() => {
+                  const before = session.read();
+                  if (!session.send({ kind: 'toggle', type }) || type !== 'mutashabih') return;
+                  const after = session.read();
+                  const added = after.history[after.cursor - 1]?.after;
+                  if (added && after.marks.length > before.marks.length) offer(added.id, added.startWord);
+                }}
                 style={({ pressed }) => [
                   styles.type,
                   fontScale > 1.2 && { flexBasis: '30%' },

@@ -12,6 +12,7 @@ appId: io.github.hazemelraffiee.memodaftar
 - assertVisible: { id: range-estimate }
 - takeScreenshot: ${LANG_ID}-picker
 - tapOn: { id: range-next }
+- tapOn: { id: tips-skip }
 - assertVisible: '${NOTICE}'
 - takeScreenshot: ${LANG_ID}-handover
 - tapOn: { id: handover-start }

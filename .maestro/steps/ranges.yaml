@@ -24,10 +24,12 @@ appId: io.github.hazemelraffiee.memodaftar
 - assertVisible: { id: range-next, enabled: true }
 - assertVisible: '${INTERVAL}'
 - tapOn: { id: range-next }
+- tapOn: { id: tips-skip }
 - assertVisible: '${INTERVAL}'
 - tapOn: { id: handover-edit }
 - assertVisible: '${INTERVAL}'
 - tapOn: { id: range-next }
+- tapOn: { id: tips-skip }
 - tapOn: { id: handover-home }
 - assertVisible: { id: home-new-round }
 - assertNotVisible: { id: home-passage-0 }

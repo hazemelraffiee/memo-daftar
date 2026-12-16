@@ -1,0 +1,52 @@
+appId: io.github.hazemelraffiee.memodaftar
+name: Fictional comparisons and saved links in both languages
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: { id: profile-name }
+    timeout: 60000
+- tapOn: { id: profile-name }
+- inputText: Noor
+- hideKeyboard
+- tapOn: { id: onboarding-create }
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-light }
+- back
+- runFlow:
+    file: steps/similar.yaml
+    env:
+      LANG_ID: en
+      FICTION: Fictional test note
+      ONE: Mistakes · 1
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-dark }
+- tapOn: { id: settings-lang-ar }
+- tapOn: { id: 'android:id/button1' }
+- extendedWaitUntil:
+    visible: { id: home-new-round }
+    timeout: 60000
+- runFlow:
+    file: steps/similar.yaml
+    env:
+      LANG_ID: ar
+      FICTION: ملاحظة خيالية للاختبار
+      ONE: الأخطاء · ١
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: tips-off }
+- takeScreenshot: ar-off
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: { id: home-new-round }
+    timeout: 60000
+- tapOn: { id: home-new-round }
+- tapOn: { id: range-next }
+- assertVisible: { id: handover-start }
+- assertNotVisible: { id: tips-skip }

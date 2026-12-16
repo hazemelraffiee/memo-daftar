@@ -44,7 +44,25 @@
   },
   "tips": {
     "title": "Before you start",
-    "body": "Look-alike ayat in this passage, with tips."
+    "setting": "Show tips before listening",
+    "on": "On",
+    "off": "Off",
+    "skip": "Skip tips",
+    "next": "Continue",
+    "fiction": "Fictional test note",
+    "marker": "⇄ Similar to {{address}}",
+    "choose": "Which ayah did they jump to?",
+    "curated": "In group · {{address}}",
+    "computed": "Computed · {{address}}",
+    "skipLink": "Skip link",
+    "close": "Close",
+    "linked": "Jump at word {{word}}",
+    "missing": "Comparison unavailable",
+    "same": "No differing words found",
+    "different": "Differing words are underlined",
+    "single": "Only one ayah in this group",
+    "from": "Original · {{address}}",
+    "to": "Similar · {{address}}"
   },
   "handover": {
     "title": "Hand the phone to the listener",

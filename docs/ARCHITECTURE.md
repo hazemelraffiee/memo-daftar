@@ -174,8 +174,9 @@ P2 analysis `read` and round repository `store`. Do not close or replace the con
 The P1 copy and count check finishes before the provider opens it. Home and profiles work independently.
 
 - Home → `/range-picker` (no params). The picker uses the current profile. `home-new-round` only
-  appears when ready. `range-next` pushes `/round/handover` with the four string fields returned
-  by `handoverParams` in `src/passages/selection.ts`. P4 tips should forward the same fields.
+  appears when ready. `range-next` pushes `/round/tips` when enabled and the range includes
+  a group, otherwise `/round/handover`. Both use the four string fields returned by
+  `handoverParams` in `src/passages/selection.ts`. Skip and Continue replace tips with handover.
 - `profileId` is the current profile ID. `version` must match the open source. `startAyah` and
   `endAyah` are inclusive global IDs in canonical ASCII decimal, 1 through 6236. Never pass text,
   shortcut IDs or estimates. `resolveSelection(source, currentId, params)` validates these fields

@@ -13,6 +13,7 @@ import { number } from '@/passages/Summary';
 import { getSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, spacing, withAlpha } from '@/theme/tokens';
+import { Comparison, useAddress } from './Comparison';
 import type { Session } from './session';
 import { slices } from './slices';
 
@@ -20,17 +21,21 @@ interface Base {
   source: Passages;
   session: Session;
   interactive: boolean;
+  onMarker?: (ayah: number) => void;
 }
 const Block = memo(function Block({
   row,
   source,
   session,
   interactive,
+  onMarker,
   scores,
   size,
 }: Base & { row: Ayah; scores?: Map<number, number>; size: number }) {
   const { colors } = useTheme();
   const { t } = useTranslation('marking');
+  const { t: ts } = useTranslation('screens');
+  const address = useAddress(source);
   const words = useMemo(() => slices(source.client, row), [source, row]);
   useSyncExternalStore(session.subscribe, () => session.rowKey(row));
   const state = session.read(),
@@ -104,6 +109,30 @@ const Block = memo(function Block({
           );
         })}
       </Text>
+      {interactive && onMarker && source.similar.notes(row.gid).length ? (
+        <Button
+          testID={`marker-${row.gid}`}
+          label={ts('tips.marker', { address: address(row.gid) })}
+          style={{ alignSelf: 'flex-end', borderRadius: 24, backgroundColor: colors.surfaceAlt }}
+          onPress={() => onMarker(row.gid)}
+        />
+      ) : null}
+      {!interactive
+        ? state.marks
+            .filter(
+              (m) => m.linkedAyah !== null && m.startWord >= row.startWord && m.startWord <= row.endWord,
+            )
+            .map((m) => (
+              <View key={m.id} style={{ gap: spacing.xs, paddingVertical: spacing.sm }}>
+                <AppText weight="semiBold">{ts('tips.linked', { word: number(m.startWord) })}</AppText>
+                {m.quranDataVersion === source.version ? (
+                  <Comparison source={source} ayah={row.gid} target={m.linkedAyah!} />
+                ) : (
+                  <AppText muted>{ts('tips.missing')}</AppText>
+                )}
+              </View>
+            ))
+        : null}
     </View>
   );
 });
@@ -114,6 +143,7 @@ export const Passage = memo(function Passage({
   start,
   end,
   interactive,
+  onMarker,
   weak,
   header,
 }: Base & { start: number; end: number; weak: boolean; header?: React.ReactElement }) {
@@ -171,6 +201,7 @@ export const Passage = memo(function Passage({
             source={source}
             session={session}
             interactive={interactive}
+            onMarker={onMarker}
             scores={scores}
             size={size}
           />
