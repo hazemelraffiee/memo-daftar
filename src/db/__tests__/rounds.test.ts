@@ -2,9 +2,11 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
+import { parseBackup, serializeBackup } from '../../domain/backup';
+import { newId } from '../id';
 import { rounds } from '../rounds';
 import { roundSource } from '../roundSource';
-import { history, mark, passage, profile, session } from '../schema';
+import { history, mark, passage, profile, round, session, setting } from '../schema';
 import { initializeUserDb, type UserDb } from '../user';
 
 jest.mock('expo-crypto', () => ({
@@ -196,4 +198,65 @@ it('rejects incomplete source slices before committing and can undo without that
   expect(store.active('a')!.state).toEqual({ ...before, runningSince: null });
   h.dispatch({ kind: 'undo' }, 7);
   expect(h.dispatch({ kind: 'redo' }, 8).marks).toEqual(before.marks);
+});
+
+it('round trips Drizzle rows through a fresh schema without local recovery or direction state', () => {
+  db.delete(profile).run();
+  const id = newId();
+  db.insert(profile).values({ id, name: 'Test', color: 'blue', createdAt: 0 }).run();
+  db.insert(setting)
+    .values([
+      { key: 'language', value: 'ar' },
+      { key: 'rtl_reload_guard', value: '1' },
+      { key: 'theme', value: 'dark' },
+    ])
+    .run();
+  const h = store.start(id, 1, 2, 1);
+  h.dispatch({ kind: 'tap', word: 1 }, 2);
+  h.dispatch({ kind: 'tap', word: 4 }, 3);
+  h.dispatch({ kind: 'toggle', type: 'forgot' }, 4);
+  h.dispatch({ kind: 'tap', word: 3 }, 5);
+  function exportRows(source: UserDb) {
+    return serializeBackup({
+      appVersion: '0.1.0',
+      quranDataVersion: 'synthetic-a',
+      exportedAt: 6,
+      profiles: source.select().from(profile).all(),
+      passages: source.select().from(passage).all(),
+      rounds: source.select().from(round).all(),
+      marks: source.select().from(mark).all(),
+      settings: Object.fromEntries(
+        source
+          .select()
+          .from(setting)
+          .all()
+          .map((row) => [row.key, row.value]),
+      ),
+    });
+  }
+  const first = exportRows(db);
+  const rows = parseBackup(first);
+  expect(rows.settings).toEqual({ theme: 'dark' });
+  const target = openDatabaseSync(':memory:');
+  try {
+    const fresh = initializeUserDb(target);
+    fresh.insert(profile).values(rows.profiles).run();
+    fresh.insert(passage).values(rows.passages).run();
+    fresh.insert(round).values(rows.rounds).run();
+    fresh.insert(mark).values(rows.marks).run();
+    fresh
+      .insert(setting)
+      .values(Object.entries(rows.settings).map(([key, value]) => ({ key, value })))
+      .run();
+    expect(exportRows(fresh)).toBe(first);
+    expect(rounds(roundSource(data), fresh).active(id)?.state).toMatchObject({
+      round: h.state.round,
+      marks: h.state.marks,
+      selection: null,
+      history: [],
+      runningSince: null,
+    });
+  } finally {
+    target.closeSync();
+  }
 });
