@@ -255,6 +255,7 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   mockParams = { roundId: previous.state.round.id };
   await screen.rerender(view(<Review />));
   expect(screen.getByTestId('count-forgot')).toHaveTextContent('١');
+  expect(screen.getByTestId('word-1')).toHaveTextContent('●');
   await press('review-edit');
   await press('word-1');
   await screen.rerender(view(<Home />));
@@ -578,6 +579,8 @@ it('bypasses disabled tips, retains the preference and guards unavailable and st
   jest.mocked(provider.usePassages).mockReturnValue(null);
   await screen.rerender(view(<Settings />));
   expect(screen.queryByTestId('tips-off')).toBeNull();
+  for (const id of ['size-value', 'weak-on', 'visible-forgot']) expect(screen.queryByTestId(id)).toBeNull();
+  expect(screen.getByTestId('settings-profiles')).toBeOnTheScreen();
   mockRedirect.mockClear();
   await screen.rerender(view(<Tips />));
   expect(mockRedirect).toHaveBeenCalledWith('/');
@@ -642,3 +645,60 @@ it.each(['ar', 'en'] as const)('links a computed-only match without a tip or mar
   await screen.rerender(view(<Review />));
   expect(screen.getByTestId('comparison-8-10')).toBeOnTheScreen();
 });
+
+it.each([
+  ['en', 'light', 'smaller', 1, '75%', 21, 17],
+  ['ar', 'dark', 'larger', 4, '٢٠٠٪', 56, 44],
+] as const)(
+  'uses the saved %s size in tips, listening and review',
+  async (language, theme, action, taps, label, size, comparison) => {
+    setSetting('language', language);
+    setSetting('theme', theme);
+    initI18n();
+    await render(view(<Settings />));
+    for (let i = 0; i < taps; i++) await press(`size-${action}`);
+    expect(screen.getByTestId(`size-${action}`)).toBeDisabled();
+    await press('weak-off');
+    await press('visible-forgot');
+    mockParams = { profileId, version, startAyah: '10', endAyah: '10' };
+    await screen.rerender(view(<Tips />));
+    expect(screen.getByTestId('compared-11')).toHaveStyle({
+      fontSize: comparison,
+      lineHeight: comparison * 2,
+    });
+    const handle = source.store.start(profileId, 10, 10);
+    mockParams = { roundId: handle.state.round.id };
+    await screen.rerender(view(<Listen />));
+    expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: size, lineHeight: size * 2 });
+    expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
+    expect(screen.queryByTestId('type-forgot')).toBeNull();
+    await press('weak-toggle');
+    await screen.rerender(view(<Settings />));
+    expect(screen.getByTestId('size-value')).toHaveTextContent(label);
+    expect(screen.getByTestId('weak-off')).toBeSelected();
+    expect(screen.getByTestId('visible-forgot')).not.toBeSelected();
+    await screen.rerender(view(<Listen />));
+    expect(screen.getByTestId('weak-toggle')).toBeChecked();
+    await press('round-finish');
+    await screen.rerender(view(<Review />));
+    expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: size });
+  },
+);
+
+it.each(['[', JSON.stringify(MISTAKE_TYPE_IDS)])(
+  'recovers unusable hidden types %s and protects the last action',
+  async (stored) => {
+    setSetting('hidden_types', stored);
+    mockParams = { roundId: source.store.start(profileId, 1, 1).state.round.id };
+    await render(view(<Listen />));
+    for (const id of MISTAKE_TYPE_IDS) expect(screen.getByTestId(`type-${id}`)).toBeOnTheScreen();
+    await screen.rerender(view(<Settings />));
+    for (const id of MISTAKE_TYPE_IDS.slice(1)) await press(`visible-${id}`);
+    expect(screen.getByTestId('visible-forgot')).toBeDisabled();
+    await press('visible-forgot');
+    await screen.rerender(view(<Listen />));
+    await press('word-1');
+    expect(screen.getByTestId('type-forgot')).toBeEnabled();
+    expect(screen.queryByTestId('type-skipped')).toBeNull();
+  },
+);

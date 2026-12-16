@@ -1,9 +1,8 @@
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { PassagePreferences } from '@/settings/PassagePreferences';
 import { usePassages } from '@/passages/PassageProvider';
-import { tipsEnabled, setSetting } from '@/settings/store';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -16,9 +15,6 @@ export default function SettingsScreen() {
   const { t } = useTranslation('settings');
   const { preference, setPreference } = useTheme();
   const source = usePassages();
-  const [tips, setTips] = useState(tipsEnabled);
-  const { t: ts } = useTranslation('screens');
-  const { t: tm } = useTranslation('marking');
   return (
     <Screen title={t('title')}>
       <LanguagePicker />
@@ -38,30 +34,7 @@ export default function SettingsScreen() {
         ))}
       </View>
 
-      {source && typeof source === 'object' ? (
-        <>
-          <AppText weight="semiBold">{ts('tips.setting')}</AppText>
-          <View style={styles.row}>
-            {[true, false].map((enabled) => (
-              <Button
-                key={String(enabled)}
-                testID={enabled ? 'tips-on' : 'tips-off'}
-                style={styles.flex}
-                selected={tips === enabled}
-                label={ts(enabled ? 'tips.on' : 'tips.off')}
-                onPress={() => {
-                  try {
-                    setSetting('tips_enabled', String(enabled));
-                    setTips(enabled);
-                  } catch {
-                    Alert.alert(tm('error'));
-                  }
-                }}
-              />
-            ))}
-          </View>
-        </>
-      ) : null}
+      {source && typeof source === 'object' ? <PassagePreferences /> : null}
       <View style={styles.links}>
         <Link href="/settings/profiles" asChild>
           <Button label={t('profiles')} testID="settings-profiles" />
