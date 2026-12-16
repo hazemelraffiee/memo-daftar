@@ -164,3 +164,27 @@ ID again before starting a round. The `rounds` field counts all attempts, includ
 `profiles().read()` also works outside React. It resolves a missing or stale setting against active
 rows. Mutations save the resolved ID in the same user database transaction. The editor at
 `/settings/profile` accepts an existing profile `id` or creates a new profile when omitted.
+
+## Synthetic picker and handover contract (P3)
+
+Use `usePassages()` from `src/passages/PassageProvider.tsx`. It returns `null` when disabled,
+`'loading'` during copy and indexing, `'error'` on failure, or one shared object per JS runtime.
+The object has the dedicated query-only `client`, synthetic `version`, `counts`, final ayah `last`,
+P2 analysis `read` and round repository `store`. Do not close or replace the connection in a screen.
+The P1 copy and count check finishes before the provider opens it. Home and profiles work independently.
+
+- Home → `/range-picker` (no params). The picker uses the current profile. `home-new-round` only
+  appears when ready. `range-next` pushes `/round/handover` with the four string fields returned
+  by `handoverParams` in `src/passages/selection.ts`. P4 tips should forward the same fields.
+- `profileId` is the current profile ID. `version` must match the open source. `startAyah` and
+  `endAyah` are inclusive global IDs in canonical ASCII decimal, 1 through 6236. Never pass text,
+  shortcut IDs or estimates. `resolveSelection(source, currentId, params)` validates these fields
+  and derives the summary, returning undefined for stale or invalid links.
+- Handover is a preview. Back or `handover-edit` returns to the mounted picker. `handover-home`
+  dismisses to Home. No passage or round is created. For P3 listener integration replace the
+  preview message with a Start action only once listening and recovery work. On that press
+  re-read `profiles().read().current`, revalidate the params, guard double taps and check
+  `source.store.active(profileId)`. Offer continuation for an existing active slot. Otherwise
+  call `source.store.start(profileId, range.startAyah, range.endAyah)` once. Replace handover
+  with `/round/listen` using `{ roundId: handle.state.round.id }`. Home continuation uses the
+  same route. Validate ownership, version and active status on load. Follow §4 for the clock.

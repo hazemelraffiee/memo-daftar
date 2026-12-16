@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { initI18n, syncDirection } from '@/i18n';
+import { PassageProvider } from '@/passages/PassageProvider';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 
@@ -36,7 +37,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <ThemedStack />
+        <PassageProvider>
+          <ThemedStack />
+        </PassageProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

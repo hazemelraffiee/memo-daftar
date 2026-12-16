@@ -19,7 +19,28 @@
   },
   "rangePicker": {
     "title": "Choose a passage",
-    "body": "Recent passages, surah, juz', hizb, quarter, page or a free range."
+    "preview": "New round · Test preview",
+    "test": "Synthetic test data · Not Quran text",
+    "for": "Reciter · {{name}}",
+    "surah": "Surah",
+    "juz": "Juz’",
+    "hizb": "Hizb",
+    "quarter": "Quarter",
+    "page": "Page",
+    "ayah": "Ayah",
+    "start": "From",
+    "end": "To",
+    "field": "{{unit}} {{value}}",
+    "control": "{{title}} · {{text}}",
+    "address": "{{surah}}:{{ayah}}",
+    "interval": "From {{start}} to {{end}}",
+    "minutes": "{{value}} min",
+    "seconds": "{{value}} sec",
+    "estimate": "Words: {{words}} · About {{duration}}",
+    "reversed": "Choose an end at or after the start.",
+    "next": "Preview handover",
+    "recent": "Recent passages",
+    "selected": "✓  {{value}}"
   },
   "tips": {
     "title": "Before you start",
@@ -27,7 +48,9 @@
   },
   "handover": {
     "title": "Hand the phone to the listener",
-    "body": "The listener follows the passage and taps the mistakes."
+    "body": "Preview only. Listening is unavailable and no round has started.",
+    "preview": "Handover preview",
+    "edit": "Edit passage"
   },
   "listen": {
     "title": "Listening",

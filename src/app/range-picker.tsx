@@ -1,15 +1,13 @@
-import { useTranslation } from 'react-i18next';
-
-import { Placeholder } from '@/components/Placeholder';
+import { Redirect } from 'expo-router';
+import { ActivityIndicator } from 'react-native';
+import { usePassages } from '@/passages/PassageProvider';
+import { Picker } from '@/passages/Picker';
+import { useProfiles } from '@/profiles/useProfiles';
 
 export default function RangePickerScreen() {
-  const { t } = useTranslation('screens');
-  return (
-    <Placeholder
-      title={t('rangePicker.title')}
-      body={t('rangePicker.body')}
-      phase="P3"
-      links={[{ href: '/round/tips', label: t('tips.title') }]}
-    />
-  );
+  const source = usePassages();
+  const { current } = useProfiles();
+  if (source === 'loading') return <ActivityIndicator />;
+  if (!current || !source || source === 'error') return <Redirect href="/" />;
+  return <Picker key={current.id} profileId={current.id} name={current.name} source={source} />;
 }
