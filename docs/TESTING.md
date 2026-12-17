@@ -282,3 +282,30 @@ cancel both the confirmation and the preview, then confirm. Exercise merge and r
 on fresh installs and again with another profile, with both the synthetic and ordinary builds.
 Check local selection, language and theme after restart. Compare the parsed re-export including
 snapshots, excluding export time. Inspect Arabic and English captures and clear test files.
+
+### P54b accessibility verification
+
+Run `pnpm gate` and `pnpm colors:check`. The Round, Home and Backup suites exercise
+component behavior against synthetic data. React Native Testing Library does not verify
+native focus, target bounds, glyph rendering or spoken output.
+
+On a disposable Android device repeat the [P54a checklist](handoff/P54a.md) in English
+and Arabic, light and dark, on a narrow screen at normal and 1.5× or larger system text.
+Use 75% and 200% passage size. Record actual TalkBack order, announcements and bounds,
+then inspect saved captures in grayscale as well as color.
+
+1. With preview data enabled, start a round and check the original two taps. Enable
+   `individual-toggle` at the start of the passage list. Navigate `individual-14` through
+   `individual-27` after revealing the next block. Check both endpoints, overlapping marks,
+   hidden-type removal, undo, redo, restart, earlier weakness and read-only review.
+   Check exact separators, marker and badge placement separately in the flowing block.
+2. Open a comparison and use Back, Close, Skip, a link and a direct type tap. Verify
+   return to the marker or status, no focus behind the sheet and continued access to
+   the bar. Page history and listen for one chronological chart including zero counts.
+3. Check keyboard focus, 48 dp targets, the native Back button, duplicate profile actions,
+   swatch checks, wheel selection and cancellation, and the last visible type. Verify
+   that selected labels wrap and that switching language still requires confirmation.
+4. Repeat backup with and without a profile, including an ordinary build without either
+   developer flag. Cancel share and picker, listen for busy, errors, counts and warnings,
+   then restore. Scroll to Restart, try Back and verify restart or recovery after failure.
+   Complete the separate file round-trip and Android Auto Backup checks above.

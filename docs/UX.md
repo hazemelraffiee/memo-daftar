@@ -105,3 +105,14 @@ Run [the color audit](TESTING.md#color-and-accessibility-p5) after changes.
 - **Palettes:** light (paper `#F7F3EA`, primary green `#1F5F4A`, gold accent `#C9A227`) and dark (`#141210`,
   primary `#6FBF9F`), with surface, surfaceAlt, text, textMuted, onPrimary, accent, border, selection and three weak-spot tint levels (`weakTint`).
 - Brand placeholder: green tile, gold spine, «د». Final brand in P6.
+
+### Individual words and accessible feedback (P54b)
+
+The listener and review offer **Individual words** at the start of the passage list.
+Each ayah retains its flowing text. The optional rows repeat only the original word
+slices in the passage font. Each row gives the global word number, selection, covering
+marks with endpoints and any earlier weakness level in the UI font. Rows are read-only
+in review and become marking targets in Edit. With rows off, short text summaries
+under each affected block identify the spans and weakness levels without color.
+Selected buttons show a check. Profile namesakes have localized numbers on Home and
+in the profile list. The stored names are unchanged.

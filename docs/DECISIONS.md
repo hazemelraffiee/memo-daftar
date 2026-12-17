@@ -394,3 +394,19 @@ text colors for control boundaries, dashed disabled buttons and 94% pressed opac
 Fading the entire control lost contrast. Keep subtle dividers decorative. The
 [color check](TESTING.md#color-and-accessibility-p5) enforces contrast in Jest and reports
 simulated distances as review prompts. P54b still owns non-color state cues and Android checks.
+
+### 2026-12-17 — P54b accessibility
+
+- Keep D-18 and the ordinary two-tap action. Android can expose an ayah as one node.
+  Add an optional list of full-width word targets below each flowing block, using the
+  same byte slices and session commands. Keep this view choice local to the screen.
+  Show global word numbers to match the existing removal and linked-review labels.
+  The weak-spots map keeps its separately labeled within-ayah positions.
+- Repeat covering spans, overlapping types and earlier weakness as UI text outside
+  the flowing text. Keep review targets read-only until Edit. Group related counts,
+  show checks for selected controls and use localized creation-order numbers only
+  to distinguish identical profile names on Home and in profile management.
+- Keep the comparison sheet nonmodal. Hide the covered passage from screen readers
+  while leaving marking controls available. After a restore, Back focuses Restart
+  because the previous screen may hold invalid database handles. Keep the completion
+  body scrollable and allow retry after a reload error. No storage or D-id changes.
