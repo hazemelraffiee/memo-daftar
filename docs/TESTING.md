@@ -195,6 +195,13 @@ first. The script creates a temporary Pixel 7 AVD and removes it after shutdown.
 local transport before enabling backup and disables automatic restore before installing the app.
 Never run individual steps against a personal installation.
 
+On a cold image, Android may report boot completion before the launcher appears or
+the local transport registers. In the disposable session, wait for an awake launcher
+and for `bmgr list transports` to include `com.android.localtransport/.LocalTransport`
+before selecting it. Stop if that exact transport is not starred after selection.
+After restore, wait for ADB and confirm the same AVD name before inspecting the
+directory. An archive alone cannot establish that the restored file is usable.
+
 Maestro creates Mira, switches from English light to Arabic dark and marks word 14. The test
 copies the stopped app's main file and WAL, requests `bmgr backupnow`, reads the local transport
 archive, uninstalls, reinstalls and explicitly restores set 1 for this package. Before launching,
