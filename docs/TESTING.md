@@ -226,3 +226,18 @@ the review count, edit without changing duration and resume. Finish again, retur
 repeat the original range in Arabic dark mode. Check earlier tints, comparison, reopening
 `home-passage-0` then `saved-0` and confirmed deletion. Keep captures local. This cannot verify physical feedback,
 phone latency or the accuracy of real material.
+
+### Manual backup (R-52)
+
+Run `maestro test --test-output-dir artifacts/backup .maestro/backup.yaml` on a disposable
+English Android phone with the system DocumentsUI picker. The flow clears app data, opens
+restore from onboarding, cancels the picker and checks the settings entry after profile creation.
+
+For the file test use only fictional profiles and the frozen synthetic build. Export a marked
+round and dismiss the chooser with Back without choosing a recipient. On a disposable
+debuggable emulator copy the generated file from the app's private `cache/manual-backups`
+to Downloads via adb. Never upload the file. Open it with the Android picker, inspect counts,
+cancel both the confirmation and the preview, then confirm. Exercise merge and replacement
+on fresh installs and again with another profile, with both the synthetic and ordinary builds.
+Check local selection, language and theme after restart. Compare the parsed re-export including
+snapshots, excluding export time. Inspect Arabic and English captures and clear test files.

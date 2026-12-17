@@ -2,6 +2,7 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { BackupLink } from '@/backup/BackupLink';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { DeveloperPreview } from '@/components/DeveloperPreview';
@@ -47,6 +48,7 @@ export default function OnboardingScreen() {
         disabled={!name.trim()}
         onPress={() => apply((store) => store.add(name, nextColor, currentLanguage()))}
       />
+      <BackupLink first />
       <DeveloperPreview />
     </Screen>
   );

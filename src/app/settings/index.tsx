@@ -4,6 +4,7 @@ import { PassagePreferences } from '@/settings/PassagePreferences';
 import { usePassages } from '@/passages/PassageProvider';
 import { StyleSheet, View } from 'react-native';
 
+import { BackupLink } from '@/backup/BackupLink';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { LanguagePicker } from '@/components/LanguagePicker';
@@ -39,6 +40,7 @@ export default function SettingsScreen() {
         <Link href="/settings/profiles" asChild>
           <Button label={t('profiles')} testID="settings-profiles" />
         </Link>
+        <BackupLink />
         <Link href="/settings/about" asChild>
           <Button label={t('about')} testID="settings-about" />
         </Link>
