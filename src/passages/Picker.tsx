@@ -9,6 +9,7 @@ import { Screen } from '@/components/Screen';
 import type { Shortcut } from '@/domain/ranges';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
+import { opener } from '@/components/focus';
 import { NumberWheel, type Choice } from './NumberWheel';
 import type { Passages } from './PassageProvider';
 import { number, Summary, useRangeLabel } from './Summary';
@@ -51,8 +52,9 @@ export function Picker({ source, profileId, name }: { source: Passages; profileI
                 label={text}
                 testID={`range-${side}-${key}`}
                 accessibilityLabel={t('rangePicker.control', { title, text })}
-                onPress={() =>
+                onPress={(event) =>
                   setChoice({
+                    returnFocus: opener(event),
                     title: t('rangePicker.control', { title, text: unit }),
                     current: value,
                     max: key === 'surah' ? source.last.surah : lastNumber(row.surah),
@@ -88,9 +90,10 @@ export function Picker({ source, profileId, name }: { source: Passages; profileI
             testID={`shortcut-${key}`}
             style={styles.shortcut}
             label={t(`rangePicker.${key}`)}
-            onPress={() => {
+            onPress={(event) => {
               const division = index.shortcut(key, start[key]);
               setChoice({
+                returnFocus: opener(event),
                 exact: division.startAyah === start.gid && division.endAyah === end.gid,
                 title: t(`rangePicker.${key}`),
                 current: start[key],
@@ -142,7 +145,15 @@ export function Picker({ source, profileId, name }: { source: Passages; profileI
           ))}
         </>
       ) : null}
-      {choice ? <NumberWheel choice={choice} close={() => setChoice(undefined)} /> : null}
+      {choice ? (
+        <NumberWheel
+          choice={choice}
+          close={() => {
+            setChoice(undefined);
+            requestAnimationFrame(choice.returnFocus);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

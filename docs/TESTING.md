@@ -31,6 +31,36 @@
 
 Run `pnpm test` or focus on a directory with `pnpm exec jest src/i18n`.
 
+### Color and accessibility (P5)
+
+Run `pnpm colors:check` from the root after a frozen install. It needs no device or passage
+database. Failures print theme, use, composited hex pair, ratio and threshold and exit nonzero.
+The Jest gate runs the same audit plus math and synthetic listener regressions. For a focused run
+use `pnpm exec jest --runInBand scripts/colors src/__tests__/Round.test.tsx -t 'audited|RGB|non-color|combination|original dark'`.
+
+- Apply [WCAG relative luminance](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance) and
+  (lighter + 0.05) / (darker + 0.05) before rounding. Require **4.5:1** for all text including
+  glyphs, large and muted labels and disabled copy per UX. Require **3:1** for meaningful
+  [non-text controls and graphics](https://www.w3.org/TR/WCAG22/#non-text-contrast).
+  Trend bars and zero lines share the stricter primary and muted text checks.
+- See `scripts/colors/audit.ts` for the maintained inventory. Extend it with UI changes.
+  Read the app palettes, profile swatches, mistake definitions, tint helper and press opacity.
+  Composite encoded sRGB bytes over the actual opaque parent, round to bytes, then linearize.
+  Group opacity blends each finished pixel with the parent. Selection replaces a mark, which
+  replaces weakness. Check all 49 possible badge/tint pairs, selection, review, controls over
+  surfaceAlt, heat levels over the page and comparison highlights over surfaceAlt.
+- Compare all 21 type pairs for passage fills, control fills and glyph inks under
+  [Machado et al. severity 1](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html)
+  protanopia, deuteranopia and tritanopia matrices in linear RGB. Clip to gamut and encode
+  back to sRGB. Euclidean distances below 25 on RGB byte axes flag close colors for review
+  (roughly a tenth of one channel’s range). This heuristic has no perceptual pass threshold.
+  The report gives counts and closest pairs. Individual vision, severity, displays, glyph
+  shape, native blending and antialiasing can change the result.
+- Decorative dividers, gold accents and profile stripes have no required meaning. Faint
+  tints alone cannot establish state. Check redundant cues and unresolved gaps in the
+  [P54b checklist](handoff/P54a.md). Native dialogs, headers, system pickers and the
+  developer-only rendering experiment need separate visual inspection.
+
 ## 3. Android emulator
 
 Use the [Android setup](../CONTRIBUTING.md#android) with one disposable AVD. Run
@@ -119,6 +149,16 @@ to an empty history and removal from Home. The point tap uses the P3 geometry ab
 The SQLite-backed Round suite also exercises profile isolation, missing data, pagination
 and resume through history. Screen reader sign-off remains in P5.
 
+### Passage preferences (P5)
+
+Run `.maestro/preferences.yaml` on the synthetic build. Inspect the English light 75% and
+Arabic dark 150% comparisons and listener captures at 1.5× system scale. Check the hidden
+Forgot action, earlier weak spots off, the saved profile and skipping disabled tips after
+restart. The Round screen tests also exercise 200%, existing hidden marks and the last
+visible action. With both developer flags unset, check that the APK contains no database,
+create a profile, restart, and verify Settings offers language, theme, profiles and About.
+Check the APK with `aapt dump badging` for the default and Arabic application labels.
+
 ### Weak spots (P4)
 
 Run `maestro test --test-output-dir artifacts/weak .maestro/weak-spots.yaml` on the same
@@ -148,9 +188,27 @@ spans. Keep screenshots local.
 
 ## 5. Backup (P5)
 
-`adb shell bmgr enable true`, `adb shell bmgr backupnow io.github.hazemelraffiee.memodaftar`, uninstall, reinstall,
-`adb shell bmgr restore …`; check that `user.db` returned and `quran.db` was not part of the backup (local transport
-via `adb shell bmgr transport com.android.localtransport/.LocalTransport`).
+Run `bash scripts/emu/auto-backup.sh path/to/synthetic-release.apk` with the
+[synthetic build](#android-synthetic-smoke-test), Maestro, Python 3, flock, Android command-line tools
+and the Android 36 Google APIs x86_64 image (rootable, no Play Store). Disconnect other devices
+first. The script creates a temporary Pixel 7 AVD and removes it after shutdown. It requires the
+local transport before enabling backup and disables automatic restore before installing the app.
+Never run individual steps against a personal installation.
+
+On a cold image, Android may report boot completion before the launcher appears or
+the local transport registers. In the disposable session, wait for an awake launcher
+and for `bmgr list transports` to include `com.android.localtransport/.LocalTransport`
+before selecting it. Stop if that exact transport is not starred after selection.
+After restore, wait for ADB and confirm the same AVD name before inspecting the
+directory. An archive alone cannot establish that the restored file is usable.
+
+Maestro creates Mira, switches from English light to Arabic dark and marks word 14. The test
+copies the stopped app's main file and WAL, requests `bmgr backupnow`, reads the local transport
+archive, uninstalls, reinstalls and explicitly restores set 1 for this package. Before launching,
+it checks that only `user.db` returned. The Python check requires a mark visible only with the WAL,
+compares all rows and checks integrity, foreign keys and archive bytes. Maestro then reopens the
+active round and checks the mark and switch. The fresh asset must match the pinned synthetic hash.
+Keep the databases, archive and screenshots under ignored `artifacts/auto-backup.*` local.
 
 ## P1 data tooling
 
@@ -216,3 +274,59 @@ the review count, edit without changing duration and resume. Finish again, retur
 repeat the original range in Arabic dark mode. Check earlier tints, comparison, reopening
 `home-passage-0` then `saved-0` and confirmed deletion. Keep captures local. This cannot verify physical feedback,
 phone latency or the accuracy of real material.
+
+### Manual backup (R-52)
+
+Run `maestro test --test-output-dir artifacts/backup .maestro/backup.yaml` on a disposable
+English Android phone with the system DocumentsUI picker. The flow clears app data, opens
+restore from onboarding, cancels the picker and checks the settings entry after profile creation.
+
+For the file test use only fictional profiles and the frozen synthetic build. Export a marked
+round and dismiss the chooser with Back without choosing a recipient. On a disposable
+debuggable emulator copy the generated file from the app's private `cache/manual-backups`
+to Downloads via adb. Never upload the file. Open it with the Android picker, inspect counts,
+cancel both the confirmation and the preview, then confirm. Exercise merge and replacement
+on fresh installs and again with another profile, with both the synthetic and ordinary builds.
+Check local selection, language and theme after restart. Compare the parsed re-export including
+snapshots, excluding export time. Inspect Arabic and English captures and clear test files.
+
+### P54b accessibility verification
+
+Run `pnpm gate` and `pnpm colors:check`. The Round, Home and Backup suites exercise
+component behavior against synthetic data. React Native Testing Library does not verify
+native focus, target bounds, glyph rendering or spoken output.
+
+On a disposable Android device repeat the [P54a checklist](handoff/P54a.md) in English
+and Arabic, light and dark, on a narrow screen at normal and 1.5× or larger system text.
+Use 75% and 200% passage size. Record actual TalkBack order, announcements and bounds,
+then inspect saved captures in grayscale as well as color.
+
+1. With preview data enabled, start a round and check the original two taps. Enable
+   `individual-toggle` at the start of the passage list. Navigate `individual-14` through
+   `individual-27` after revealing the next block. Check both endpoints, overlapping marks,
+   hidden-type removal, undo, redo, restart, earlier weakness and read-only review.
+   Check exact separators, marker and badge placement separately in the flowing block.
+2. Open a comparison and use Back, Close, Skip, a link and a direct type tap. Verify
+   return to the marker or status, no focus behind the sheet and continued access to
+   the bar. Page history and listen for one chronological chart including zero counts.
+3. Check keyboard focus, 48 dp targets, the native Back button, duplicate profile actions,
+   swatch checks, wheel selection and cancellation, and the last visible type. Verify
+   that selected labels wrap and that switching language still requires confirmation.
+4. Repeat backup with and without a profile, including an ordinary build without either
+   developer flag. Cancel share and picker, listen for busy, errors, counts and warnings,
+   then restore. Scroll to Restart, try Back and verify restart or recovery after failure.
+   Complete the separate file round-trip and Android Auto Backup checks above.
+
+### Preview privacy and About
+
+Run `node scripts/notices.mjs` after changing local dependencies or font licenses. A normal
+frozen install runs it automatically. Check About in both languages with and without the
+synthetic opt-in. Expand the offline licenses with connectivity off. Keep the original legal
+text and version identifiers intact. Do not follow external links during local acceptance.
+
+Inspect each release APK with `aapt dump permissions`, `aapt dump badging` and
+`aapt dump xmltree <apk> AndroidManifest.xml`. Verify launcher labels, backup agent,
+rules and flags. Expect vibration and the app’s signature-protected receiver permission.
+Reject network, overlay and shared storage permissions. Debug clients need Metro.
+Compare packaged fonts with `assets/fonts/SHA256SUMS`, check the synthetic database
+digest and ensure ordinary bundles omit both the database and spike workload.

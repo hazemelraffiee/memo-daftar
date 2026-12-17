@@ -17,7 +17,7 @@ export default function ProfileEditor() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const { active, archived, nextColor, apply } = useProfiles();
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const saved = [...active, ...archived].find((p) => p.id === id);
   const [name, setName] = useState(saved?.name ?? '');
   const [color, setColor] = useState<string>(saved?.color ?? nextColor);
@@ -90,7 +90,7 @@ export default function ProfileEditor() {
               <Button
                 label={t('profiles.delete')}
                 testID="profile-delete"
-                style={{ borderColor: scheme === 'dark' ? '#EC998E' : '#A53A35' }}
+                style={{ borderColor: colors.danger }}
                 onPress={() => confirm('delete')}
               />
             </>

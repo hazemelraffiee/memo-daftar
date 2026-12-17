@@ -7,7 +7,8 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { profiles } from '@/db/profiles';
 import { usePassages, type Passages } from '@/passages/PassageProvider';
-import { getSetting, setSetting } from '@/settings/store';
+import { weakSpotsEnabled } from '@/settings/passage';
+import { setSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, radii, spacing } from '@/theme/tokens';
 import { SimilarSheet, type Sheet } from './SimilarSheet';
@@ -53,14 +54,20 @@ function Content({ source, controller, active }: { source: Passages; controller:
   const fromHistory = historyId === round.passageId;
   const params = fromHistory ? { roundId: round.id, historyId } : { roundId: round.id };
   const weakKey = `round_weak_${round.id}` as const;
-  const [weak, setWeak] = useState(
-    () => !['0', 'false'].includes(getSetting(weakKey) ?? getSetting('show_weak_spots_default') ?? 'true'),
-  );
+  const [weak, setWeak] = useState(() => weakSpotsEnabled(round.id));
   const [sheet, setSheet] = useState<Sheet>();
-  const onMarker = useCallback((ayah: number) => setSheet({ ayah }), []);
+  const onMarker = useCallback(
+    (ayah: number, returnFocus: () => void) => setSheet({ ayah, returnFocus }),
+    [],
+  );
   const close = () => setSheet(undefined);
+  const dismissSheet = useCallback(() => {
+    setSheet(undefined);
+    if (sheet) requestAnimationFrame(sheet.returnFocus);
+  }, [sheet]);
   useListenerClock(controller, active);
   const exit = useCallback(() => {
+    setSheet(undefined);
     if (controller.read().editing) controller.send({ kind: 'review' });
     else if (fromHistory && router.canGoBack()) router.back();
     else router.dismissTo('/');
@@ -68,19 +75,21 @@ function Content({ source, controller, active }: { source: Passages; controller:
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (sheet) setSheet(undefined);
+        if (sheet) dismissSheet();
         else exit();
         return true;
       });
       return () => sub.remove();
-    }, [exit, sheet]),
+    }, [exit, sheet, dismissSheet]),
   );
   function finish() {
+    close();
     if (editing) return exit();
     if (controller.read().round.status === 'active' && controller.send({ kind: 'finish' }))
       router.replace({ pathname: '/round/review', params });
   }
   function toggle() {
+    close();
     try {
       setSetting(weakKey, String(!weak));
       setWeak(!weak);
@@ -160,7 +169,12 @@ function Content({ source, controller, active }: { source: Passages; controller:
             </Pressable>
           ) : null}
           <View style={{ flex: 1 }}>
-            <View style={{ flex: 1 }} onTouchStart={sheet ? close : undefined}>
+            <View
+              importantForAccessibility={sheet ? 'no-hide-descendants' : 'auto'}
+              accessibilityElementsHidden={!!sheet}
+              style={{ flex: 1 }}
+              onTouchStart={sheet ? close : undefined}
+            >
               <Passage
                 source={source}
                 session={controller}
@@ -177,7 +191,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
                 sheet={sheet}
                 source={source}
                 session={controller}
-                close={close}
+                close={dismissSheet}
               />
             ) : null}
           </View>
@@ -186,9 +200,9 @@ function Content({ source, controller, active }: { source: Passages; controller:
             state={state}
             session={controller}
             finish={finish}
-            offer={(markId, word) => {
+            offer={(markId, word, returnFocus) => {
               const ayah = source.similar.origin(word);
-              if (ayah) setSheet({ markId, ayah });
+              if (ayah) setSheet({ markId, ayah, returnFocus });
             }}
           />
         </>

@@ -7,7 +7,7 @@ import type { Profile } from '@/db/profiles';
 import { divisions } from '@/domain/weakMap';
 import { tint } from '@/domain/weakness';
 import { useTheme } from '@/theme/ThemeProvider';
-import { minTapTarget, radii, spacing } from '@/theme/tokens';
+import { minTapTarget, pressedOpacity, radii, spacing } from '@/theme/tokens';
 import type { Passages } from './PassageProvider';
 import { number } from './Summary';
 
@@ -80,9 +80,9 @@ export function WeakSpots({ current, source, map, path }: Props) {
                       styles.tile,
                       covered ? fill(level) : { borderStyle: 'dashed' },
                       {
-                        borderColor: covered ? colors.primary : colors.border,
+                        borderColor: covered ? colors.text : colors.textMuted,
                         width: fontScale > 1.2 ? '48%' : '31%',
-                        opacity: pressed ? 0.65 : 1,
+                        opacity: pressed ? pressedOpacity : 1,
                       },
                     ]}
                   >

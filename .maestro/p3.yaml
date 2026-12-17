@@ -10,7 +10,7 @@ name: Synthetic listening in English and Arabic
 - takeScreenshot: en-onboarding
 - tapOn: { id: profile-name }
 - inputText: Noor
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: onboarding-create }
 - assertVisible: { id: current-name, text: Noor }
 - scrollUntilVisible:
@@ -41,7 +41,7 @@ name: Synthetic listening in English and Arabic
 - takeScreenshot: en-span
 - tapOn: { id: round-finish }
 - assertVisible: { id: review-total, text: Mistakes · 2 }
-- assertVisible: { id: count-skipped, text: '1' }
+- assertVisible: { id: count-skipped, text: 'Skipped · 1' }
 - takeScreenshot: en-review
 - tapOn: { id: review-done }
 - scrollUntilVisible:
@@ -67,7 +67,7 @@ name: Synthetic listening in English and Arabic
 - takeScreenshot: ar-reveal
 - tapOn: { id: round-finish }
 - assertVisible: { id: review-total, text: الأخطاء · ١ }
-- assertVisible: { id: count-forgot, text: '١' }
+- assertVisible: { id: count-forgot, text: 'نسيان · ١' }
 - takeScreenshot: ar-review
 - tapOn: { id: review-done }
 - tapOn: { id: home-passage-0 }

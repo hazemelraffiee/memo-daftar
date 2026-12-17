@@ -1,3 +1,6 @@
+import * as provider from '@/passages/PassageProvider';
+import { version as syntheticVersion } from '../../scripts/data/synthetic.json';
+import About from '@/app/settings/about';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import Home from '@/app/index';
@@ -155,3 +158,79 @@ it('edits the name and color together', async () => {
   await fireEvent.press(screen.getByTestId('profile-save'));
   expect(store.read().current).toMatchObject({ name: 'Test', color: '#815188' });
 });
+
+it('distinguishes namesakes on Home and archived actions, even with identical colors', async () => {
+  const store = profiles();
+  const a = store.add('Noor', '#123456').current!;
+  const b = store.add('Noor', '#123456').current!;
+  store.add('Mira', '#123456');
+  await render(
+    <ThemeProvider>
+      <Home />
+    </ThemeProvider>,
+  );
+  expect(screen.getByLabelText('Switch to Noor (1)')).toBeVisible();
+  expect(screen.getByLabelText('Switch to Noor (2)')).toBeVisible();
+  store.archive(b);
+  store.archive(a);
+  await screen.rerender(
+    <ThemeProvider>
+      <Profiles />
+    </ThemeProvider>,
+  );
+  expect(screen.getByLabelText('Restore Noor (1)')).toBeVisible();
+  await fireEvent.press(screen.getByLabelText('Restore Noor (2)'));
+  expect(store.read().archived.map((p) => p.id)).toEqual([a.id]);
+});
+
+it('shows focus and selected state without hue and provides large underlined links', async () => {
+  await render(
+    <ThemeProvider>
+      <Editor />
+    </ThemeProvider>,
+  );
+  const input = screen.getByTestId('profile-name');
+  await fireEvent(input, 'focus');
+  expect(input).toHaveStyle({ borderWidth: 3 });
+  const blue = screen.getByTestId('color-blue');
+  await fireEvent(blue, 'focus');
+  expect(blue).toHaveStyle({ outlineWidth: 2 });
+  await fireEvent.press(blue);
+  expect(blue).toBeChecked();
+  expect(screen.getByText('✓')).toHaveProp('allowFontScaling', false);
+  await screen.rerender(
+    <ThemeProvider>
+      <About />
+    </ThemeProvider>,
+  );
+  const links = screen.getAllByRole('link');
+  expect(links).toHaveLength(2);
+  for (const link of links)
+    expect(link).toHaveStyle({ minHeight: 48, minWidth: 48, textDecorationLine: 'underline' });
+});
+
+it.each(['ar', 'en'] as const)(
+  'distinguishes preview data and offers offline notices in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const copy = resources[lang].settings;
+    const source = jest.spyOn(provider, 'usePassages').mockReturnValue(null);
+    const about = () => (
+      <ThemeProvider>
+        <About />
+      </ThemeProvider>
+    );
+    await render(about());
+    for (const line of [copy.noData, copy.privacy, copy.systemBackup, copy.sharing, copy.creditTanzil])
+      expect(screen.getByText(line)).toBeVisible();
+    await fireEvent.press(screen.getByTestId('about-notices'));
+    expect(screen.getByText(/ELECTRONIC END-USER LICENSE AGREEMENT/)).toBeVisible();
+    expect(screen.getByText(/SIL OPEN FONT LICENSE Version 1.1/i)).toBeVisible();
+    expect(screen.getByText(/drizzle-orm .*Apache-2.0/)).toBeVisible();
+    source.mockReturnValue('loading');
+    await screen.rerender(about());
+    expect(screen.queryByText(copy.noData)).toBeNull();
+    expect(screen.getByText(copy.syntheticData.replace('{{version}}', syntheticVersion))).toBeVisible();
+  },
+);

@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { focusAfterLayout } from '@/components/focus';
+import { useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { AppText } from '@/components/AppText';
@@ -9,7 +10,7 @@ import { radii, spacing } from '@/theme/tokens';
 import { Notes, useAddress } from './Comparison';
 import type { Session } from './session';
 
-export type Sheet = { ayah: number; markId?: string };
+export type Sheet = { ayah: number; markId?: string; returnFocus: () => void };
 export function SimilarSheet({
   source,
   session,
@@ -25,6 +26,10 @@ export function SimilarSheet({
   const { colors } = useTheme();
   const address = useAddress(source);
   const { ayah, markId } = sheet;
+  const dismiss = useRef<React.ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    focusAfterLayout(dismiss);
+  }, []);
   const choices = useMemo(() => (markId ? source.similar.choices(ayah) : []), [source, ayah, markId]);
   return (
     <View
@@ -44,13 +49,18 @@ export function SimilarSheet({
         elevation: 5,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <AppText style={{ flex: 1 }} weight="semiBold" variant="caption" muted>
-          {t('rangePicker.test')}
-        </AppText>
-        <Button testID="similar-close" label={t(markId ? 'tips.skipLink' : 'tips.close')} onPress={close} />
-      </View>
       <ScrollView contentContainerStyle={{ gap: spacing.sm }}>
+        <View style={{ flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <AppText style={{ flex: 1 }} weight="semiBold" variant="caption" muted>
+            {t('rangePicker.test')}
+          </AppText>
+          <Button
+            ref={dismiss}
+            testID="similar-close"
+            label={t(markId ? 'tips.skipLink' : 'tips.close')}
+            onPress={close}
+          />
+        </View>
         {markId ? (
           <>
             <AppText weight="bold">{t('tips.choose')}</AppText>

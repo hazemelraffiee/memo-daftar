@@ -113,8 +113,8 @@ fontSize`. Inside it, one nested `<Text onPress>` per word interleaved with the 
 - Changing language in Settings asks for confirmation, saves, and reloads.
 - Styles use logical properties only; ESLint bans physical ones in `src/**` (see CLAUDE.md "Conventions").
 - Arabic-Indic digits for UI numbers via `formatNumber()` (`ar-u-nu-arab`).
-- `expo-localization`'s `supportedLocales` (Android per-app language) is deliberately **not** enabled yet; see
-  DECISIONS.
+- The in-app picker owns language. Leave Android per-app locales disabled (P0-13).
+  `plugins/withLauncherLabel.js` adds the Arabic launcher name for Arabic device locales.
 
 ## 7. Native configuration (Continuous Native Generation)
 
@@ -126,7 +126,10 @@ fontSize`. Inside it, one nested `<Text onPress>` per word interleaved with the 
 - `expo-localization` plugin with `supportsRTL: true` (sets `android:supportsRtl`).
 - `expo-splash-screen` plugin (SDK 58 removed the top-level `splash` key).
 - `plugins/withAndroidBackupRules.js` writes `res/xml/data_extraction_rules.xml` and `full_backup_content.xml`
-  (include only `SQLite/user.db` + `-wal`, so `quran.db` is never backed up; exclude `-shm`) and wires them into the manifest.
+  and installs `DaftarBackupAgent.java` during prebuild. Android runs full backup with the app
+  stopped. The agent checkpoints the existing `files/SQLite/user.db` with platform SQLite before
+  delegating to Android's XML rules. Only that file is included in legacy, cloud and device
+  transfer rules. Sidecars, `quran.db` and unrelated files stay out. No JS runtime is needed.
 
 ## 8. Build pipeline
 

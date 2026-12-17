@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { Text, type TextProps } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -14,6 +15,7 @@ const family: Record<Weight, string> = {
 };
 
 export interface AppTextProps extends TextProps {
+  ref?: Ref<React.ComponentRef<typeof Text>>;
   variant?: Variant;
   weight?: Weight;
   muted?: boolean;

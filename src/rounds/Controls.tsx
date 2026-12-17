@@ -1,25 +1,16 @@
-import { useState } from 'react';
+import { focusAfterLayout } from '@/components/focus';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { MISTAKE_TYPE_IDS, MISTAKE_TYPES } from '@/domain/mistakeTypes';
+import { MISTAKE_TYPES } from '@/domain/mistakeTypes';
 import { marksAt, matching, selected, type State } from '@/domain/round';
 import { number } from '@/passages/Summary';
-import { getSetting } from '@/settings/store';
+import { visibleTypes } from '@/settings/passage';
 import { useTheme } from '@/theme/ThemeProvider';
-import { minTapTarget, radii, spacing, withAlpha } from '@/theme/tokens';
+import { minTapTarget, radii, spacing, markTint } from '@/theme/tokens';
 import type { Session } from './session';
-
-function visibleTypes() {
-  try {
-    const hidden: unknown = JSON.parse(getSetting('hidden_types') ?? '[]');
-    if (Array.isArray(hidden)) return MISTAKE_TYPE_IDS.filter((id) => !hidden.includes(id));
-  } catch {
-    /* Ignore invalid local preferences. */
-  }
-  return MISTAKE_TYPE_IDS;
-}
 
 export function Controls({
   state,
@@ -29,7 +20,7 @@ export function Controls({
   dismiss,
 }: {
   dismiss: () => void;
-  offer: (id: string, word: number) => void;
+  offer: (id: string, word: number, returnFocus: () => void) => void;
   state: State;
   session: Session;
   finish: () => void;
@@ -38,8 +29,14 @@ export function Controls({
   const { t: ts } = useTranslation('screens');
   const { colors } = useTheme();
   const [types] = useState(visibleTypes);
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width } = useWindowDimensions();
+  const status = useRef<React.ComponentRef<typeof Text>>(null);
   const span = selected(state);
+  // Keyboard and accessibility activation can skip onTouchStart.
+  function send(command: Parameters<Session['send']>[0]) {
+    dismiss();
+    return session.send(command);
+  }
   const existing = span && span.startWord === span.endWord ? marksAt(state, span.startWord) : [];
   return (
     <View
@@ -53,6 +50,7 @@ export function Controls({
             variant="caption"
             weight="medium"
             style={{ flex: 1 }}
+            ref={status}
             testID="mark-status"
           >
             {span
@@ -62,7 +60,7 @@ export function Controls({
                 : ts('listen.body')}
           </AppText>
           {span ? (
-            <Button testID="mark-clear" label={t('clear')} onPress={() => session.send({ kind: 'clear' })} />
+            <Button testID="mark-clear" label={t('clear')} onPress={() => send({ kind: 'clear' })} />
           ) : null}
         </View>
         {existing.map((m) => (
@@ -74,7 +72,7 @@ export function Controls({
               start: number(m.startWord),
               end: number(m.endWord),
             })}
-            onPress={() => session.send({ kind: 'remove', id: m.id })}
+            onPress={() => send({ kind: 'remove', id: m.id })}
           />
         ))}
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
@@ -92,21 +90,25 @@ export function Controls({
                 accessibilityState={{ disabled: !span, selected: marked }}
                 onPress={() => {
                   const before = session.read();
-                  if (!session.send({ kind: 'toggle', type }) || type !== 'mutashabih') return;
+                  if (!send({ kind: 'toggle', type }) || type !== 'mutashabih') return;
                   const after = session.read();
                   const added = after.history[after.cursor - 1]?.after;
-                  if (added && after.marks.length > before.marks.length) offer(added.id, added.startWord);
+                  if (added && after.marks.length > before.marks.length)
+                    offer(added.id, added.startWord, () => focusAfterLayout(status));
                 }}
                 style={({ pressed }) => [
                   styles.type,
                   fontScale > 1.2 && { flexBasis: '30%' },
+                  (width < 360 || fontScale > 1.6) && { flexBasis: '46%' },
+                  !span && { borderStyle: 'dashed' },
                   {
-                    borderColor: marked ? color : colors.border,
-                    backgroundColor: pressed || marked ? withAlpha(color, 0.3) : colors.surface,
+                    borderColor: pressed || marked ? colors.markInk[type] : colors.textMuted,
+                    backgroundColor: pressed || marked ? markTint(color) : colors.surface,
                   },
                 ]}
               >
-                <AppText weight="bold" style={{ color }}>
+                <AppText weight="bold" style={{ color: colors.markInk[type] }}>
+                  {marked ? check : null}
                   {glyph}
                 </AppText>
                 <AppText
@@ -128,14 +130,14 @@ export function Controls({
           testID="mark-undo"
           label={t('undo')}
           disabled={!state.cursor}
-          onPress={() => session.send({ kind: 'undo' })}
+          onPress={() => send({ kind: 'undo' })}
         />
         <Button
           style={styles.action}
           testID="mark-redo"
           label={t('redo')}
           disabled={state.cursor === state.history.length}
-          onPress={() => session.send({ kind: 'redo' })}
+          onPress={() => send({ kind: 'redo' })}
         />
         <Button
           style={{ ...styles.action, flex: 1.55 }}
@@ -148,6 +150,7 @@ export function Controls({
     </View>
   );
 }
+const check = '✓';
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.xs, alignItems: 'center' },
   type: {

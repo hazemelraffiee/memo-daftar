@@ -1,0 +1,35 @@
+appId: io.github.hazemelraffiee.memodaftar
+name: Backup entry and Android picker cancellation
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: { id: profile-name }
+    timeout: 60000
+- scrollUntilVisible:
+    element: { id: settings-backup }
+- tapOn: { id: settings-backup }
+- assertNotVisible: { id: backup-export }
+- tapOn: { id: backup-import }
+- extendedWaitUntil:
+    visible: { id: '.*documentsui:id/.*' }
+    timeout: 30000
+- back
+- assertVisible: { id: backup-import, enabled: true }
+- assertNotVisible: { id: backup-merge }
+- back
+- tapOn: { id: profile-name }
+- inputText: Mira
+- pressKey: Enter
+- tapOn: { id: onboarding-create }
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- scrollUntilVisible:
+    element: { id: settings-backup }
+- tapOn: { id: settings-backup }
+- assertVisible: { id: backup-export, enabled: true }
+- takeScreenshot: en-backup
+- back
+- back
+- assertVisible: { id: current-name, text: Mira }

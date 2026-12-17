@@ -1,5 +1,7 @@
+import { useRef } from 'react';
+import { focusAfterLayout } from '@/components/focus';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Modal, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text, FlatList, Modal, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -7,6 +9,7 @@ import { minTapTarget, radii, spacing } from '@/theme/tokens';
 import { number } from './Summary';
 
 export interface Choice {
+  returnFocus: () => void;
   title: string;
   max: number;
   current: number;
@@ -19,12 +22,13 @@ export function NumberWheel({ choice, close }: { choice: Choice; close: () => vo
   const { t: tc } = useTranslation();
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
-  const height = Math.max(minTapTarget, Math.ceil(32 * fontScale)) + spacing.sm;
+  const title = useRef<React.ComponentRef<typeof Text>>(null);
+  const height = Math.max(minTapTarget, Math.ceil(36 * fontScale)) + spacing.sm;
   return (
-    <Modal transparent animationType="fade" onRequestClose={close}>
+    <Modal transparent onShow={() => focusAfterLayout(title)} animationType="none" onRequestClose={close}>
       <View style={styles.backdrop}>
         <View style={[styles.sheet, { backgroundColor: colors.background }]}>
-          <AppText variant="title" weight="bold" accessibilityRole="header">
+          <AppText ref={title} variant="title" weight="bold" accessibilityRole="header">
             {choice.title}
           </AppText>
           <AppText muted variant="caption">
@@ -42,8 +46,12 @@ export function NumberWheel({ choice, close }: { choice: Choice; close: () => vo
                 <Button
                   testID={`choice-${item}`}
                   selected={selected}
-                  style={{ height: height - spacing.sm, marginBottom: spacing.sm }}
-                  label={selected ? t('rangePicker.selected', { value: number(item) }) : number(item)}
+                  style={{
+                    paddingHorizontal: spacing.xs,
+                    height: height - spacing.sm,
+                    marginBottom: spacing.sm,
+                  }}
+                  label={number(item)}
                   onPress={() => {
                     choice.select(item);
                     close();

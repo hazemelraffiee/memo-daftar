@@ -39,8 +39,7 @@
     "estimate": "Words: {{words}} · About {{duration}}",
     "reversed": "Choose an end at or after the start.",
     "next": "Hand over phone",
-    "recent": "Recent passages",
-    "selected": "✓  {{value}}"
+    "recent": "Recent passages"
   },
   "tips": {
     "title": "Before you start",
@@ -136,11 +135,8 @@
       "plum": "Plum",
       "clay": "Clay",
       "ochre": "Ochre"
-    }
-  },
-  "backup": {
-    "title": "Backup and restore",
-    "body": "Export a backup file and import it on another phone."
+    },
+    "restoreName": "Restore {{name}}"
   },
   "spike": {
     "title": "Rendering preview · Test data only"

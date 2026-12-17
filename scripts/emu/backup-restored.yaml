@@ -1,0 +1,14 @@
+appId: io.github.hazemelraffiee.memodaftar
+name: Reopen the restored round after checking the raw restore
+---
+- launchApp
+- extendedWaitUntil:
+    visible: { id: home-continue }
+    timeout: 60000
+- assertVisible: { id: current-name, text: Mira }
+- assertVisible: بيانات اختبار مصطنعة وليست نصًّا قرآنيًّا
+- takeScreenshot: ar-restored-home
+- tapOn: { id: home-continue }
+- assertVisible: { id: weak-toggle, checked: false }
+- assertVisible: { id: mark-status, text: الأخطاء · ١ }
+- takeScreenshot: ar-restored-round

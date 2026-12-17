@@ -50,7 +50,7 @@ Review                                                                          
 - **Selection:** tapping a word selects it (selection background + primary text color). Tapping a second word
   extends to a span (continuous highlight across words and ayat). Tapping the selected word again clears.
 - **Marks:** per-type background tint (~30 % alpha of the type color) on every word of the span, plus a small glyph
-  badge (●■▲◆★≈⇄) after the last word of the span, in the type color and the UI font. Several marks on one word:
+  badge (●■▲◆★≈⇄) after the last word of the span, in theme-adjusted type ink and the UI font. Several marks on one word:
   the tint of the most recent mark, and one badge per type.
 - **Earlier weak spots** (toggle): faint warm tint below marks, 3 levels.
 - **Mutashabih marker:** small ⇄-style marker after the ayah-end ornament; tap opens a sheet (never blocks marking).
@@ -72,9 +72,10 @@ Single source: `src/domain/mistakeTypes.ts`; labels in `messages/*/dev.json` (mo
 | `hesitation` | ≈     | `#E69F00` orange         | تردد                | Hesitation               |
 | `mutashabih` | ⇄     | `#7A5195` purple         | انتقال لآية متشابهة | Jumped to a similar ayah |
 
-Okabe–Ito is designed to stay distinguishable under the common color-vision deficiencies; the glyphs make the types
-distinct without color. P5 adds a script that checks tint contrast against both theme backgrounds and simulated CVD
-distances.
+The table gives base colors for tints. Use theme-specific `markInk` for small glyphs and active
+outlines, including when multiple marks end on the same word. Similar colors can converge under
+color-vision deficiency. Keep the distinct glyphs, localized names and review counts.
+Run [the color audit](TESTING.md#color-and-accessibility-p5) after changes.
 
 ## 5. RTL rules
 
@@ -104,3 +105,14 @@ distances.
 - **Palettes:** light (paper `#F7F3EA`, primary green `#1F5F4A`, gold accent `#C9A227`) and dark (`#141210`,
   primary `#6FBF9F`), with surface, surfaceAlt, text, textMuted, onPrimary, accent, border, selection and three weak-spot tint levels (`weakTint`).
 - Brand placeholder: green tile, gold spine, «د». Final brand in P6.
+
+### Individual words and accessible feedback (P54b)
+
+The listener and review offer **Individual words** at the start of the passage list.
+Each ayah retains its flowing text. The optional rows repeat only the original word
+slices in the passage font. Each row gives the global word number, selection, covering
+marks with endpoints and any earlier weakness level in the UI font. Rows are read-only
+in review and become marking targets in Edit. With rows off, short text summaries
+under each affected block identify the spans and weakness levels without color.
+Selected buttons show a check. Profile namesakes have localized numbers on Home and
+in the profile list. The stored names are unchanged.

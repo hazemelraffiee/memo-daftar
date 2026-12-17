@@ -341,3 +341,86 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Label each test note fictional. The frozen notes have English identifiers. Preserve them in
   the UI font without provider credit or an Arabic language label. Real notes, attribution and
   accuracy review remain pending. Only comparison highlights use the skeleton alignment.
+
+### 2026-12-16 — P5 preferences and Android language (P0-13)
+
+- Keep the confirmed in-app language choice as the single saved UI preference. Leave
+  `supportedLocales` unset so Android does not offer a second picker that could disagree
+  with the stored choice and RTL restart. Android resolves the launcher label separately
+  using its device locale. CNG supplies Arabic from the common messages and Expo supplies
+  the default English name. Changing the UI language alone leaves the launcher name alone.
+- Keep passage preferences device-wide across profiles. Offer 25 percentage point steps
+  from 75% to 200% using the existing passage and comparison limits. UI text still follows
+  system scaling. A round's explicit weak-spot switch takes precedence over the default.
+- Hide types only from the marking bar. Disable hiding the last visible type and show all
+  seven for an unusable saved list. Leave stored marks and backup validation unchanged.
+  Only offer passage options when passage data is available.
+
+### 2026-12-17 — P5 manual backup (R-52)
+
+- Pin Expo Document Picker 58.0.5, File System 58.0.18 and Sharing 58.0.24 for SDK 58.
+  Use the Android system picker and share sheet. Keep JSON uncompressed with a 16 MiB
+  limit on both paths to bound in-memory parsing. Warn about the unencrypted contents.
+  Delete the picker's cache copy after reading. Give each share a separate private cache file.
+  A recipient may read after the chooser closes, so prune copies older than one hour on the
+  next export. Chooser dismissal supplies no delivery receipt.
+- Offer restore on onboarding and in settings. Require an active profile. Keep the language
+  and RTL guard on the device. Merge fills missing preferences and keeps local values on ties.
+  Replace removes local sessions, overrides and absent portable preferences. Restart after
+  commit to refresh all screens. Recheck the previewed store before writing.
+- Use the local ID for identical profile ranges. Recompute merged recency from round starts.
+  Reject reassigned owners, conflicting active slots and duplicate type/span identities.
+  Newer end times win for rounds, newer creation times for other rows. A missing row is
+  not a tombstone. Imported edits invalidate the affected undo stacks and listener handles.
+- Only the frozen synthetic round segmentation is supported. Check its word bounds even
+  without an asset. Use `none` for exports with no rounds. Preserve independent historical
+  mark versions and verbatim snapshots. Revisit compatibility before adding another dataset.
+
+### 2026-12-17 — P5 Android Auto Backup
+
+- Supersede P0-17's temporary WAL inclusion. In restricted full backup mode, checkpoint with
+  `wal_checkpoint(TRUNCATE)` before Android measures or copies the file. Fail on a busy or
+  incomplete checkpoint. Avoid creating databases and the platform's destructive default
+  corruption handler. Use the same single file allowlist for Android 11 and older, Android 12+
+  backup and device transfer. The whole user database includes device settings and local editing
+  history. Manual v1 exports keep their separate portability rules.
+
+### 2026-12-17 — P5 contrast and color-vision checks
+
+Keep the PLAN §5.4 palette, IDs and glyphs. Use darker or lighter variants for foreground
+glyphs and marked control borders so even overlapping badges remain readable. Preserve
+30% base tints and reduce the strongest dark weakness alpha from 128 to 112. Use existing
+text colors for control boundaries, dashed disabled buttons and 94% pressed opacity.
+Fading the entire control lost contrast. Keep subtle dividers decorative. The
+[color check](TESTING.md#color-and-accessibility-p5) enforces contrast in Jest and reports
+simulated distances as review prompts. P54b still owns non-color state cues and Android checks.
+
+### 2026-12-17 — P54b accessibility
+
+- Keep D-18 and the ordinary two-tap action. Android can expose an ayah as one node.
+  Add an optional list of full-width word targets below each flowing block, using the
+  same byte slices and session commands. Keep this view choice local to the screen.
+  Show global word numbers to match the existing removal and linked-review labels.
+  The weak-spots map keeps its separately labeled within-ayah positions.
+- Repeat covering spans, overlapping types and earlier weakness as UI text outside
+  the flowing text. Keep review targets read-only until Edit. Group related counts,
+  show checks for selected controls and use localized creation-order numbers only
+  to distinguish identical profile names on Home and in profile management.
+- Keep the comparison sheet nonmodal. Hide the covered passage from screen readers
+  while leaving marking controls available. After a restore, Back focuses Restart
+  because the previous screen may hold invalid database handles. Keep the completion
+  body scrollable and allow retry after a reload error. No storage or D-id changes.
+
+### 2026-12-17 — P5 offline preview and credits
+
+- Remove network, overlay and broad storage permissions in the Android release manifest
+  overlay. Debug clients retain Metro. Use Android’s picker and share grants. The OS may
+  transfer the full user database independently of the app’s network permissions.
+- Distinguish the two preview builds in About. Identify the planned text, cross-check
+  and notes separately from shipped fonts. Keep synthetic identifiers and original license
+  texts verbatim. Pin the generated spike workload and substitute an empty list in ordinary
+  releases. This does not approve any real source.
+- Generate offline notices from the installed direct dependency pins, app and font licenses.
+  Expo Router uses the Expo license and Drizzle uses the standard Apache 2.0 terms supplied
+  with the pinned TypeScript toolchain. This inventory does not establish transitive or
+  native license completeness.

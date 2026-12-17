@@ -86,14 +86,18 @@ export function Review({
         </AppText>
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
           {MISTAKE_TYPE_IDS.map((type) => (
-            <View key={type} style={[styles.row, { flexBasis: '48%', flexGrow: 1 }]}>
-              <AppText style={{ color: MISTAKE_TYPES[type].color }}>{MISTAKE_TYPES[type].glyph}</AppText>
+            <View
+              key={type}
+              testID={`count-${type}`}
+              accessible
+              accessibilityLabel={[t(`mistakeTypes.${type}`), number(current.byType[type])].join(' · ')}
+              style={[styles.row, { flexBasis: '48%', flexGrow: 1 }]}
+            >
+              <AppText style={{ color: colors.markInk[type] }}>{MISTAKE_TYPES[type].glyph}</AppText>
               <AppText style={{ flex: 1 }} variant="caption">
                 {t(`mistakeTypes.${type}`)}
               </AppText>
-              <AppText weight="bold" testID={`count-${type}`}>
-                {number(current.byType[type])}
-              </AppText>
+              <AppText weight="bold">{number(current.byType[type])}</AppText>
             </View>
           ))}
         </View>

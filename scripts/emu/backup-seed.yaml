@@ -1,0 +1,43 @@
+appId: io.github.hazemelraffiee.memodaftar
+name: Seed synthetic WAL through the app for the local transport test
+---
+- launchApp
+- extendedWaitUntil:
+    visible: { id: profile-name }
+    timeout: 60000
+- tapOn: { id: profile-name }
+- inputText: Mira
+- pressKey: Enter
+- tapOn: { id: onboarding-create }
+- assertVisible: { id: current-name, text: Mira }
+- assertVisible: Synthetic test data · Not Quran text
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-light }
+- takeScreenshot: en-settings
+- tapOn: { id: settings-theme-dark }
+- tapOn: { id: settings-lang-ar }
+- tapOn: { id: 'android:id/button1' }
+- extendedWaitUntil:
+    visible: { id: home-new-round }
+    timeout: 60000
+- tapOn: { id: home-new-round }
+- tapOn: { id: shortcut-surah }
+- tapOn: { id: choice-1 }
+- tapOn: { id: range-start-ayah }
+- tapOn: { id: choice-2 }
+- tapOn: { id: range-end-ayah }
+- tapOn: { id: choice-2 }
+- tapOn: { id: range-next }
+- tapOn: { id: tips-skip }
+- tapOn: { id: handover-start }
+- assertVisible: { id: ayah-2 }
+- tapOn: { id: weak-toggle }
+- assertVisible: { id: weak-toggle, checked: false }
+- tapOn: { id: ayah-2, point: '95%,25%' }
+- tapOn: { id: type-forgot }
+- assertVisible: { id: mark-status, text: الأخطاء · ١ }
+- takeScreenshot: ar-before
+- tapOn: { id: round-exit }
+- assertVisible: { id: home-continue }

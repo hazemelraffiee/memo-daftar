@@ -6,7 +6,7 @@ import { Alert, AppState, type AppStateStatus } from 'react-native';
 import Settings from '@/app/settings';
 import Tips from '@/app/round/tips';
 import RangePicker from '@/app/range-picker';
-import { fonts } from '@/theme/tokens';
+import { fonts, markTint, palettes } from '@/theme/tokens';
 import History from '@/app/passage/[passageId]';
 import Home from '@/app/index';
 import WeakSpots from '@/app/weak-spots';
@@ -16,7 +16,7 @@ import Review from '@/app/round/review';
 import { profiles } from '@/db/profiles';
 import { profile, setting } from '@/db/schema';
 import { getUserDb } from '@/db/user';
-import { MISTAKE_TYPE_IDS } from '@/domain/mistakeTypes';
+import { MISTAKE_TYPE_IDS, MISTAKE_TYPES } from '@/domain/mistakeTypes';
 import { initI18n, resources } from '@/i18n';
 import * as provider from '@/passages/PassageProvider';
 import { slices } from '@/rounds/slices';
@@ -111,6 +111,44 @@ it('keeps internal spaces, UTF-8 bytes, prefix, gaps and suffix', () => {
     { gid: 2, gap: '  ', body: '!', suffix: ' #' },
   ]);
 });
+it.each(['light', 'dark'] as const)(
+  'uses the audited %s inks for controls and overlapping badges',
+  async (scheme) => {
+    setSetting('theme', scheme);
+    const colors = palettes[scheme];
+    await render(view(<Handover />));
+    await press('handover-start');
+    mockParams = { roundId: source.store.active(profileId)!.state.round.id };
+    await screen.rerender(view(<Listen />));
+    expect(screen.getByTestId('mark-undo')).toHaveStyle({ backgroundColor: colors.surface, opacity: 1 });
+    for (const id of MISTAKE_TYPE_IDS) {
+      expect(screen.getByText(MISTAKE_TYPES[id].glyph)).toHaveStyle({ color: colors.markInk[id] });
+    }
+    for (const id of ['forgot', 'tajweed'] as const) {
+      await press('word-3');
+      await press('type-' + id);
+    }
+    const fill = markTint(MISTAKE_TYPES.tajweed.color);
+    expect(screen.getByTestId('word-3')).toHaveStyle({ backgroundColor: fill, color: colors.text });
+    for (const id of ['forgot', 'tajweed'] as const) {
+      const glyphs = screen.getAllByText(MISTAKE_TYPES[id].glyph);
+      expect(glyphs).toHaveLength(2);
+      for (const glyph of glyphs) expect(glyph).toHaveStyle({ color: colors.markInk[id] });
+    }
+    await press('word-3');
+    expect(screen.getByTestId('word-3')).toHaveStyle({
+      backgroundColor: colors.selection,
+      color: colors.primary,
+    });
+    expect(screen.getByTestId('type-tajweed')).toHaveTextContent(/^✓/);
+    expect(screen.getByTestId('type-tajweed')).toHaveStyle({
+      backgroundColor: fill,
+      borderColor: colors.markInk.tajweed,
+    });
+  },
+  30000,
+);
+
 it('starts once, reveals, persists a span, recovers edits and compares finished attempts', async () => {
   await render(view(<Handover />));
   await press('handover-start');
@@ -150,7 +188,7 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   const duration = read().round.activeMs;
   await screen.rerender(view(<Review />));
   expect(screen.getByTestId('review-total')).toHaveTextContent('Mistakes · 2');
-  expect(screen.getByTestId('count-tajweed')).toHaveTextContent('1');
+  expect(screen.getByTestId('count-tajweed')).toHaveAccessibleName('Tajweed · 1');
   await press('review-edit');
   await press('word-3');
   await press('remove-tajweed-3-3');
@@ -243,6 +281,7 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
   await press('weak-toggle');
   expect(screen.getByTestId('word-1')).toHaveStyle({ backgroundColor: '#F2B7054D' });
+  expect(screen.getByText(/الكلمة ١.*موضع ضعف سابق/)).toBeVisible();
   expect(screen.queryByTestId('type-forgot')).toBeNull();
   await press('word-1');
   await press('type-skipped');
@@ -254,14 +293,15 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   await screen.rerender(view(<Home />));
   mockParams = { roundId: previous.state.round.id };
   await screen.rerender(view(<Review />));
-  expect(screen.getByTestId('count-forgot')).toHaveTextContent('١');
+  expect(screen.getByTestId('count-forgot')).toHaveAccessibleName('نسيان · ١');
+  expect(screen.getByTestId('word-1')).toHaveTextContent('α β●');
   await press('review-edit');
   await press('word-1');
   await screen.rerender(view(<Home />));
   await screen.rerender(view(<Review />));
   await press('remove-forgot-1-1');
   await press('round-finish');
-  expect(screen.getByTestId('count-forgot')).toHaveTextContent('٠');
+  expect(screen.getByTestId('count-forgot')).toHaveAccessibleName('نسيان · ٠');
 });
 
 it('rejects a stale handover press and unpublished changes after a failed commit', async () => {
@@ -578,6 +618,8 @@ it('bypasses disabled tips, retains the preference and guards unavailable and st
   jest.mocked(provider.usePassages).mockReturnValue(null);
   await screen.rerender(view(<Settings />));
   expect(screen.queryByTestId('tips-off')).toBeNull();
+  for (const id of ['size-value', 'weak-on', 'visible-forgot']) expect(screen.queryByTestId(id)).toBeNull();
+  expect(screen.getByTestId('settings-profiles')).toBeOnTheScreen();
   mockRedirect.mockClear();
   await screen.rerender(view(<Tips />));
   expect(mockRedirect).toHaveBeenCalledWith('/');
@@ -590,6 +632,8 @@ it('preserves selection through notes, skips links and replays a linked reverse 
   await render(view(<Listen />));
   await press('word-21');
   await press('marker-9');
+  expect(screen.queryByTestId('word-21')).toBeNull();
+  expect(screen.getByTestId('type-forgot')).toBeEnabled();
   expect(screen.getByText(resources.en.screens.tips.single)).toBeOnTheScreen();
   await press('similar-close');
   await press('word-20');
@@ -641,4 +685,118 @@ it.each(['ar', 'en'] as const)('links a computed-only match without a tip or mar
   expect(source.store.load(roundId)!.state.marks[0]).toMatchObject({ startWord: 15, linkedAyah: 10 });
   await screen.rerender(view(<Review />));
   expect(screen.getByTestId('comparison-8-10')).toBeOnTheScreen();
+});
+
+it.each([
+  ['en', 'light', 'smaller', 1, '75%', 21, 17],
+  ['ar', 'dark', 'larger', 4, '٢٠٠٪', 56, 44],
+] as const)(
+  'uses the saved %s size in tips, listening and review',
+  async (language, theme, action, taps, label, size, comparison) => {
+    setSetting('language', language);
+    setSetting('theme', theme);
+    initI18n();
+    await render(view(<Settings />));
+    for (let i = 0; i < taps; i++) await press(`size-${action}`);
+    expect(screen.getByTestId(`size-${action}`)).toBeDisabled();
+    await press('weak-off');
+    await press('visible-forgot');
+    mockParams = { profileId, version, startAyah: '10', endAyah: '10' };
+    await screen.rerender(view(<Tips />));
+    expect(screen.getByTestId('compared-11')).toHaveStyle({
+      fontSize: comparison,
+      lineHeight: comparison * 2,
+    });
+    const handle = source.store.start(profileId, 10, 10);
+    mockParams = { roundId: handle.state.round.id };
+    await screen.rerender(view(<Listen />));
+    expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: size, lineHeight: size * 2 });
+    expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
+    expect(screen.queryByTestId('type-forgot')).toBeNull();
+    await press('weak-toggle');
+    await screen.rerender(view(<Settings />));
+    expect(screen.getByTestId('size-value')).toHaveTextContent(label);
+    expect(screen.getByTestId('weak-off')).toBeSelected();
+    expect(screen.getByTestId('weak-off')).toHaveTextContent(/^✓/);
+    expect(screen.getByTestId('visible-forgot')).not.toBeSelected();
+    await screen.rerender(view(<Listen />));
+    expect(screen.getByTestId('weak-toggle')).toBeChecked();
+    await press('round-finish');
+    await screen.rerender(view(<Review />));
+    expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: size });
+  },
+);
+
+it.each(['[', JSON.stringify(MISTAKE_TYPE_IDS)])(
+  'recovers unusable hidden types %s and protects the last action',
+  async (stored) => {
+    setSetting('hidden_types', stored);
+    mockParams = { roundId: source.store.start(profileId, 1, 1).state.round.id };
+    await render(view(<Listen />));
+    for (const id of MISTAKE_TYPE_IDS) expect(screen.getByTestId(`type-${id}`)).toBeOnTheScreen();
+    await screen.rerender(view(<Settings />));
+    for (const id of MISTAKE_TYPE_IDS.slice(1)) await press(`visible-${id}`);
+    expect(screen.getByTestId('visible-forgot')).toBeDisabled();
+    await press('visible-forgot');
+    await screen.rerender(view(<Listen />));
+    await press('word-1');
+    expect(screen.getByTestId('type-forgot')).toBeEnabled();
+    expect(screen.queryByTestId('type-skipped')).toBeNull();
+  },
+);
+
+it.each(['en', 'ar'] as const)(
+  'offers independent word targets with overlap and read-only review in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const ar = lang === 'ar';
+    const handle = source.store.start(profileId, 1, 2);
+    mockParams = { roundId: handle.state.round.id };
+    await render(view(<Listen />));
+    expect(screen.queryByTestId('individual-1')).toBeNull();
+    await press('individual-toggle');
+    const word = () => screen.getByTestId('individual-1');
+    expect(word()).toHaveStyle({ minHeight: 48, minWidth: 48 });
+    expect(word()).toHaveAccessibleName(ar ? /α β.*١/ : /α β.*1/);
+    await press('individual-3');
+    await press('individual-1');
+    expect(screen.getByTestId('individual-2')).toBeSelected();
+    expect(word()).toHaveAccessibleName(ar ? /١–٣/ : /1–3/);
+    await press('type-forgot');
+    await press('individual-1');
+    await press('type-skipped');
+    expect(word()).toHaveAccessibleName(new RegExp(resources[lang].marking.mistakeTypes.forgot));
+    expect(word()).toHaveAccessibleName(new RegExp(resources[lang].marking.mistakeTypes.skipped));
+    await press('individual-1');
+    await press('remove-forgot-1-3');
+    await press('mark-undo');
+    await press('mark-redo');
+    await press('mark-undo');
+    await press('round-finish');
+    setSetting('hidden_types', '["forgot"]');
+    await screen.rerender(view(<Review />));
+    await press('individual-toggle');
+    expect(word()).toHaveProp('accessibilityRole', 'text');
+    expect(word()).toHaveAccessibleName(ar ? /١–٣/ : /1–3/);
+    expect(word().props.onPress).toBeUndefined();
+  },
+);
+
+it('dismisses the sheet on non-touch activation and leaves marking controls operable', async () => {
+  const roundId = source.store.start(profileId, 9, 9).state.round.id;
+  mockParams = { roundId };
+  await render(view(<Listen />));
+  await press('word-17');
+  await press('marker-9');
+  await press('weak-toggle');
+  expect(screen.queryByTestId('similar-close')).toBeNull();
+  await press('marker-9');
+  await press('type-forgot');
+  expect(screen.queryByTestId('similar-close')).toBeNull();
+  expect(source.store.load(roundId)!.state.marks).toHaveLength(1);
+  await press('marker-9');
+  await press('mark-undo');
+  expect(screen.queryByTestId('similar-close')).toBeNull();
+  expect(source.store.load(roundId)!.state.marks).toHaveLength(0);
 });

@@ -3,6 +3,7 @@ import { Fragment, memo, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { opener } from '@/components/focus';
 import { Button } from '@/components/Button';
 import { MISTAKE_TYPES } from '@/domain/mistakeTypes';
 import type { Ayah } from '@/domain/ranges';
@@ -10,18 +11,19 @@ import { marksAt, selected } from '@/domain/round';
 import { tint } from '@/domain/weakness';
 import type { Passages } from '@/passages/PassageProvider';
 import { number } from '@/passages/Summary';
-import { getSetting } from '@/settings/store';
+import { passageScale } from '@/settings/passage';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, spacing, withAlpha } from '@/theme/tokens';
+import { fonts, spacing, markTint } from '@/theme/tokens';
 import { Comparison, useAddress } from './Comparison';
 import type { Session } from './session';
+import { WordDetails } from './WordDetails';
 import { slices } from './slices';
 
 interface Base {
   source: Passages;
   session: Session;
   interactive: boolean;
-  onMarker?: (ayah: number) => void;
+  onMarker?: (ayah: number, returnFocus: () => void) => void;
 }
 const Block = memo(function Block({
   row,
@@ -29,9 +31,10 @@ const Block = memo(function Block({
   session,
   interactive,
   onMarker,
+  expanded,
   scores,
   size,
-}: Base & { row: Ayah; scores?: Map<number, number>; size: number }) {
+}: Base & { expanded: boolean; row: Ayah; scores?: Map<number, number>; size: number }) {
   const { colors } = useTheme();
   const { t } = useTranslation('marking');
   const { t: ts } = useTranslation('screens');
@@ -75,7 +78,7 @@ const Block = memo(function Block({
           const backgroundColor = chosen
             ? colors.selection
             : last
-              ? withAlpha(MISTAKE_TYPES[last.type].color, 0.3)
+              ? markTint(MISTAKE_TYPES[last.type].color)
               : colors.weakTint[level - 1];
           const badges = [...new Set(marks.filter((m) => m.endWord === gid).map((m) => m.type))];
           return (
@@ -98,7 +101,7 @@ const Block = memo(function Block({
                 {badges.map((type) => (
                   <Text
                     key={type}
-                    style={{ fontFamily: fonts.ui, fontSize: size * 0.52, color: MISTAKE_TYPES[type].color }}
+                    style={{ fontFamily: fonts.ui, fontSize: size * 0.52, color: colors.markInk[type] }}
                   >
                     {MISTAKE_TYPES[type].glyph}
                   </Text>
@@ -114,9 +117,17 @@ const Block = memo(function Block({
           testID={`marker-${row.gid}`}
           label={ts('tips.marker', { address: address(row.gid) })}
           style={{ alignSelf: 'flex-end', borderRadius: 24, backgroundColor: colors.surfaceAlt }}
-          onPress={() => onMarker(row.gid)}
+          onPress={(event) => onMarker(row.gid, opener(event))}
         />
       ) : null}
+      <WordDetails
+        words={words}
+        session={session}
+        interactive={interactive}
+        scores={scores}
+        size={size}
+        expanded={expanded}
+      />
       {!interactive
         ? state.marks
             .filter(
@@ -149,10 +160,9 @@ export const Passage = memo(function Passage({
 }: Base & { start: number; end: number; weak: boolean; header?: React.ReactElement }) {
   const { t } = useTranslation('marking');
   const { colors } = useTheme();
+  const [expanded, setExpanded] = useState(false);
   const [first, setFirst] = useState(start);
-  const [size] = useState(() =>
-    Math.round(28 * Math.max(0.75, Math.min(2, Number(getSetting('quran_font_scale')) || 1))),
-  );
+  const [size] = useState(() => Math.round(28 * passageScale()));
   const { index } = source.read;
   const rows = useMemo(
     () => Array.from({ length: end - start + 1 }, (_, i) => index.ayah(start + i)),
@@ -174,6 +184,7 @@ export const Passage = memo(function Passage({
         {t('position', { surah: number(row.surah), page: number(row.page), juz: number(row.juz) })}
       </AppText>
       <FlashList
+        extraData={expanded}
         data={rows}
         keyExtractor={(item) => String(item.gid)}
         onViewableItemsChanged={({ viewableItems }) => {
@@ -181,14 +192,22 @@ export const Passage = memo(function Passage({
           if (top) setFirst(top.item.gid);
         }}
         ListHeaderComponent={
-          header ??
-          (interactive && start > 1 ? (
+          <>
+            {header}
             <Button
-              testID="reveal-previous"
-              label={t('previous')}
-              onPress={() => session.send({ kind: 'previous' })}
+              testID="individual-toggle"
+              label={t('words')}
+              selected={expanded}
+              onPress={() => setExpanded(!expanded)}
             />
-          ) : null)
+            {interactive && start > 1 ? (
+              <Button
+                testID="reveal-previous"
+                label={t('previous')}
+                onPress={() => session.send({ kind: 'previous' })}
+              />
+            ) : null}
+          </>
         }
         ListFooterComponent={
           interactive && end < source.last.gid ? (
@@ -197,6 +216,7 @@ export const Passage = memo(function Passage({
         }
         renderItem={({ item }) => (
           <Block
+            expanded={expanded}
             row={item}
             source={source}
             session={session}

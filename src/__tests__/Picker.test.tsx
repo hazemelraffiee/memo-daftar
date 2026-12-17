@@ -1,3 +1,4 @@
+import { AccessibilityInfo } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { openDatabaseSync } from 'expo-sqlite';
 import Home from '@/app/index';
@@ -196,5 +197,22 @@ it('rejects invalid endpoints, stale versions and wrong profiles', () => {
     { endAyah: undefined },
   ]) {
     expect(resolveSelection(source, 'a', { ...params, ...invalid })).toBeUndefined();
+  }
+});
+
+it('requests focus on the opening control after wheel cancellation or selection', async () => {
+  const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+  await render(
+    <ThemeProvider>
+      <RangePicker />
+    </ThemeProvider>,
+  );
+  for (const action of ['choice-cancel', 'choice-2']) {
+    const host = { id: action };
+    await fireEvent.press(screen.getByTestId('range-start-ayah'), { currentTarget: host });
+    expect(screen.getByTestId('choice-1')).toHaveTextContent(/^✓\s*1$/);
+    await press(action);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(focus).toHaveBeenCalledWith(expect.objectContaining(host), 'focus');
   }
 });
