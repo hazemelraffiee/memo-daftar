@@ -375,3 +375,12 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Only the frozen synthetic round segmentation is supported. Check its word bounds even
   without an asset. Use `none` for exports with no rounds. Preserve independent historical
   mark versions and verbatim snapshots. Revisit compatibility before adding another dataset.
+
+### 2026-12-17 — P5 Android Auto Backup
+
+- Supersede P0-17's temporary WAL inclusion. In restricted full backup mode, checkpoint with
+  `wal_checkpoint(TRUNCATE)` before Android measures or copies the file. Fail on a busy or
+  incomplete checkpoint. Avoid creating databases and the platform's destructive default
+  corruption handler. Use the same single file allowlist for Android 11 and older, Android 12+
+  backup and device transfer. The whole user database includes device settings and local editing
+  history. Manual v1 exports keep their separate portability rules.
