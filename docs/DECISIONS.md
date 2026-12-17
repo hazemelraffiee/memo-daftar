@@ -341,3 +341,17 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Label each test note fictional. The frozen notes have English identifiers. Preserve them in
   the UI font without provider credit or an Arabic language label. Real notes, attribution and
   accuracy review remain pending. Only comparison highlights use the skeleton alignment.
+
+### 2026-12-16 — P5 preferences and Android language (P0-13)
+
+- Keep the confirmed in-app language choice as the single saved UI preference. Leave
+  `supportedLocales` unset so Android does not offer a second picker that could disagree
+  with the stored choice and RTL restart. Android resolves the launcher label separately
+  using its device locale. CNG supplies Arabic from the common messages and Expo supplies
+  the default English name. Changing the UI language alone leaves the launcher name alone.
+- Keep passage preferences device-wide across profiles. Offer 25 percentage point steps
+  from 75% to 200% using the existing passage and comparison limits. UI text still follows
+  system scaling. A round's explicit weak-spot switch takes precedence over the default.
+- Hide types only from the marking bar. Disable hiding the last visible type and show all
+  seven for an unusable saved list. Leave stored marks and backup validation unchanged.
+  Only offer passage options when passage data is available.

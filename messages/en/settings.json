@@ -17,5 +17,13 @@
   "creditTanzil": "Cross-check: Tanzil Quran Text (CC BY 3.0), tanzil.net.",
   "creditQuranpedia": "Mutashabihat notes: Quranpedia.net (الموسوعة القرآنية), dump version {{version}}.",
   "creditPlex": "UI font: IBM Plex Sans Arabic (SIL Open Font License 1.1).",
-  "sourceCode": "Source code (MIT): {{url}}"
+  "sourceCode": "Source code (MIT): {{url}}",
+  "size": "Passage text size",
+  "percent": "{{value}}%",
+  "smaller": "Smaller",
+  "larger": "Larger",
+  "earlier": "Show earlier weak spots by default",
+  "visible": "Visible mistake types",
+  "visibleHint": "Keep at least one type visible. Existing marks still appear and count.",
+  "saveError": "Could not save this setting. Try again."
 }

@@ -1,0 +1,77 @@
+appId: io.github.hazemelraffiee.memodaftar
+name: Passage preferences across restart and language reload
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: { id: profile-name }
+    timeout: 60000
+- tapOn: { id: profile-name }
+- inputText: Noor
+- pressKey: Enter
+- tapOn: { id: onboarding-create }
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-light }
+- scrollUntilVisible:
+    element: { id: weak-off }
+- tapOn: { id: weak-off }
+- takeScreenshot: en-preferences
+- scrollUntilVisible:
+    element: { id: size-smaller }
+- tapOn: { id: size-smaller }
+- assertVisible: { id: size-smaller, enabled: false }
+- scrollUntilVisible:
+    element: { id: visible-mutashabih }
+- tapOn: { id: visible-forgot }
+- takeScreenshot: en-types
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: { id: current-name, text: Noor }
+    timeout: 60000
+- runFlow:
+    file: steps/preferences.yaml
+    env:
+      LANG_ID: en
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-dark }
+- tapOn: { id: settings-lang-ar }
+- tapOn: { id: 'android:id/button1' }
+- extendedWaitUntil:
+    visible: { id: home-new-round }
+    timeout: 60000
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- takeScreenshot: ar-preferences
+- scrollUntilVisible:
+    element: { id: size-larger }
+- tapOn: { id: size-larger }
+- tapOn: { id: size-larger }
+- tapOn: { id: size-larger }
+- scrollUntilVisible:
+    element: { id: visible-mutashabih }
+- takeScreenshot: ar-types
+- back
+- runFlow:
+    file: steps/preferences.yaml
+    env:
+      LANG_ID: ar
+- scrollUntilVisible:
+    element: { id: home-settings }
+- tapOn: { id: home-settings }
+- tapOn: { id: tips-off }
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: { id: current-name, text: Noor }
+    timeout: 60000
+- tapOn: { id: home-new-round }
+- tapOn: { id: range-next }
+- assertVisible: { id: handover-start }
+- assertNotVisible: { id: tips-skip }
+- takeScreenshot: ar-no-tips

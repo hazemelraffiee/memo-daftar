@@ -7,7 +7,8 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { profiles } from '@/db/profiles';
 import { usePassages, type Passages } from '@/passages/PassageProvider';
-import { getSetting, setSetting } from '@/settings/store';
+import { weakSpotsEnabled } from '@/settings/passage';
+import { setSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, radii, spacing } from '@/theme/tokens';
 import { SimilarSheet, type Sheet } from './SimilarSheet';
@@ -53,9 +54,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
   const fromHistory = historyId === round.passageId;
   const params = fromHistory ? { roundId: round.id, historyId } : { roundId: round.id };
   const weakKey = `round_weak_${round.id}` as const;
-  const [weak, setWeak] = useState(
-    () => !['0', 'false'].includes(getSetting(weakKey) ?? getSetting('show_weak_spots_default') ?? 'true'),
-  );
+  const [weak, setWeak] = useState(() => weakSpotsEnabled(round.id));
   const [sheet, setSheet] = useState<Sheet>();
   const onMarker = useCallback((ayah: number) => setSheet({ ayah }), []);
   const close = () => setSheet(undefined);

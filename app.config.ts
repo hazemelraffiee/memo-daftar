@@ -54,6 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         ],
       },
     ],
+    './plugins/withLauncherLabel.js',
     './plugins/withAndroidBackupRules.js',
   ],
   experiments: {

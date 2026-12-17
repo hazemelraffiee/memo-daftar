@@ -119,6 +119,16 @@ to an empty history and removal from Home. The point tap uses the P3 geometry ab
 The SQLite-backed Round suite also exercises profile isolation, missing data, pagination
 and resume through history. Screen reader sign-off remains in P5.
 
+### Passage preferences (P5)
+
+Run `.maestro/preferences.yaml` on the synthetic build. Inspect the English light 75% and
+Arabic dark 150% comparisons and listener captures at 1.5× system scale. Check the hidden
+Forgot action, earlier weak spots off, the saved profile and skipping disabled tips after
+restart. The Round screen tests also exercise 200%, existing hidden marks and the last
+visible action. With both developer flags unset, check that the APK contains no database,
+create a profile, restart, and verify Settings offers language, theme, profiles and About.
+Check the APK with `aapt dump badging` for the default and Arabic application labels.
+
 ### Weak spots (P4)
 
 Run `maestro test --test-output-dir artifacts/weak .maestro/weak-spots.yaml` on the same

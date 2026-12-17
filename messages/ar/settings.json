@@ -17,5 +17,13 @@
   "creditTanzil": "للمقارنة: نص تنزيل (CC BY 3.0)، tanzil.net.",
   "creditQuranpedia": "ضوابط المتشابهات: الموسوعة القرآنية Quranpedia.net، إصدار {{version}}.",
   "creditPlex": "خط الواجهة: IBM Plex Sans Arabic (رخصة SIL Open Font 1.1).",
-  "sourceCode": "الشيفرة المصدرية (MIT): {{url}}"
+  "sourceCode": "الشيفرة المصدرية (MIT): {{url}}",
+  "size": "حجم خط المقطع",
+  "percent": "{{value}}٪",
+  "smaller": "تصغير",
+  "larger": "تكبير",
+  "earlier": "إظهار مواضع الضعف السابقة افتراضيًا",
+  "visible": "أنواع الأخطاء الظاهرة",
+  "visibleHint": "أبقِ نوعًا واحدًا على الأقل ظاهرًا. تظل الأخطاء المسجّلة ظاهرة وتُحتسب ضمن المجموع.",
+  "saveError": "تعذّر حفظ الإعداد. حاول مرة أخرى."
 }

@@ -3,23 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { MISTAKE_TYPE_IDS, MISTAKE_TYPES } from '@/domain/mistakeTypes';
+import { MISTAKE_TYPES } from '@/domain/mistakeTypes';
 import { marksAt, matching, selected, type State } from '@/domain/round';
 import { number } from '@/passages/Summary';
-import { getSetting } from '@/settings/store';
+import { visibleTypes } from '@/settings/passage';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, radii, spacing, withAlpha } from '@/theme/tokens';
 import type { Session } from './session';
-
-function visibleTypes() {
-  try {
-    const hidden: unknown = JSON.parse(getSetting('hidden_types') ?? '[]');
-    if (Array.isArray(hidden)) return MISTAKE_TYPE_IDS.filter((id) => !hidden.includes(id));
-  } catch {
-    /* Ignore invalid local preferences. */
-  }
-  return MISTAKE_TYPE_IDS;
-}
 
 export function Controls({
   state,

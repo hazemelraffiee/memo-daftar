@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import type { Passages } from '@/passages/PassageProvider';
 import { number } from '@/passages/Summary';
-import { getSetting } from '@/settings/store';
+import { passageScale } from '@/settings/passage';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radii, spacing } from '@/theme/tokens';
 
@@ -21,9 +21,7 @@ export function Comparison({ source, ayah, target }: { target: number } & Props)
   const { colors } = useTheme();
   const { t } = useTranslation('screens');
   const address = useAddress(source);
-  const [size] = useState(() =>
-    Math.round(22 * Math.max(0.75, Math.min(2, Number(getSetting('quran_font_scale')) || 1))),
-  );
+  const [size] = useState(() => Math.round(22 * passageScale()));
   const pair = useMemo(() => source.similar.compare(ayah, target), [source, ayah, target]);
   if (!pair) return <AppText muted>{t('tips.missing')}</AppText>;
   const { first, second, changes } = pair;

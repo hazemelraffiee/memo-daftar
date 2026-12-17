@@ -10,7 +10,7 @@ import { marksAt, selected } from '@/domain/round';
 import { tint } from '@/domain/weakness';
 import type { Passages } from '@/passages/PassageProvider';
 import { number } from '@/passages/Summary';
-import { getSetting } from '@/settings/store';
+import { passageScale } from '@/settings/passage';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, spacing, withAlpha } from '@/theme/tokens';
 import { Comparison, useAddress } from './Comparison';
@@ -150,9 +150,7 @@ export const Passage = memo(function Passage({
   const { t } = useTranslation('marking');
   const { colors } = useTheme();
   const [first, setFirst] = useState(start);
-  const [size] = useState(() =>
-    Math.round(28 * Math.max(0.75, Math.min(2, Number(getSetting('quran_font_scale')) || 1))),
-  );
+  const [size] = useState(() => Math.round(28 * passageScale()));
   const { index } = source.read;
   const rows = useMemo(
     () => Array.from({ length: end - start + 1 }, (_, i) => index.ayah(start + i)),
