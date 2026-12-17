@@ -8,8 +8,9 @@ how to run, open issues, next step). Acceptance criteria are binding (PLAN §8).
 opt-in synthetic preview. R-29 still needs phone measurements and R-43 needs cleared notes.
 [P5](handoff/P5.md) integrates preferences, backup and accessibility on synthetic inputs.
 Both variants passed local Android backup and restore and manual file round-trips.
-The synthetic restore preserved a WAL-only mark. All seven Maestro flows passed
-across runs. Accessibility verification and review remain open.
+Both restored changes present only in the write-ahead log, a synthetic mark and an
+ordinary theme change. All seven Maestro flows passed across runs. Accessibility
+verification, CI and delegated review remain open.
 [P0.5 contacts](handoff/P0.5.md) and [P1 source clearance and accuracy](handoff/P1.md)
 remain open. See the [owner decisions](DECISIONS.md). Routine green PRs may merge. Hazem reviews sensitive changes.
 
