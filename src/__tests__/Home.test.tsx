@@ -1,3 +1,5 @@
+import * as provider from '@/passages/PassageProvider';
+import { version as syntheticVersion } from '../../scripts/data/synthetic.json';
 import About from '@/app/settings/about';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
@@ -206,3 +208,29 @@ it('shows focus and selected state without hue and provides large underlined lin
   for (const link of links)
     expect(link).toHaveStyle({ minHeight: 48, minWidth: 48, textDecorationLine: 'underline' });
 });
+
+it.each(['ar', 'en'] as const)(
+  'distinguishes preview data and offers offline notices in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const copy = resources[lang].settings;
+    const source = jest.spyOn(provider, 'usePassages').mockReturnValue(null);
+    const about = () => (
+      <ThemeProvider>
+        <About />
+      </ThemeProvider>
+    );
+    await render(about());
+    for (const line of [copy.noData, copy.privacy, copy.systemBackup, copy.sharing, copy.creditTanzil])
+      expect(screen.getByText(line)).toBeVisible();
+    await fireEvent.press(screen.getByTestId('about-notices'));
+    expect(screen.getByText(/ELECTRONIC END-USER LICENSE AGREEMENT/)).toBeVisible();
+    expect(screen.getByText(/SIL OPEN FONT LICENSE Version 1.1/i)).toBeVisible();
+    expect(screen.getByText(/drizzle-orm .*Apache-2.0/)).toBeVisible();
+    source.mockReturnValue('loading');
+    await screen.rerender(about());
+    expect(screen.queryByText(copy.noData)).toBeNull();
+    expect(screen.getByText(copy.syntheticData.replace('{{version}}', syntheticVersion))).toBeVisible();
+  },
+);

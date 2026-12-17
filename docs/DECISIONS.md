@@ -410,3 +410,17 @@ simulated distances as review prompts. P54b still owns non-color state cues and 
   while leaving marking controls available. After a restore, Back focuses Restart
   because the previous screen may hold invalid database handles. Keep the completion
   body scrollable and allow retry after a reload error. No storage or D-id changes.
+
+### 2026-12-17 — P5 offline preview and credits
+
+- Remove network, overlay and broad storage permissions in the Android release manifest
+  overlay. Debug clients retain Metro. Use Android’s picker and share grants. The OS may
+  transfer the full user database independently of the app’s network permissions.
+- Distinguish the two preview builds in About. Identify the planned text, cross-check
+  and notes separately from shipped fonts. Keep synthetic identifiers and original license
+  texts verbatim. Pin the generated spike workload and substitute an empty list in ordinary
+  releases. This does not approve any real source.
+- Generate offline notices from the installed direct dependency pins, app and font licenses.
+  Expo Router uses the Expo license and Drizzle uses the standard Apache 2.0 terms supplied
+  with the pinned TypeScript toolchain. This inventory does not establish transitive or
+  native license completeness.

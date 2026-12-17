@@ -309,3 +309,17 @@ then inspect saved captures in grayscale as well as color.
    developer flag. Cancel share and picker, listen for busy, errors, counts and warnings,
    then restore. Scroll to Restart, try Back and verify restart or recovery after failure.
    Complete the separate file round-trip and Android Auto Backup checks above.
+
+### Preview privacy and About
+
+Run `node scripts/notices.mjs` after changing local dependencies or font licenses. A normal
+frozen install runs it automatically. Check About in both languages with and without the
+synthetic opt-in. Expand the offline licenses with connectivity off. Keep the original legal
+text and version identifiers intact. Do not follow external links during local acceptance.
+
+Inspect each release APK with `aapt dump permissions`, `aapt dump badging` and
+`aapt dump xmltree <apk> AndroidManifest.xml`. Verify launcher labels, backup agent,
+rules and flags. Expect vibration and the app’s signature-protected receiver permission.
+Reject network, overlay and shared storage permissions. Debug clients need Metro.
+Compare packaged fonts with `assets/fonts/SHA256SUMS`, check the synthetic database
+digest and ensure ordinary bundles omit both the database and spike workload.

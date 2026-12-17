@@ -10,17 +10,19 @@ your mistakes, recurring weak spots and progress, with hints for similar ayat.
 <p><strong>دفتر الحفظ تطبيق قيد التطوير لجلسات تسميع القرآن الكريم.</strong>
 سيختار الحافظ المقطع ويُناول هاتفه للمُسمِّع ليسجّل الأخطاء عند الكلمات نفسها. وبعد التسميع سيراجع الحافظ أخطاءه ومواضع الضعف المتكرّرة ويتابع تقدّمه، مع تنبيهات للآيات المتشابهة.</p>
 <p><strong>نسخة تجريبية للمطوّرين · لم تُنشر بعد.</strong>
-يمكن حاليًا تجربة التنقّل والإعدادات بالعربية والإنجليزية والمظهرين الفاتح والداكن. لم تتوفر جلسات التسميع بعد، ولا توجد نسخة عامة للتنزيل أو على متجر Google Play.</p>
-<p>نبدأ بأندرويد ثم نخطط لدعم آيفون. ستكون النسخة النهائية مجانية، برواية حفص عن عاصم فقط، وتعمل دون اتصال بالإنترنت أو حسابات أو إعلانات أو تتبّع. يستمع إليك شخص، ولا يتعرّف التطبيق على الصوت. سيبقى سجلّك على هاتفك مع إمكانية النسخ الاحتياطي يدويًا أو عبر نظام التشغيل.</p>
+تدعم النسخة العادية الملفات الشخصية والإعدادات والنسخ الاحتياطي بالعربية والإنجليزية. يمكن للمطوّرين تفعيل جلسات تجريبية بمقاطع وملاحظات خيالية فقط. لا تتضمن النسخة نصّ القرآن ولا توجد نسخة عامة للتنزيل أو على متجر Google Play.</p>
+<p>نبدأ بأندرويد ثم نخطط لدعم آيفون. ستكون النسخة النهائية مجانية، برواية حفص عن عاصم فقط، وتعمل دون اتصال بالإنترنت أو حسابات أو إعلانات أو تتبّع. يستمع إليك شخص، ولا يتعرّف التطبيق على الصوت. قد ينقل أندرويد بياناتك إلى جهاز آخر أو ينسخها إلى السحابة حسب إعداداتك. ملفات النسخ اليدوي غير مشفّرة.</p>
 </div>
 
-**Developer preview · no public APK or Play listing.** You can try navigation, language switching
-(Arabic RTL and English) and light/dark themes. Round screens are placeholders. The developer rendering
-demo uses synthetic text. It is not Quran text.
+**Developer preview · no public APK or Play listing.** The ordinary build supports profiles,
+settings and backup in Arabic and English. The [opt-in developer build](docs/TESTING.md#android-synthetic-smoke-test)
+adds rounds, history, weak spots and comparisons using fictional passages and notes only.
+Neither preview contains Quran text.
 
-Android first (API 24+), iOS later. The free production app will work offline with a human listener,
-Hafs ‘an ‘Asim only, no speech recognition, accounts, ads or tracking. History will stay on the reciter’s
-device with optional manual and OS backups. Development builds connect to Metro.
+Android first (API 24+), iOS later. The free production app will support Hafs ‘an ‘Asim only,
+with a human listener. No speech recognition, accounts, ads or tracking. Release builds work
+offline. Debug builds can connect to Metro. Android may back up records to the cloud or transfer
+them between devices. Manual backups are unencrypted. Use fictional data for testing.
 
 [Roadmap · خارطة الطريق](docs/ROADMAP.md) · [Product plan · خطة التطبيق](docs/PLAN.md) · [Privacy · الخصوصية](PRIVACY.md)
 
