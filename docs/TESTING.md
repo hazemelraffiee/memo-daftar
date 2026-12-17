@@ -31,6 +31,36 @@
 
 Run `pnpm test` or focus on a directory with `pnpm exec jest src/i18n`.
 
+### Color and accessibility (P5)
+
+Run `pnpm colors:check` from the root after a frozen install. It needs no device or passage
+database. Failures print theme, use, composited hex pair, ratio and threshold and exit nonzero.
+The Jest gate runs the same audit plus math and synthetic listener regressions. For a focused run
+use `pnpm exec jest --runInBand scripts/colors src/__tests__/Round.test.tsx -t 'audited|RGB|non-color|combination|original dark'`.
+
+- Apply [WCAG relative luminance](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance) and
+  (lighter + 0.05) / (darker + 0.05) before rounding. Require **4.5:1** for all text including
+  glyphs, large and muted labels and disabled copy per UX. Require **3:1** for meaningful
+  [non-text controls and graphics](https://www.w3.org/TR/WCAG22/#non-text-contrast).
+  Trend bars and zero lines share the stricter primary and muted text checks.
+- See `scripts/colors/audit.ts` for the maintained inventory. Extend it with UI changes.
+  Read the app palettes, profile swatches, mistake definitions, tint helper and press opacity.
+  Composite encoded sRGB bytes over the actual opaque parent, round to bytes, then linearize.
+  Group opacity blends each finished pixel with the parent. Selection replaces a mark, which
+  replaces weakness. Check all 49 possible badge/tint pairs, selection, review, controls over
+  surfaceAlt, heat levels over the page and comparison highlights over surfaceAlt.
+- Compare all 21 type pairs for passage fills, control fills and glyph inks under
+  [Machado et al. severity 1](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html)
+  protanopia, deuteranopia and tritanopia matrices in linear RGB. Clip to gamut and encode
+  back to sRGB. Euclidean distances below 25 on RGB byte axes flag close colors for review
+  (roughly a tenth of one channel’s range). This heuristic has no perceptual pass threshold.
+  The report gives counts and closest pairs. Individual vision, severity, displays, glyph
+  shape, native blending and antialiasing can change the result.
+- Decorative dividers, gold accents and profile stripes have no required meaning. Faint
+  tints alone cannot establish state. Check redundant cues and unresolved gaps in the
+  [P54b checklist](handoff/P54a.md). Native dialogs, headers, system pickers and the
+  developer-only rendering experiment need separate visual inspection.
+
 ## 3. Android emulator
 
 Use the [Android setup](../CONTRIBUTING.md#android) with one disposable AVD. Run

@@ -384,3 +384,13 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
   corruption handler. Use the same single file allowlist for Android 11 and older, Android 12+
   backup and device transfer. The whole user database includes device settings and local editing
   history. Manual v1 exports keep their separate portability rules.
+
+### 2026-12-17 — P5 contrast and color-vision checks
+
+Keep the PLAN §5.4 palette, IDs and glyphs. Use darker or lighter variants for foreground
+glyphs and marked control borders so even overlapping badges remain readable. Preserve
+30% base tints and reduce the strongest dark weakness alpha from 128 to 112. Use existing
+text colors for control boundaries, dashed disabled buttons and 94% pressed opacity.
+Fading the entire control lost contrast. Keep subtle dividers decorative. The
+[color check](TESTING.md#color-and-accessibility-p5) enforces contrast in Jest and reports
+simulated distances as review prompts. P54b still owns non-color state cues and Android checks.

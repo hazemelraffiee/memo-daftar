@@ -1,3 +1,5 @@
+import type { MistakeTypeId } from '../domain/mistakeTypes';
+
 // Design tokens (BRIEF §8). Colors per scheme, spacing, radii and type.
 // UI text uses IBM Plex Sans Arabic (it covers Latin too); Quran text uses only the KFGQPC font.
 
@@ -30,8 +32,10 @@ export interface Palette {
   onPrimary: string;
   accent: string;
   border: string;
+  danger: string;
+  markInk: Record<MistakeTypeId, string>;
   selection: string;
-  /** Translucent fill for marked words (per-type color is mixed in at render). */
+  /** Earlier weakness and heatmap fills. */
   weakTint: readonly [string, string, string];
 }
 
@@ -46,6 +50,16 @@ export const palettes: Readonly<Record<'light' | 'dark', Palette>> = {
     onPrimary: '#FFFDF8',
     accent: '#C9A227',
     border: '#D9D0BD',
+    danger: '#A53A35',
+    markInk: {
+      forgot: '#7A3600',
+      wrong_word: '#004D78',
+      skipped: '#663C53',
+      vowel: '#00533C',
+      tajweed: '#254C63',
+      hesitation: '#624400',
+      mutashabih: '#5B3D70',
+    },
     selection: '#1F5F4A33',
     weakTint: ['#F2B70533', '#F2B70566', '#F2B70599'],
   },
@@ -59,8 +73,18 @@ export const palettes: Readonly<Record<'light' | 'dark', Palette>> = {
     onPrimary: '#0E1A15',
     accent: '#D9B84A',
     border: '#3A352E',
+    danger: '#EC998E',
+    markInk: {
+      forgot: '#EDBB93',
+      wrong_word: '#9FCAE2',
+      skipped: '#E4B9D1',
+      vowel: '#8CD3C0',
+      tajweed: '#8DCCF0',
+      hesitation: '#EEBE53',
+      mutashabih: '#D0C2DA',
+    },
     selection: '#6FBF9F40',
-    weakTint: ['#F2B70526', '#F2B7054D', '#F2B70580'],
+    weakTint: ['#F2B70526', '#F2B7054D', '#F2B70570'],
   },
 };
 
@@ -71,3 +95,6 @@ export function withAlpha(hex: string, alpha: number): string {
     .padStart(2, '0');
   return `${hex.slice(0, 7)}${a}`;
 }
+
+export const pressedOpacity = 0.94;
+export const markTint = (color: string) => withAlpha(color, 0.3);

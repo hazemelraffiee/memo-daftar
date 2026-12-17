@@ -6,7 +6,7 @@ import { Alert, AppState, type AppStateStatus } from 'react-native';
 import Settings from '@/app/settings';
 import Tips from '@/app/round/tips';
 import RangePicker from '@/app/range-picker';
-import { fonts } from '@/theme/tokens';
+import { fonts, markTint, palettes } from '@/theme/tokens';
 import History from '@/app/passage/[passageId]';
 import Home from '@/app/index';
 import WeakSpots from '@/app/weak-spots';
@@ -16,7 +16,7 @@ import Review from '@/app/round/review';
 import { profiles } from '@/db/profiles';
 import { profile, setting } from '@/db/schema';
 import { getUserDb } from '@/db/user';
-import { MISTAKE_TYPE_IDS } from '@/domain/mistakeTypes';
+import { MISTAKE_TYPE_IDS, MISTAKE_TYPES } from '@/domain/mistakeTypes';
 import { initI18n, resources } from '@/i18n';
 import * as provider from '@/passages/PassageProvider';
 import { slices } from '@/rounds/slices';
@@ -111,6 +111,43 @@ it('keeps internal spaces, UTF-8 bytes, prefix, gaps and suffix', () => {
     { gid: 2, gap: '  ', body: '!', suffix: ' #' },
   ]);
 });
+it.each(['light', 'dark'] as const)(
+  'uses the audited %s inks for controls and overlapping badges',
+  async (scheme) => {
+    setSetting('theme', scheme);
+    const colors = palettes[scheme];
+    await render(view(<Handover />));
+    await press('handover-start');
+    mockParams = { roundId: source.store.active(profileId)!.state.round.id };
+    await screen.rerender(view(<Listen />));
+    expect(screen.getByTestId('mark-undo')).toHaveStyle({ backgroundColor: colors.surface, opacity: 1 });
+    for (const id of MISTAKE_TYPE_IDS) {
+      expect(screen.getByText(MISTAKE_TYPES[id].glyph)).toHaveStyle({ color: colors.markInk[id] });
+    }
+    for (const id of ['forgot', 'tajweed'] as const) {
+      await press('word-3');
+      await press('type-' + id);
+    }
+    const fill = markTint(MISTAKE_TYPES.tajweed.color);
+    expect(screen.getByTestId('word-3')).toHaveStyle({ backgroundColor: fill, color: colors.text });
+    for (const id of ['forgot', 'tajweed'] as const) {
+      const glyphs = screen.getAllByText(MISTAKE_TYPES[id].glyph);
+      expect(glyphs).toHaveLength(2);
+      for (const glyph of glyphs) expect(glyph).toHaveStyle({ color: colors.markInk[id] });
+    }
+    await press('word-3');
+    expect(screen.getByTestId('word-3')).toHaveStyle({
+      backgroundColor: colors.selection,
+      color: colors.primary,
+    });
+    expect(screen.getByTestId('type-tajweed')).toHaveStyle({
+      backgroundColor: fill,
+      borderColor: colors.markInk.tajweed,
+    });
+  },
+  30000,
+);
+
 it('starts once, reveals, persists a span, recovers edits and compares finished attempts', async () => {
   await render(view(<Handover />));
   await press('handover-start');

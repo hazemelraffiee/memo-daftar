@@ -8,7 +8,7 @@ import { marksAt, matching, selected, type State } from '@/domain/round';
 import { number } from '@/passages/Summary';
 import { visibleTypes } from '@/settings/passage';
 import { useTheme } from '@/theme/ThemeProvider';
-import { minTapTarget, radii, spacing, withAlpha } from '@/theme/tokens';
+import { minTapTarget, radii, spacing, markTint } from '@/theme/tokens';
 import type { Session } from './session';
 
 export function Controls({
@@ -91,12 +91,12 @@ export function Controls({
                   styles.type,
                   fontScale > 1.2 && { flexBasis: '30%' },
                   {
-                    borderColor: marked ? color : colors.border,
-                    backgroundColor: pressed || marked ? withAlpha(color, 0.3) : colors.surface,
+                    borderColor: pressed || marked ? colors.markInk[type] : colors.textMuted,
+                    backgroundColor: pressed || marked ? markTint(color) : colors.surface,
                   },
                 ]}
               >
-                <AppText weight="bold" style={{ color }}>
+                <AppText weight="bold" style={{ color: colors.markInk[type] }}>
                   {glyph}
                 </AppText>
                 <AppText

@@ -1,7 +1,7 @@
 // The 7 fixed mistake types (D-09, BRIEF §4.4). Ids are stable strings stored in user.db:
 // never rename, renumber or reuse one. Array order = display order.
 // Colors: Okabe–Ito palette (designed for color-vision deficiency); every type also has a
-// distinct badge glyph so meaning never relies on color alone. Final palette check in P3.
+// distinct badge glyph so meaning never relies on color alone.
 
 export const MISTAKE_TYPE_IDS = [
   'forgot',
@@ -16,7 +16,7 @@ export const MISTAKE_TYPE_IDS = [
 export type MistakeTypeId = (typeof MISTAKE_TYPE_IDS)[number];
 
 export interface MistakeTypeStyle {
-  /** Okabe–Ito base color (badges, legend). */
+  /** Okabe–Ito base color (tints). Badge ink is theme-specific. */
   color: string;
   /** Badge glyph (shape), distinct per type. */
   glyph: string;

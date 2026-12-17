@@ -1,17 +1,12 @@
 import { count, eq, getTableColumns } from 'drizzle-orm';
 
 import { getSetting, setSetting } from '@/settings/store';
+import { profileColors } from '@/theme/profileColors';
 import { newId } from './id';
 import { profile, round } from './schema';
 import { getUserDb } from './user';
 
-export const profileColors = {
-  jade: '#246B55',
-  blue: '#315F9A',
-  plum: '#815188',
-  clay: '#A34E35',
-  ochre: '#886117',
-} as const;
+export { profileColors };
 
 export type Profile = typeof profile.$inferSelect & { rounds: number };
 
