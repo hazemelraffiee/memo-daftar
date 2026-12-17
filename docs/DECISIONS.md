@@ -341,3 +341,12 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Label each test note fictional. The frozen notes have English identifiers. Preserve them in
   the UI font without provider credit or an Arabic language label. Real notes, attribution and
   accuracy review remain pending. Only comparison highlights use the skeleton alignment.
+
+### 2026-12-17 — P5 Android Auto Backup
+
+- Supersede P0-17's temporary WAL inclusion. In restricted full backup mode, checkpoint with
+  `wal_checkpoint(TRUNCATE)` before Android measures or copies the file. Fail on a busy or
+  incomplete checkpoint. Avoid creating databases and the platform's destructive default
+  corruption handler. Use the same single file allowlist for Android 11 and older, Android 12+
+  backup and device transfer. The whole user database includes device settings and local editing
+  history. Manual v1 exports keep their separate portability rules.

@@ -148,9 +148,20 @@ spans. Keep screenshots local.
 
 ## 5. Backup (P5)
 
-`adb shell bmgr enable true`, `adb shell bmgr backupnow io.github.hazemelraffiee.memodaftar`, uninstall, reinstall,
-`adb shell bmgr restore …`; check that `user.db` returned and `quran.db` was not part of the backup (local transport
-via `adb shell bmgr transport com.android.localtransport/.LocalTransport`).
+Run `bash scripts/emu/auto-backup.sh path/to/synthetic-release.apk` with the
+[synthetic build](#android-synthetic-smoke-test), Maestro, Python 3, Android command-line tools
+and the Android 36 Google APIs x86_64 image (rootable, no Play Store). Disconnect other devices
+first. The script creates a temporary Pixel 7 AVD and removes it after shutdown. It requires the
+local transport before enabling backup and disables automatic restore before installing the app.
+Never run individual steps against a personal installation.
+
+Maestro creates Mira, switches from English light to Arabic dark and marks word 14. The test
+copies the stopped app's main file and WAL, requests `bmgr backupnow`, reads the local transport
+archive, uninstalls, reinstalls and explicitly restores set 1 for this package. Before launching,
+it checks that only `user.db` returned. The Python check requires a mark visible only with the WAL,
+compares all rows and checks integrity, foreign keys and archive bytes. Maestro then reopens the
+active round and checks the mark and switch. The fresh asset must match the pinned synthetic hash.
+Keep the databases, archive and screenshots under ignored `artifacts/auto-backup.*` local.
 
 ## P1 data tooling
 
