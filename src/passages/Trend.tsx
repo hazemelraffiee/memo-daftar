@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { focusAfterLayout } from '@/components/focus';
 import { useTranslation } from 'react-i18next';
 import { View, StyleSheet } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
@@ -41,11 +43,18 @@ export function Trend({
 }) {
   const { colors } = useTheme();
   const label = useTrendLabel();
+  const chart = useRef<React.ComponentRef<typeof View>>(null);
+  const previous = useRef(offset);
+  useEffect(() => {
+    if (previous.current !== offset) focusAfterLayout(chart);
+    previous.current = offset;
+  }, [offset]);
   const height = mini ? 36 : 92;
   const max = Math.max(1, peak ?? 0, ...points.map((p) => p.total));
   if (!points.length) return null;
   return (
     <View
+      ref={chart}
       style={mini ? styles.mini : styles.chart}
       accessible={!mini}
       accessibilityRole="image"

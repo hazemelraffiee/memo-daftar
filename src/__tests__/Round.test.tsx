@@ -632,6 +632,8 @@ it('preserves selection through notes, skips links and replays a linked reverse 
   await render(view(<Listen />));
   await press('word-21');
   await press('marker-9');
+  expect(screen.queryByTestId('word-21')).toBeNull();
+  expect(screen.getByTestId('type-forgot')).toBeEnabled();
   expect(screen.getByText(resources.en.screens.tips.single)).toBeOnTheScreen();
   await press('similar-close');
   await press('word-20');

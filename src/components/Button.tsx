@@ -7,7 +7,7 @@ import { minTapTarget, pressedOpacity, radii, spacing } from '@/theme/tokens';
 import { AppText } from './AppText';
 
 export interface ButtonProps extends Omit<PressableProps, 'children'> {
-  ref?: Ref<View>;
+  ref?: Ref<React.ComponentRef<typeof View>>;
   label: string;
   kind?: 'primary' | 'secondary';
   selected?: boolean;

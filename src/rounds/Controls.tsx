@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { focusAfterLayout } from '@/components/focus';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { MISTAKE_TYPES } from '@/domain/mistakeTypes';
@@ -19,7 +20,7 @@ export function Controls({
   dismiss,
 }: {
   dismiss: () => void;
-  offer: (id: string, word: number) => void;
+  offer: (id: string, word: number, returnFocus: () => void) => void;
   state: State;
   session: Session;
   finish: () => void;
@@ -29,6 +30,7 @@ export function Controls({
   const { colors } = useTheme();
   const [types] = useState(visibleTypes);
   const { fontScale, width } = useWindowDimensions();
+  const status = useRef<React.ComponentRef<typeof Text>>(null);
   const span = selected(state);
   const existing = span && span.startWord === span.endWord ? marksAt(state, span.startWord) : [];
   return (
@@ -43,6 +45,7 @@ export function Controls({
             variant="caption"
             weight="medium"
             style={{ flex: 1 }}
+            ref={status}
             testID="mark-status"
           >
             {span
@@ -81,11 +84,13 @@ export function Controls({
                 disabled={!span}
                 accessibilityState={{ disabled: !span, selected: marked }}
                 onPress={() => {
+                  dismiss();
                   const before = session.read();
                   if (!session.send({ kind: 'toggle', type }) || type !== 'mutashabih') return;
                   const after = session.read();
                   const added = after.history[after.cursor - 1]?.after;
-                  if (added && after.marks.length > before.marks.length) offer(added.id, added.startWord);
+                  if (added && after.marks.length > before.marks.length)
+                    offer(added.id, added.startWord, () => focusAfterLayout(status));
                 }}
                 style={({ pressed }) => [
                   styles.type,

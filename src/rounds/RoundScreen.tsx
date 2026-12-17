@@ -56,8 +56,15 @@ function Content({ source, controller, active }: { source: Passages; controller:
   const weakKey = `round_weak_${round.id}` as const;
   const [weak, setWeak] = useState(() => weakSpotsEnabled(round.id));
   const [sheet, setSheet] = useState<Sheet>();
-  const onMarker = useCallback((ayah: number) => setSheet({ ayah }), []);
+  const onMarker = useCallback(
+    (ayah: number, returnFocus: () => void) => setSheet({ ayah, returnFocus }),
+    [],
+  );
   const close = () => setSheet(undefined);
+  const dismissSheet = useCallback(() => {
+    setSheet(undefined);
+    if (sheet) requestAnimationFrame(sheet.returnFocus);
+  }, [sheet]);
   useListenerClock(controller, active);
   const exit = useCallback(() => {
     if (controller.read().editing) controller.send({ kind: 'review' });
@@ -67,12 +74,12 @@ function Content({ source, controller, active }: { source: Passages; controller:
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (sheet) setSheet(undefined);
+        if (sheet) dismissSheet();
         else exit();
         return true;
       });
       return () => sub.remove();
-    }, [exit, sheet]),
+    }, [exit, sheet, dismissSheet]),
   );
   function finish() {
     if (editing) return exit();
@@ -159,7 +166,12 @@ function Content({ source, controller, active }: { source: Passages; controller:
             </Pressable>
           ) : null}
           <View style={{ flex: 1 }}>
-            <View style={{ flex: 1 }} onTouchStart={sheet ? close : undefined}>
+            <View
+              importantForAccessibility={sheet ? 'no-hide-descendants' : 'auto'}
+              accessibilityElementsHidden={!!sheet}
+              style={{ flex: 1 }}
+              onTouchStart={sheet ? close : undefined}
+            >
               <Passage
                 source={source}
                 session={controller}
@@ -176,7 +188,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
                 sheet={sheet}
                 source={source}
                 session={controller}
-                close={close}
+                close={dismissSheet}
               />
             ) : null}
           </View>
@@ -185,9 +197,9 @@ function Content({ source, controller, active }: { source: Passages; controller:
             state={state}
             session={controller}
             finish={finish}
-            offer={(markId, word) => {
+            offer={(markId, word, returnFocus) => {
               const ayah = source.similar.origin(word);
-              if (ayah) setSheet({ markId, ayah });
+              if (ayah) setSheet({ markId, ayah, returnFocus });
             }}
           />
         </>

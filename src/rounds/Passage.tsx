@@ -3,6 +3,7 @@ import { Fragment, memo, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { opener } from '@/components/focus';
 import { Button } from '@/components/Button';
 import { MISTAKE_TYPES } from '@/domain/mistakeTypes';
 import type { Ayah } from '@/domain/ranges';
@@ -22,7 +23,7 @@ interface Base {
   source: Passages;
   session: Session;
   interactive: boolean;
-  onMarker?: (ayah: number) => void;
+  onMarker?: (ayah: number, returnFocus: () => void) => void;
 }
 const Block = memo(function Block({
   row,
@@ -116,7 +117,7 @@ const Block = memo(function Block({
           testID={`marker-${row.gid}`}
           label={ts('tips.marker', { address: address(row.gid) })}
           style={{ alignSelf: 'flex-end', borderRadius: 24, backgroundColor: colors.surfaceAlt }}
-          onPress={() => onMarker(row.gid)}
+          onPress={(event) => onMarker(row.gid, opener(event))}
         />
       ) : null}
       <WordDetails
