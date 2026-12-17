@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import type { Profile } from '@/db/profiles';
 import { currentLanguage, formatNumber } from '@/i18n';
+import { displayName } from '@/profiles/displayName';
 import { useProfiles } from '@/profiles/useProfiles';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
@@ -16,11 +17,12 @@ export default function ProfilesScreen() {
   const { colors } = useTheme();
 
   function row(p: Profile) {
+    const name = displayName(p, [...active, ...archived]);
     return (
       <View key={p.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: p.color }]}>
         <View style={styles.heading}>
           <AppText variant="title" weight="semiBold" style={styles.name}>
-            {p.name}
+            {name}
           </AppText>
           {current?.id === p.id ? (
             <AppText weight="semiBold" style={{ color: colors.primary }}>
@@ -33,7 +35,7 @@ export default function ProfilesScreen() {
           <Link href={{ pathname: '/settings/profile', params: { id: p.id } }} asChild>
             <Button
               label={t('profiles.edit')}
-              accessibilityLabel={t('profiles.editName', { name: p.name })}
+              accessibilityLabel={t('profiles.editName', { name })}
               style={styles.action}
               testID={`edit-${p.id}`}
             />
@@ -41,6 +43,8 @@ export default function ProfilesScreen() {
           {p.archivedAt !== null ? (
             <Button
               label={t('profiles.restore')}
+              testID={`restore-${p.id}`}
+              accessibilityLabel={t('profiles.restoreName', { name })}
               style={styles.action}
               onPress={() => apply((store) => store.restore(p.id))}
             />

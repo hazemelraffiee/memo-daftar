@@ -30,6 +30,7 @@ export function NameField({ name, onChange }: { name: string; onChange: (value: 
           {
             color: colors.text,
             backgroundColor: colors.surface,
+            borderWidth: focused ? 3 : 1.5,
             borderColor: focused ? colors.primary : colors.textMuted,
           },
         ]}
@@ -41,6 +42,7 @@ export function NameField({ name, onChange }: { name: string; onChange: (value: 
 export function ColorField({ color, onChange }: { color: string; onChange: (value: string) => void }) {
   const { t } = useTranslation('screens');
   const { colors } = useTheme();
+  const [focused, setFocused] = useState<string>();
   return (
     <>
       <AppText weight="semiBold">{t('profiles.color')}</AppText>
@@ -55,12 +57,18 @@ export function ColorField({ color, onChange }: { color: string; onChange: (valu
               accessibilityRole="radio"
               accessibilityLabel={t(`profiles.colors.${key}`)}
               accessibilityState={{ checked: selected }}
+              onFocus={() => setFocused(key)}
+              onBlur={() => setFocused(undefined)}
               onPress={() => onChange(value)}
-              style={[styles.swatch, { borderColor: selected ? colors.text : 'transparent' }]}
+              style={[
+                styles.swatch,
+                focused === key && { outlineWidth: 2, outlineOffset: 1, outlineColor: colors.text },
+                { borderColor: selected ? colors.text : 'transparent' },
+              ]}
             >
               <View style={[styles.dot, { backgroundColor: value, borderColor: colors.textMuted }]}>
                 {selected ? (
-                  <AppText weight="bold" style={styles.check}>
+                  <AppText allowFontScaling={false} weight="bold" style={styles.check}>
                     {checkMark}
                   </AppText>
                 ) : null}
@@ -79,7 +87,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.ui,
     minHeight: 56,
     paddingHorizontal: spacing.lg,
-    borderWidth: 1.5,
+
     borderRadius: radii.md,
   },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

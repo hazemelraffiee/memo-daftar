@@ -50,7 +50,7 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm },
-  flex: { flex: 1 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  flex: { flexBasis: 100, flexGrow: 1, paddingHorizontal: spacing.xs },
   links: { gap: spacing.sm, marginTop: spacing.lg },
 });

@@ -19,7 +19,7 @@ export function NumberWheel({ choice, close }: { choice: Choice; close: () => vo
   const { t: tc } = useTranslation();
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
-  const height = Math.max(minTapTarget, Math.ceil(32 * fontScale)) + spacing.sm;
+  const height = Math.max(minTapTarget, Math.ceil(36 * fontScale)) + spacing.sm;
   return (
     <Modal transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}>
@@ -42,8 +42,12 @@ export function NumberWheel({ choice, close }: { choice: Choice; close: () => vo
                 <Button
                   testID={`choice-${item}`}
                   selected={selected}
-                  style={{ height: height - spacing.sm, marginBottom: spacing.sm }}
-                  label={selected ? t('rangePicker.selected', { value: number(item) }) : number(item)}
+                  style={{
+                    paddingHorizontal: spacing.xs,
+                    height: height - spacing.sm,
+                    marginBottom: spacing.sm,
+                  }}
+                  label={number(item)}
                   onPress={() => {
                     choice.select(item);
                     close();

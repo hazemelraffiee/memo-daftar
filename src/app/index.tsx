@@ -8,6 +8,7 @@ import { Screen } from '@/components/Screen';
 import { currentLanguage, formatNumber } from '@/i18n';
 import { usePassages } from '@/passages/PassageProvider';
 import { RoundEntry, RecentPassages } from '@/rounds/HomeRounds';
+import { displayName } from '@/profiles/displayName';
 import { useProfiles } from '@/profiles/useProfiles';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
@@ -16,8 +17,9 @@ export default function Home() {
   const { t } = useTranslation('screens');
   const { t: tc } = useTranslation();
   const { colors } = useTheme();
-  const { current, active, apply } = useProfiles();
+  const { current, active, archived, apply } = useProfiles();
   const source = usePassages();
+  const all = [...active, ...archived];
   const ready = source && typeof source === 'object';
   if (!current) return <Redirect href="/onboarding" />;
   return (
@@ -30,7 +32,7 @@ export default function Home() {
           {t('home.currentProfile')}
         </AppText>
         <AppText variant="display" weight="bold" testID="current-name">
-          {current.name}
+          {displayName(current, all)}
         </AppText>
         <AppText style={{ color: colors.primary }} weight="semiBold">
           {current.rounds
@@ -50,8 +52,8 @@ export default function Home() {
               .map((p) => (
                 <Button
                   key={p.id}
-                  label={p.name}
-                  accessibilityLabel={t('home.switchTo', { name: p.name })}
+                  label={displayName(p, all)}
+                  accessibilityLabel={t('home.switchTo', { name: displayName(p, all) })}
                   style={{ borderStartWidth: 5, borderStartColor: p.color, maxWidth: '100%' }}
                   testID={`switch-${p.id}`}
                   onPress={() => apply((store) => store.select(p.id))}

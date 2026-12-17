@@ -1,3 +1,4 @@
+import About from '@/app/settings/about';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import Home from '@/app/index';
@@ -154,4 +155,54 @@ it('edits the name and color together', async () => {
   await fireEvent.press(screen.getByTestId('color-plum'));
   await fireEvent.press(screen.getByTestId('profile-save'));
   expect(store.read().current).toMatchObject({ name: 'Test', color: '#815188' });
+});
+
+it('distinguishes namesakes on Home and archived actions, even with identical colors', async () => {
+  const store = profiles();
+  const a = store.add('Noor', '#123456').current!;
+  const b = store.add('Noor', '#123456').current!;
+  store.add('Mira', '#123456');
+  await render(
+    <ThemeProvider>
+      <Home />
+    </ThemeProvider>,
+  );
+  expect(screen.getByLabelText('Switch to Noor (1)')).toBeVisible();
+  expect(screen.getByLabelText('Switch to Noor (2)')).toBeVisible();
+  store.archive(b);
+  store.archive(a);
+  await screen.rerender(
+    <ThemeProvider>
+      <Profiles />
+    </ThemeProvider>,
+  );
+  expect(screen.getByLabelText('Restore Noor (1)')).toBeVisible();
+  await fireEvent.press(screen.getByLabelText('Restore Noor (2)'));
+  expect(store.read().archived.map((p) => p.id)).toEqual([a.id]);
+});
+
+it('shows focus and selected state without hue and provides large underlined links', async () => {
+  await render(
+    <ThemeProvider>
+      <Editor />
+    </ThemeProvider>,
+  );
+  const input = screen.getByTestId('profile-name');
+  await fireEvent(input, 'focus');
+  expect(input).toHaveStyle({ borderWidth: 3 });
+  const blue = screen.getByTestId('color-blue');
+  await fireEvent(blue, 'focus');
+  expect(blue).toHaveStyle({ outlineWidth: 2 });
+  await fireEvent.press(blue);
+  expect(blue).toBeChecked();
+  expect(screen.getByText('✓')).toHaveProp('allowFontScaling', false);
+  await screen.rerender(
+    <ThemeProvider>
+      <About />
+    </ThemeProvider>,
+  );
+  const links = screen.getAllByRole('link');
+  expect(links).toHaveLength(2);
+  for (const link of links)
+    expect(link).toHaveStyle({ minHeight: 48, minWidth: 48, textDecorationLine: 'underline' });
 });

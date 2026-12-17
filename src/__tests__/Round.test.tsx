@@ -140,6 +140,7 @@ it.each(['light', 'dark'] as const)(
       backgroundColor: colors.selection,
       color: colors.primary,
     });
+    expect(screen.getByTestId('type-tajweed')).toHaveTextContent('✓');
     expect(screen.getByTestId('type-tajweed')).toHaveStyle({
       backgroundColor: fill,
       borderColor: colors.markInk.tajweed,
@@ -714,6 +715,7 @@ it.each([
     await screen.rerender(view(<Settings />));
     expect(screen.getByTestId('size-value')).toHaveTextContent(label);
     expect(screen.getByTestId('weak-off')).toBeSelected();
+    expect(screen.getByTestId('weak-off')).toHaveTextContent('✓');
     expect(screen.getByTestId('visible-forgot')).not.toBeSelected();
     await screen.rerender(view(<Listen />));
     expect(screen.getByTestId('weak-toggle')).toBeChecked();

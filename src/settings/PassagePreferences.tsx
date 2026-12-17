@@ -115,9 +115,9 @@ export function PassagePreferences() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
   group: { gap: spacing.sm },
-  flex: { flex: 1, paddingHorizontal: spacing.xs },
+  flex: { flexBasis: 88, flexGrow: 1, paddingHorizontal: spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   type: { flexBasis: '46%', flexGrow: 1, paddingHorizontal: spacing.sm },
 });

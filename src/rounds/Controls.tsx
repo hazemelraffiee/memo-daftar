@@ -28,7 +28,7 @@ export function Controls({
   const { t: ts } = useTranslation('screens');
   const { colors } = useTheme();
   const [types] = useState(visibleTypes);
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width } = useWindowDimensions();
   const span = selected(state);
   const existing = span && span.startWord === span.endWord ? marksAt(state, span.startWord) : [];
   return (
@@ -90,6 +90,8 @@ export function Controls({
                 style={({ pressed }) => [
                   styles.type,
                   fontScale > 1.2 && { flexBasis: '30%' },
+                  (width < 360 || fontScale > 1.6) && { flexBasis: '46%' },
+                  !span && { borderStyle: 'dashed' },
                   {
                     borderColor: pressed || marked ? colors.markInk[type] : colors.textMuted,
                     backgroundColor: pressed || marked ? markTint(color) : colors.surface,
@@ -97,6 +99,7 @@ export function Controls({
                 ]}
               >
                 <AppText weight="bold" style={{ color: colors.markInk[type] }}>
+                  {marked ? check : null}
                   {glyph}
                 </AppText>
                 <AppText
@@ -138,6 +141,7 @@ export function Controls({
     </View>
   );
 }
+const check = '✓';
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.xs, alignItems: 'center' },
   type: {

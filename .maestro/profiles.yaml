@@ -56,7 +56,7 @@ name: Profile isolation and Arabic onboarding
 - tapOn: { id: profile-archive }
 - tapOn: { id: 'android:id/button1' }
 - takeScreenshot: ar-archive
-- tapOn: استعادة
+- tapOn: { id: 'restore-.*' }
 - tapOn: 'تعديل ملف Rami'
 - tapOn: { id: profile-delete }
 - assertVisible: '.*عدد الجلسات التي ستُحذف: ٠.*'

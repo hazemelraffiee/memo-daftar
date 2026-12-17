@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
+import { minTapTarget } from '@/theme/tokens';
 import { Linking } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -27,7 +28,13 @@ export default function AboutScreen() {
       <AppText>{t('creditTanzil')}</AppText>
       <AppText
         accessibilityRole="link"
-        style={{ color: colors.primary }}
+        style={{
+          color: colors.primary,
+          minHeight: minTapTarget,
+          minWidth: minTapTarget,
+          textDecorationLine: 'underline',
+          textAlignVertical: 'center',
+        }}
         onPress={() => void Linking.openURL(QURANPEDIA_URL)}
       >
         {t('creditQuranpedia', { version: QURANPEDIA_DUMP_VERSION })}
@@ -35,7 +42,13 @@ export default function AboutScreen() {
       <AppText>{t('creditPlex')}</AppText>
       <AppText
         accessibilityRole="link"
-        style={{ color: colors.primary }}
+        style={{
+          color: colors.primary,
+          minHeight: minTapTarget,
+          minWidth: minTapTarget,
+          textDecorationLine: 'underline',
+          textAlignVertical: 'center',
+        }}
         onPress={() => void Linking.openURL(REPO_URL)}
       >
         {t('sourceCode', { url: REPO_URL })}
