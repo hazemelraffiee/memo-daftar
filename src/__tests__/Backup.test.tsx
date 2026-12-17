@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { reloadAppAsync } from 'expo';
 import { getDocumentAsync } from 'expo-document-picker';
 import { shareAsync } from 'expo-sharing';
 import { Alert } from 'react-native';
@@ -15,6 +16,7 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 const mockDelete = jest.fn(),
   mockWrite = jest.fn();
 let mockBytes: Uint8Array;
+jest.mock('expo', () => ({ ...jest.requireActual('expo'), reloadAppAsync: jest.fn() }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn() }));
 jest.mock('expo-file-system', () => ({
@@ -93,6 +95,8 @@ it.each(['ar', 'en'] as const)(
     await press('backup-import');
     expect(mockDelete).toHaveBeenCalledTimes(1);
     expect(screen.getByText(t.preview)).toBeVisible();
+    expect(screen.getByLabelText([t.profiles, lang === 'ar' ? '١' : '1'].join(' · '))).toBeVisible();
+    expect(screen.getByLabelText([t.marks, lang === 'ar' ? '٠' : '0'].join(' · '))).toBeVisible();
     expect(screen.getByRole('button', { name: t.merge })).toBeVisible();
     await press('backup-merge');
     expect(Alert.alert).toHaveBeenCalledWith(t.confirmMerge, expect.any(String), expect.any(Array));
@@ -106,6 +110,13 @@ it.each(['ar', 'en'] as const)(
     expect(profiles().read().current?.name).toBe('Mira');
     await act(() => buttons![1]!.onPress!());
     expect(screen.getByText(t.done)).toBeVisible();
+    expect(screen.getByTestId('restore-scroll')).toContainElement(screen.getByTestId('backup-finish'));
+    await fireEvent(screen.getByTestId('restore-modal'), 'requestClose');
+    expect(screen.queryByTestId('backup-import')).toBeNull();
+    jest.mocked(reloadAppAsync).mockRejectedValueOnce(new Error('test'));
+    await press('backup-finish');
+    expect(Alert.alert).toHaveBeenLastCalledWith(t.restartError);
+    expect(screen.getByRole('button', { name: t.restart })).toBeEnabled();
     expect(profiles().read().current?.name).toBe('Noor');
     expect(getSetting('language')).toBe(lang);
     expect(getSetting('theme')).toBe('dark');
