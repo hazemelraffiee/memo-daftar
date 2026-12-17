@@ -3,12 +3,13 @@ import { getDocumentAsync } from 'expo-document-picker';
 import { shareAsync } from 'expo-sharing';
 import { Alert } from 'react-native';
 import BackupScreen from '@/app/settings/backup';
-import { exportFile } from '@/db/backup';
+import { passageScale, weakSpotsEnabled, visibleTypes } from '@/settings/passage';
+import { exportFile, previewFile } from '@/db/backup';
 import { profiles } from '@/db/profiles';
 import { profile, setting } from '@/db/schema';
 import { getUserDb } from '@/db/user';
 import { initI18n, resources } from '@/i18n';
-import { getSetting, setSetting } from '@/settings/store';
+import { getSetting, setSetting, tipsEnabled } from '@/settings/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
 const mockDelete = jest.fn(),
@@ -135,4 +136,50 @@ it('cancels the picker silently and reports invalid bytes, incompatible schema a
   await press('backup-import');
   expect(Alert.alert).toHaveBeenLastCalledWith(t.readError);
   expect(profiles().read().current).toBeUndefined();
+});
+
+it.each(['merge', 'replace'] as const)(
+  'reads restored preferences after %s without importing language',
+  (mode) => {
+    setSetting('language', 'en');
+    setSetting('rtl_reload_guard', 'en');
+    setSetting('quran_font_scale', '0.75');
+    setSetting('round_weak_local', 'true');
+    const incoming = JSON.parse(data);
+    Object.assign(incoming.settings, {
+      language: 'ar',
+      rtl_reload_guard: 'ar',
+      quran_font_scale: '2',
+      tips_enabled: '0',
+      show_weak_spots_default: 'false',
+      hidden_types: '["wrong_word","vowel"]',
+    });
+    previewFile(JSON.stringify(incoming)).confirm(mode);
+    expect(initI18n()).toBe('en');
+    expect(getSetting('rtl_reload_guard')).toBe('en');
+    expect(passageScale()).toBe(mode === 'merge' ? 0.75 : 2);
+    expect(weakSpotsEnabled()).toBe(false);
+    expect(weakSpotsEnabled('local')).toBe(mode === 'merge');
+    expect(tipsEnabled()).toBe(false);
+    expect(visibleTypes()).toEqual(['forgot', 'skipped', 'tajweed', 'hesitation', 'mutashabih']);
+    const portable = JSON.parse(exportFile('test')).settings;
+    expect(portable).not.toHaveProperty('language');
+    expect(portable).not.toHaveProperty('rtl_reload_guard');
+    expect(portable).not.toHaveProperty('round_weak_local');
+  },
+);
+
+it('keeps following the device locale on first restore and resets absent preferences', () => {
+  const device = initI18n();
+  setSetting('hidden_types', '["forgot"]');
+  setSetting('quran_font_scale', '1.75');
+  setSetting('show_weak_spots_default', 'false');
+  setSetting('tips_enabled', 'false');
+  previewFile(data).confirm('replace');
+  expect(getSetting('language')).toBeNull();
+  expect(initI18n()).toBe(device);
+  expect(passageScale()).toBe(1);
+  expect(visibleTypes()).toHaveLength(7);
+  expect(weakSpotsEnabled()).toBe(true);
+  expect(tipsEnabled()).toBe(true);
 });
