@@ -87,7 +87,7 @@ export function Review({
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
           {MISTAKE_TYPE_IDS.map((type) => (
             <View key={type} style={[styles.row, { flexBasis: '48%', flexGrow: 1 }]}>
-              <AppText style={{ color: MISTAKE_TYPES[type].color }}>{MISTAKE_TYPES[type].glyph}</AppText>
+              <AppText style={{ color: colors.markInk[type] }}>{MISTAKE_TYPES[type].glyph}</AppText>
               <AppText style={{ flex: 1 }} variant="caption">
                 {t(`mistakeTypes.${type}`)}
               </AppText>

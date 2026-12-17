@@ -12,7 +12,7 @@ import type { Passages } from '@/passages/PassageProvider';
 import { number } from '@/passages/Summary';
 import { getSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, spacing, withAlpha } from '@/theme/tokens';
+import { fonts, spacing, markTint } from '@/theme/tokens';
 import { Comparison, useAddress } from './Comparison';
 import type { Session } from './session';
 import { slices } from './slices';
@@ -75,7 +75,7 @@ const Block = memo(function Block({
           const backgroundColor = chosen
             ? colors.selection
             : last
-              ? withAlpha(MISTAKE_TYPES[last.type].color, 0.3)
+              ? markTint(MISTAKE_TYPES[last.type].color)
               : colors.weakTint[level - 1];
           const badges = [...new Set(marks.filter((m) => m.endWord === gid).map((m) => m.type))];
           return (
@@ -98,7 +98,7 @@ const Block = memo(function Block({
                 {badges.map((type) => (
                   <Text
                     key={type}
-                    style={{ fontFamily: fonts.ui, fontSize: size * 0.52, color: MISTAKE_TYPES[type].color }}
+                    style={{ fontFamily: fonts.ui, fontSize: size * 0.52, color: colors.markInk[type] }}
                   >
                     {MISTAKE_TYPES[type].glyph}
                   </Text>

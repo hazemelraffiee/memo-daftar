@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { profileColors } from '@/db/profiles';
+import { profileCheck, profileColors } from '@/theme/profileColors';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, minTapTarget, radii, spacing, typeScale } from '@/theme/tokens';
 
@@ -30,7 +30,7 @@ export function NameField({ name, onChange }: { name: string; onChange: (value: 
           {
             color: colors.text,
             backgroundColor: colors.surface,
-            borderColor: focused ? colors.primary : colors.border,
+            borderColor: focused ? colors.primary : colors.textMuted,
           },
         ]}
       />
@@ -58,7 +58,7 @@ export function ColorField({ color, onChange }: { color: string; onChange: (valu
               onPress={() => onChange(value)}
               style={[styles.swatch, { borderColor: selected ? colors.text : 'transparent' }]}
             >
-              <View style={[styles.dot, { backgroundColor: value }]}>
+              <View style={[styles.dot, { backgroundColor: value, borderColor: colors.textMuted }]}>
                 {selected ? (
                   <AppText weight="bold" style={styles.check}>
                     {checkMark}
@@ -91,6 +91,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: { width: 36, height: 36, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
-  check: { color: '#FFFFFF' },
+  dot: {
+    borderWidth: 1,
+    width: 36,
+    height: 36,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  check: { color: profileCheck },
 });

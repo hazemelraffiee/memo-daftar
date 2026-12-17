@@ -50,7 +50,7 @@ Review                                                                          
 - **Selection:** tapping a word selects it (selection background + primary text color). Tapping a second word
   extends to a span (continuous highlight across words and ayat). Tapping the selected word again clears.
 - **Marks:** per-type background tint (~30 % alpha of the type color) on every word of the span, plus a small glyph
-  badge (●■▲◆★≈⇄) after the last word of the span, in the type color and the UI font. Several marks on one word:
+  badge (●■▲◆★≈⇄) after the last word of the span, in theme-adjusted type ink and the UI font. Several marks on one word:
   the tint of the most recent mark, and one badge per type.
 - **Earlier weak spots** (toggle): faint warm tint below marks, 3 levels.
 - **Mutashabih marker:** small ⇄-style marker after the ayah-end ornament; tap opens a sheet (never blocks marking).
@@ -72,9 +72,10 @@ Single source: `src/domain/mistakeTypes.ts`; labels in `messages/*/dev.json` (mo
 | `hesitation` | ≈     | `#E69F00` orange         | تردد                | Hesitation               |
 | `mutashabih` | ⇄     | `#7A5195` purple         | انتقال لآية متشابهة | Jumped to a similar ayah |
 
-Okabe–Ito is designed to stay distinguishable under the common color-vision deficiencies; the glyphs make the types
-distinct without color. P5 adds a script that checks tint contrast against both theme backgrounds and simulated CVD
-distances.
+The table gives base colors for tints. Use theme-specific `markInk` for small glyphs and active
+outlines, including when multiple marks end on the same word. Similar colors can converge under
+color-vision deficiency. Keep the distinct glyphs, localized names and review counts.
+Run [the color audit](TESTING.md#color-and-accessibility-p5) after changes.
 
 ## 5. RTL rules
 
