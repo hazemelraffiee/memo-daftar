@@ -2,12 +2,16 @@
 # Android 16 Google APIs (rootable), no account or existing AVD data. See docs/TESTING.md.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# Also serialize local disposable sessions when launched by separate callers.
+mkdir -p artifacts
+exec 9>artifacts/p55-avd.lock
+flock -n 9 || { echo "Another P5 device test is active"; exit 1; }
 export BACKUP_APK="${1:?Pass the synthetic release APK}"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/sdk}"
 export EMU_SERIAL=emulator-5554
+export DISPOSABLE_AVD=1
 [[ -f "$BACKUP_APK" ]]
 [[ -z "$("$ANDROID_HOME/platform-tools/adb" devices | sed '1d;/^$/d')" ]]
-mkdir -p artifacts
 export SHOTS
 SHOTS=$(mktemp -d "$PWD/artifacts/auto-backup.XXXXXXXX")
 export ANDROID_AVD_HOME="$SHOTS/avd"

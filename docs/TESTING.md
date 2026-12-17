@@ -189,7 +189,7 @@ spans. Keep screenshots local.
 ## 5. Backup (P5)
 
 Run `bash scripts/emu/auto-backup.sh path/to/synthetic-release.apk` with the
-[synthetic build](#android-synthetic-smoke-test), Maestro, Python 3, Android command-line tools
+[synthetic build](#android-synthetic-smoke-test), Maestro, Python 3, flock, Android command-line tools
 and the Android 36 Google APIs x86_64 image (rootable, no Play Store). Disconnect other devices
 first. The script creates a temporary Pixel 7 AVD and removes it after shutdown. It requires the
 local transport before enabling backup and disables automatic restore before installing the app.

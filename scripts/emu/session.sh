@@ -15,9 +15,10 @@ AVD="${AVD:-car-emu-phone}"
 source scripts/emu/lib.sh
 
 EMU_PID=""
+READY=false
 cleanup() {
   local rc=$?
-  if [ "$rc" -ne 0 ] && "$ADB" devices | grep -q '^emulator-'; then
+  if "$READY" && [ "$rc" -ne 0 ] && "$ADB" devices | grep -q '^emulator-'; then
     log "failed (exit $rc): saving fail.png, fail-ui.xml and fail-logcat.txt in $SHOTS"
     shot fail || true
     ui_dump >"$SHOTS/fail-ui.xml" 2>/dev/null || true
@@ -25,7 +26,9 @@ cleanup() {
   fi
   if [ -n "$EMU_PID" ] && kill -0 "$EMU_PID" 2>/dev/null; then
     log "shutting down emulator"
-    adb_ emu kill >/dev/null 2>&1 || true
+    if "$READY"; then adb_ emu kill >/dev/null 2>&1 || true
+    else kill "$EMU_PID" 2>/dev/null || true
+    fi
     for _ in $(seq 20); do kill -0 "$EMU_PID" 2>/dev/null || break; sleep 1; done
     kill "$EMU_PID" 2>/dev/null || true
   fi
@@ -33,6 +36,7 @@ cleanup() {
 trap cleanup EXIT
 
 if "$ADB" devices | grep -q '^emulator-'; then
+  if [[ "${DISPOSABLE_AVD:-}" == 1 ]]; then log "refusing to reuse a running emulator"; exit 1; fi
   log "an emulator is already running; using it"
 else
   log "booting $AVD"
@@ -41,7 +45,12 @@ else
   EMU_PID=$!
 fi
 
-"$ADB" wait-for-device
+adb_ wait-for-device
+if [[ "${DISPOSABLE_AVD:-}" == 1 ]]; then
+  [[ -n "$EMU_PID" && "$(adb_ emu avd name | head -1 | tr -d '\r')" == "$AVD" ]]
+  [[ "$("$ADB" devices | sed '1d;/^$/d' | awk '{print $1}')" == "$EMU_SERIAL" ]]
+fi
+READY=true
 for _ in $(seq 180); do
   [ "$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
   sleep 2
