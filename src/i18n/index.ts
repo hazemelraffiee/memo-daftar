@@ -3,11 +3,13 @@ import { createInstance } from 'i18next';
 import { I18nManager } from 'react-native';
 import { initReactI18next } from 'react-i18next';
 
+import arBackup from '@messages/ar/backup.json';
 import arCommon from '@messages/ar/common.json';
 import arDev from '@messages/ar/dev.json';
 import arMarking from '@messages/ar/marking.json';
 import arScreens from '@messages/ar/screens.json';
 import arSettings from '@messages/ar/settings.json';
+import enBackup from '@messages/en/backup.json';
 import enCommon from '@messages/en/common.json';
 import enDev from '@messages/en/dev.json';
 import enMarking from '@messages/en/marking.json';
@@ -21,11 +23,25 @@ import { isRtl, resolveLanguage, type Language } from './languages';
 export * from './languages';
 
 export const resources = {
-  ar: { common: arCommon, screens: arScreens, settings: arSettings, dev: arDev, marking: arMarking },
-  en: { common: enCommon, screens: enScreens, settings: enSettings, dev: enDev, marking: enMarking },
+  ar: {
+    backup: arBackup,
+    common: arCommon,
+    screens: arScreens,
+    settings: arSettings,
+    dev: arDev,
+    marking: arMarking,
+  },
+  en: {
+    backup: enBackup,
+    common: enCommon,
+    screens: enScreens,
+    settings: enSettings,
+    dev: enDev,
+    marking: enMarking,
+  },
 } as const;
 
-export const NAMESPACES = ['common', 'screens', 'settings', 'dev', 'marking'] as const;
+export const NAMESPACES = ['common', 'screens', 'settings', 'dev', 'marking', 'backup'] as const;
 
 const i18n = createInstance();
 let current: Language = 'en';

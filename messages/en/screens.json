@@ -138,10 +138,6 @@
       "ochre": "Ochre"
     }
   },
-  "backup": {
-    "title": "Backup and restore",
-    "body": "Export a backup file and import it on another phone."
-  },
   "spike": {
     "title": "Rendering preview · Test data only"
   }

@@ -341,3 +341,23 @@ per [the maintenance plan](OPEN-SOURCE-PLAN.md#5-github-operations-for-one-maint
 - Label each test note fictional. The frozen notes have English identifiers. Preserve them in
   the UI font without provider credit or an Arabic language label. Real notes, attribution and
   accuracy review remain pending. Only comparison highlights use the skeleton alignment.
+
+### 2026-12-17 — P5 manual backup (R-52)
+
+- Pin Expo Document Picker 58.0.5, File System 58.0.18 and Sharing 58.0.24 for SDK 58.
+  Use the Android system picker and share sheet. Keep JSON uncompressed with a 16 MiB
+  limit on both paths to bound in-memory parsing. Warn about the unencrypted contents.
+  Delete the picker's cache copy after reading. Give each share a separate private cache file.
+  A recipient may read after the chooser closes, so prune copies older than one hour on the
+  next export. Chooser dismissal supplies no delivery receipt.
+- Offer restore on onboarding and in settings. Require an active profile. Keep the language
+  and RTL guard on the device. Merge fills missing preferences and keeps local values on ties.
+  Replace removes local sessions, overrides and absent portable preferences. Restart after
+  commit to refresh all screens. Recheck the previewed store before writing.
+- Use the local ID for identical profile ranges. Recompute merged recency from round starts.
+  Reject reassigned owners, conflicting active slots and duplicate type/span identities.
+  Newer end times win for rounds, newer creation times for other rows. A missing row is
+  not a tombstone. Imported edits invalidate the affected undo stacks and listener handles.
+- Only the frozen synthetic round segmentation is supported. Check its word bounds even
+  without an asset. Use `none` for exports with no rounds. Preserve independent historical
+  mark versions and verbatim snapshots. Revisit compatibility before adding another dataset.
