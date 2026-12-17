@@ -9,6 +9,7 @@ import {
   type State,
 } from '../domain/round';
 import { newId } from './id';
+import { restoreEpoch } from './restoreEpoch';
 import type { RoundSource } from './roundSource';
 import { history, mark, passage, round, session } from './schema';
 import { getUserDb, type UserDb } from './user';
@@ -101,6 +102,7 @@ function persist(tx: Transaction, prev: State, next: State, revision: number) {
 
 export function rounds(source: RoundSource, db = getUserDb()) {
   function open(tx: Transaction, row: Round, runningSince: number | null = null) {
+    const epoch = restoreEpoch(db);
     const saved = tx.select().from(session).where(eq(session.roundId, row.id)).get();
     let revision = saved?.revision ?? 0;
     let state: State = {
@@ -123,6 +125,7 @@ export function rounds(source: RoundSource, db = getUserDb()) {
         return state;
       },
       dispatch(command: Command, now = Date.now()) {
+        if (epoch !== restoreEpoch(db)) throw new Error('Stale round session');
         const next = reduceRound(state, prepare(source, state, command), now);
         if (next === state) return state;
         db.transaction((writer) => {
