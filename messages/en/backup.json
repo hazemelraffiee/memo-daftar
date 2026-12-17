@@ -1,7 +1,7 @@
 {
   "title": "Backup and restore",
   "copy": "Make a copy",
-  "privacy": "The file includes all profiles, rounds, mistakes and preferences. It’s unencrypted. Save it somewhere private.",
+  "privacy": "The unencrypted file includes all profiles, rounds, mistakes and portable preferences. It omits language and undo history. Choose a trusted app and a private location.",
   "export": "Share backup file",
   "restore": "Restore from a file",
   "chooseHelp": "Choose a .memodaftar file to review its contents. Nothing changes until you confirm.",

@@ -46,3 +46,4 @@ yarn-error.*
 .idea/
 .vscode/*
 !.vscode/extensions.json
+src/data/notices.json
