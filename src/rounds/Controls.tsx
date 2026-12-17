@@ -32,6 +32,11 @@ export function Controls({
   const { fontScale, width } = useWindowDimensions();
   const status = useRef<React.ComponentRef<typeof Text>>(null);
   const span = selected(state);
+  // Keyboard and accessibility activation can skip onTouchStart.
+  function send(command: Parameters<Session['send']>[0]) {
+    dismiss();
+    return session.send(command);
+  }
   const existing = span && span.startWord === span.endWord ? marksAt(state, span.startWord) : [];
   return (
     <View
@@ -55,7 +60,7 @@ export function Controls({
                 : ts('listen.body')}
           </AppText>
           {span ? (
-            <Button testID="mark-clear" label={t('clear')} onPress={() => session.send({ kind: 'clear' })} />
+            <Button testID="mark-clear" label={t('clear')} onPress={() => send({ kind: 'clear' })} />
           ) : null}
         </View>
         {existing.map((m) => (
@@ -67,7 +72,7 @@ export function Controls({
               start: number(m.startWord),
               end: number(m.endWord),
             })}
-            onPress={() => session.send({ kind: 'remove', id: m.id })}
+            onPress={() => send({ kind: 'remove', id: m.id })}
           />
         ))}
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
@@ -84,9 +89,8 @@ export function Controls({
                 disabled={!span}
                 accessibilityState={{ disabled: !span, selected: marked }}
                 onPress={() => {
-                  dismiss();
                   const before = session.read();
-                  if (!session.send({ kind: 'toggle', type }) || type !== 'mutashabih') return;
+                  if (!send({ kind: 'toggle', type }) || type !== 'mutashabih') return;
                   const after = session.read();
                   const added = after.history[after.cursor - 1]?.after;
                   if (added && after.marks.length > before.marks.length)
@@ -126,14 +130,14 @@ export function Controls({
           testID="mark-undo"
           label={t('undo')}
           disabled={!state.cursor}
-          onPress={() => session.send({ kind: 'undo' })}
+          onPress={() => send({ kind: 'undo' })}
         />
         <Button
           style={styles.action}
           testID="mark-redo"
           label={t('redo')}
           disabled={state.cursor === state.history.length}
-          onPress={() => session.send({ kind: 'redo' })}
+          onPress={() => send({ kind: 'redo' })}
         />
         <Button
           style={{ ...styles.action, flex: 1.55 }}

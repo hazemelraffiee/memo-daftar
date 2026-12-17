@@ -67,6 +67,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
   }, [sheet]);
   useListenerClock(controller, active);
   const exit = useCallback(() => {
+    setSheet(undefined);
     if (controller.read().editing) controller.send({ kind: 'review' });
     else if (fromHistory && router.canGoBack()) router.back();
     else router.dismissTo('/');
@@ -82,11 +83,13 @@ function Content({ source, controller, active }: { source: Passages; controller:
     }, [exit, sheet, dismissSheet]),
   );
   function finish() {
+    close();
     if (editing) return exit();
     if (controller.read().round.status === 'active' && controller.send({ kind: 'finish' }))
       router.replace({ pathname: '/round/review', params });
   }
   function toggle() {
+    close();
     try {
       setSetting(weakKey, String(!weak));
       setWeak(!weak);

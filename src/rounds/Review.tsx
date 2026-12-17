@@ -88,6 +88,7 @@ export function Review({
           {MISTAKE_TYPE_IDS.map((type) => (
             <View
               key={type}
+              testID={`count-${type}`}
               accessible
               accessibilityLabel={[t(`mistakeTypes.${type}`), number(current.byType[type])].join(' · ')}
               style={[styles.row, { flexBasis: '48%', flexGrow: 1 }]}
@@ -96,9 +97,7 @@ export function Review({
               <AppText style={{ flex: 1 }} variant="caption">
                 {t(`mistakeTypes.${type}`)}
               </AppText>
-              <AppText weight="bold" testID={`count-${type}`}>
-                {number(current.byType[type])}
-              </AppText>
+              <AppText weight="bold">{number(current.byType[type])}</AppText>
             </View>
           ))}
         </View>

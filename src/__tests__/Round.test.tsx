@@ -140,7 +140,7 @@ it.each(['light', 'dark'] as const)(
       backgroundColor: colors.selection,
       color: colors.primary,
     });
-    expect(screen.getByTestId('type-tajweed')).toHaveTextContent('✓');
+    expect(screen.getByTestId('type-tajweed')).toHaveTextContent(/^✓/);
     expect(screen.getByTestId('type-tajweed')).toHaveStyle({
       backgroundColor: fill,
       borderColor: colors.markInk.tajweed,
@@ -188,7 +188,7 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   const duration = read().round.activeMs;
   await screen.rerender(view(<Review />));
   expect(screen.getByTestId('review-total')).toHaveTextContent('Mistakes · 2');
-  expect(screen.getByTestId('count-tajweed')).toHaveTextContent('1');
+  expect(screen.getByTestId('count-tajweed')).toHaveAccessibleName('Tajweed · 1');
   await press('review-edit');
   await press('word-3');
   await press('remove-tajweed-3-3');
@@ -293,7 +293,7 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   await screen.rerender(view(<Home />));
   mockParams = { roundId: previous.state.round.id };
   await screen.rerender(view(<Review />));
-  expect(screen.getByTestId('count-forgot')).toHaveTextContent('١');
+  expect(screen.getByTestId('count-forgot')).toHaveAccessibleName('نسيان · ١');
   expect(screen.getByTestId('word-1')).toHaveTextContent('α β●');
   await press('review-edit');
   await press('word-1');
@@ -301,7 +301,7 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   await screen.rerender(view(<Review />));
   await press('remove-forgot-1-1');
   await press('round-finish');
-  expect(screen.getByTestId('count-forgot')).toHaveTextContent('٠');
+  expect(screen.getByTestId('count-forgot')).toHaveAccessibleName('نسيان · ٠');
 });
 
 it('rejects a stale handover press and unpublished changes after a failed commit', async () => {
@@ -717,7 +717,7 @@ it.each([
     await screen.rerender(view(<Settings />));
     expect(screen.getByTestId('size-value')).toHaveTextContent(label);
     expect(screen.getByTestId('weak-off')).toBeSelected();
-    expect(screen.getByTestId('weak-off')).toHaveTextContent('✓');
+    expect(screen.getByTestId('weak-off')).toHaveTextContent(/^✓/);
     expect(screen.getByTestId('visible-forgot')).not.toBeSelected();
     await screen.rerender(view(<Listen />));
     expect(screen.getByTestId('weak-toggle')).toBeChecked();
@@ -782,3 +782,21 @@ it.each(['en', 'ar'] as const)(
     expect(word().props.onPress).toBeUndefined();
   },
 );
+
+it('dismisses the sheet on non-touch activation and leaves marking controls operable', async () => {
+  const roundId = source.store.start(profileId, 9, 9).state.round.id;
+  mockParams = { roundId };
+  await render(view(<Listen />));
+  await press('word-17');
+  await press('marker-9');
+  await press('weak-toggle');
+  expect(screen.queryByTestId('similar-close')).toBeNull();
+  await press('marker-9');
+  await press('type-forgot');
+  expect(screen.queryByTestId('similar-close')).toBeNull();
+  expect(source.store.load(roundId)!.state.marks).toHaveLength(1);
+  await press('marker-9');
+  await press('mark-undo');
+  expect(screen.queryByTestId('similar-close')).toBeNull();
+  expect(source.store.load(roundId)!.state.marks).toHaveLength(0);
+});
