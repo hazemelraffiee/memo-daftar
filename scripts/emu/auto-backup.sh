@@ -11,7 +11,8 @@ export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/sdk}"
 export EMU_SERIAL=emulator-5554
 export DISPOSABLE_AVD=1
 [[ -f "$BACKUP_APK" ]]
-[[ -z "$("$ANDROID_HOME/platform-tools/adb" devices | sed '1d;/^$/d')" ]]
+# Keep the lock in this wrapper. ADB can spawn a server that outlives the session.
+[[ -z "$("$ANDROID_HOME/platform-tools/adb" devices 9>&- | sed '1d;/^$/d')" ]]
 export SHOTS
 SHOTS=$(mktemp -d "$PWD/artifacts/auto-backup.XXXXXXXX")
 export ANDROID_AVD_HOME="$SHOTS/avd"
@@ -21,4 +22,4 @@ trap 'rm -rf "$ANDROID_AVD_HOME"' EXIT
 echo "Evidence: $SHOTS"
 echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n "$AVD" \
   -k 'system-images;android-36;google_apis;x86_64' -d pixel_7
-bash scripts/emu/session.sh scripts/emu/steps-backup.sh
+bash scripts/emu/session.sh scripts/emu/steps-backup.sh 9>&-
