@@ -8,12 +8,14 @@ name: Passage preferences across restart and language reload
     timeout: 60000
 - tapOn: { id: profile-name }
 - inputText: Noor
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: onboarding-create }
 - scrollUntilVisible:
     element: { id: home-settings }
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-light }
+- scrollUntilVisible:
+    element: { id: weak-off }
 - tapOn: { id: weak-off }
 - takeScreenshot: en-preferences
 - scrollUntilVisible:

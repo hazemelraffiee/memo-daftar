@@ -1,5 +1,8 @@
 appId: io.github.hazemelraffiee.memodaftar
 ---
+- scrollUntilVisible:
+    direction: UP
+    element: { id: home-new-round }
 - tapOn: { id: home-new-round }
 - tapOn: { id: shortcut-surah }
 - tapOn: { id: choice-1 }
