@@ -20,7 +20,7 @@ name: Backup entry and Android picker cancellation
 - back
 - tapOn: { id: profile-name }
 - inputText: Mira
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: onboarding-create }
 - scrollUntilVisible:
     element: { id: home-settings }

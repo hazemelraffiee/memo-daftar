@@ -8,7 +8,7 @@ name: Passage history, edits and deletion across languages
     timeout: 60000
 - tapOn: { id: profile-name }
 - inputText: Noor
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: onboarding-create }
 - scrollUntilVisible:
     element: { id: home-settings }
@@ -64,7 +64,7 @@ name: Passage history, edits and deletion across languages
 - tapOn: { id: profile-add }
 - tapOn: { id: profile-name }
 - inputText: Mira
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: profile-save }
 - back
 - assertVisible: { id: current-name, text: Mira }

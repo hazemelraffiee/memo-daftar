@@ -72,6 +72,8 @@ appId: io.github.hazemelraffiee.memodaftar
 - scrollUntilVisible:
     element: { id: home-settings }
 - tapOn: { id: home-settings }
+- scrollUntilVisible:
+    element: { id: tips-off }
 - tapOn: { id: tips-off }
 - takeScreenshot: ${LANG_ID}-off
 - stopApp
@@ -87,6 +89,8 @@ appId: io.github.hazemelraffiee.memodaftar
 - scrollUntilVisible:
     element: { id: home-settings }
 - tapOn: { id: home-settings }
+- scrollUntilVisible:
+    element: { id: tips-on }
 - tapOn: { id: tips-on }
 - back
 - tapOn: { id: home-new-round }

@@ -8,6 +8,10 @@ adb_ wait-for-device
 [[ "$(adb_ shell id -u)" == 0 ]]
 adb_ shell cmd connectivity airplane-mode enable
 adb_ shell svc wifi disable
+adb_ shell settings get global airplane_mode_on | grep -Fx 1
+adb_ shell settings get global wifi_on | grep -Fx 0
+adb_ shell settings put global heads_up_notifications_enabled 0
+adb_ shell wm dismiss-keyguard
 adb_ shell settings put system font_scale 1.5
 adb_ shell wm size 1080x2400
 adb_ shell wm density 420
@@ -21,6 +25,7 @@ adb_ shell bmgr transport "$local_transport"
 require_local
 adb_ shell bmgr enable true
 adb_ shell bmgr autorestore false
+[[ "$(adb_ shell settings get secure backup_auto_restore)" == 0 ]]
 adb_ install -t "$BACKUP_APK"
 
 export PATH="$HOME/.maestro/bin:$ANDROID_HOME/platform-tools:$PATH"

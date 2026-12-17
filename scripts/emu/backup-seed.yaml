@@ -7,7 +7,7 @@ name: Seed synthetic WAL through the app for the local transport test
     timeout: 60000
 - tapOn: { id: profile-name }
 - inputText: Mira
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: onboarding-create }
 - assertVisible: { id: current-name, text: Mira }
 - assertVisible: Synthetic test data · Not Quran text

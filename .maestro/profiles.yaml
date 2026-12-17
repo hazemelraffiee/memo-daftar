@@ -8,7 +8,7 @@ name: Profile isolation and Arabic onboarding
     timeout: 60000
 - tapOn: { id: profile-name }
 - inputText: Mira
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: settings-lang-ar }
 - tapOn: { id: 'android:id/button1' }
 - extendedWaitUntil:
@@ -29,7 +29,7 @@ name: Profile isolation and Arabic onboarding
 - tapOn: { id: profile-add }
 - tapOn: { id: profile-name }
 - inputText: Sami
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: color-plum }
 - assertVisible: { id: color-plum, checked: true }
 - takeScreenshot: ar-profile
@@ -38,7 +38,7 @@ name: Profile isolation and Arabic onboarding
 - tapOn: { id: profile-name }
 - eraseText
 - inputText: Rami
-- hideKeyboard
+- pressKey: Enter
 - tapOn: { id: color-clay }
 - tapOn: { id: profile-save }
 - assertVisible: 'تعديل ملف Rami'

@@ -64,6 +64,8 @@ name: Passage preferences across restart and language reload
 - scrollUntilVisible:
     element: { id: home-settings }
 - tapOn: { id: home-settings }
+- scrollUntilVisible:
+    element: { id: tips-off }
 - tapOn: { id: tips-off }
 - stopApp
 - launchApp
