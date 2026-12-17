@@ -15,6 +15,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, spacing, markTint } from '@/theme/tokens';
 import { Comparison, useAddress } from './Comparison';
 import type { Session } from './session';
+import { WordDetails } from './WordDetails';
 import { slices } from './slices';
 
 interface Base {
@@ -29,9 +30,10 @@ const Block = memo(function Block({
   session,
   interactive,
   onMarker,
+  expanded,
   scores,
   size,
-}: Base & { row: Ayah; scores?: Map<number, number>; size: number }) {
+}: Base & { expanded: boolean; row: Ayah; scores?: Map<number, number>; size: number }) {
   const { colors } = useTheme();
   const { t } = useTranslation('marking');
   const { t: ts } = useTranslation('screens');
@@ -117,6 +119,14 @@ const Block = memo(function Block({
           onPress={() => onMarker(row.gid)}
         />
       ) : null}
+      <WordDetails
+        words={words}
+        session={session}
+        interactive={interactive}
+        scores={scores}
+        size={size}
+        expanded={expanded}
+      />
       {!interactive
         ? state.marks
             .filter(
@@ -149,6 +159,7 @@ export const Passage = memo(function Passage({
 }: Base & { start: number; end: number; weak: boolean; header?: React.ReactElement }) {
   const { t } = useTranslation('marking');
   const { colors } = useTheme();
+  const [expanded, setExpanded] = useState(false);
   const [first, setFirst] = useState(start);
   const [size] = useState(() => Math.round(28 * passageScale()));
   const { index } = source.read;
@@ -172,6 +183,7 @@ export const Passage = memo(function Passage({
         {t('position', { surah: number(row.surah), page: number(row.page), juz: number(row.juz) })}
       </AppText>
       <FlashList
+        extraData={expanded}
         data={rows}
         keyExtractor={(item) => String(item.gid)}
         onViewableItemsChanged={({ viewableItems }) => {
@@ -179,14 +191,22 @@ export const Passage = memo(function Passage({
           if (top) setFirst(top.item.gid);
         }}
         ListHeaderComponent={
-          header ??
-          (interactive && start > 1 ? (
+          <>
+            {header}
             <Button
-              testID="reveal-previous"
-              label={t('previous')}
-              onPress={() => session.send({ kind: 'previous' })}
+              testID="individual-toggle"
+              label={t('words')}
+              selected={expanded}
+              onPress={() => setExpanded(!expanded)}
             />
-          ) : null)
+            {interactive && start > 1 ? (
+              <Button
+                testID="reveal-previous"
+                label={t('previous')}
+                onPress={() => session.send({ kind: 'previous' })}
+              />
+            ) : null}
+          </>
         }
         ListFooterComponent={
           interactive && end < source.last.gid ? (
@@ -195,6 +215,7 @@ export const Passage = memo(function Passage({
         }
         renderItem={({ item }) => (
           <Block
+            expanded={expanded}
             row={item}
             source={source}
             session={session}

@@ -280,6 +280,7 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
   await press('weak-toggle');
   expect(screen.getByTestId('word-1')).toHaveStyle({ backgroundColor: '#F2B7054D' });
+  expect(screen.getByText(/الكلمة ١.*موضع ضعف سابق/)).toBeVisible();
   expect(screen.queryByTestId('type-forgot')).toBeNull();
   await press('word-1');
   await press('type-skipped');
@@ -737,5 +738,43 @@ it.each(['[', JSON.stringify(MISTAKE_TYPE_IDS)])(
     await press('word-1');
     expect(screen.getByTestId('type-forgot')).toBeEnabled();
     expect(screen.queryByTestId('type-skipped')).toBeNull();
+  },
+);
+
+it.each(['en', 'ar'] as const)(
+  'offers independent word targets with overlap and read-only review in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const ar = lang === 'ar';
+    const handle = source.store.start(profileId, 1, 2);
+    mockParams = { roundId: handle.state.round.id };
+    await render(view(<Listen />));
+    expect(screen.queryByTestId('individual-1')).toBeNull();
+    await press('individual-toggle');
+    const word = () => screen.getByTestId('individual-1');
+    expect(word()).toHaveStyle({ minHeight: 48, minWidth: 48 });
+    expect(word()).toHaveAccessibleName(ar ? /α β.*١/ : /α β.*1/);
+    await press('individual-3');
+    await press('individual-1');
+    expect(screen.getByTestId('individual-2')).toBeSelected();
+    expect(word()).toHaveAccessibleName(ar ? /١–٣/ : /1–3/);
+    await press('type-forgot');
+    await press('individual-1');
+    await press('type-skipped');
+    expect(word()).toHaveAccessibleName(new RegExp(resources[lang].marking.mistakeTypes.forgot));
+    expect(word()).toHaveAccessibleName(new RegExp(resources[lang].marking.mistakeTypes.skipped));
+    await press('individual-1');
+    await press('remove-forgot-1-3');
+    await press('mark-undo');
+    await press('mark-redo');
+    await press('mark-undo');
+    await press('round-finish');
+    setSetting('hidden_types', '["forgot"]');
+    await screen.rerender(view(<Review />));
+    await press('individual-toggle');
+    expect(word()).toHaveProp('accessibilityRole', 'text');
+    expect(word()).toHaveAccessibleName(ar ? /١–٣/ : /1–3/);
+    expect(word().props.onPress).toBeUndefined();
   },
 );

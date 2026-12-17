@@ -45,6 +45,8 @@ export function audit(p: Palette) {
   }
   const selection = over(p.selection, page);
   check('selected word', p.primary, selection);
+  check('individual word and details', p.text, selection);
+  check('individual word divider', p.textMuted, selection, 3);
   const passage = (id: MistakeTypeId) => over(markTint(MISTAKE_TYPES[id].color), page);
   const control = (id: MistakeTypeId) => over(markTint(MISTAKE_TYPES[id].color), p.surfaceAlt);
   for (const id of ids) {

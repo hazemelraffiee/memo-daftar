@@ -36,5 +36,11 @@
   "error": "Could not save. Reopen the round from Home.",
   "saved": "Saved rounds",
   "older": "Show older rounds",
-  "blocked": "This round needs a different data version."
+  "blocked": "This round needs a different data version.",
+  "words": "Individual words",
+  "word": "Word {{value}}",
+  "range": "Words {{start}}–{{end}}",
+  "marked": "{{type}} · {{range}}",
+  "earlier": "Earlier weakness · {{level}}",
+  "selection": "Selection · {{range}}"
 }
