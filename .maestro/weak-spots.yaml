@@ -37,13 +37,15 @@ name: Weak spots across a revealed span, two profiles and both languages
 - tapOn: { id: listen-handover-dismiss }
 - tapOn: { id: tips-skip }
 - assertVisible: { id: ayah-2 }
-- assertVisible: { id: type-forgot, enabled: false }
+- assertNotVisible: { id: type-forgot }
+- tapOn: { id: listen-more }
 - tapOn: { id: weak-toggle }
+- back
 - tapOn: { id: reveal-next }
 - tapOn: { id: ayah-2, point: '95%,25%' }
 - assertVisible: { id: type-forgot, enabled: true }
 - tapOn: { id: type-forgot }
-- assertVisible: { id: mark-status, text: Mistakes · 1 }
+- assertVisible: { id: listen-count, text: 1 mistake }
 - tapOn: { id: ayah-2, point: '95%,25%' }
 - tapOn: { id: ayah-3, point: '95%,25%' }
 - assertVisible: { id: mark-status, text: Words selected · 14 }

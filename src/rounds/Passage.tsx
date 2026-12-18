@@ -1,4 +1,4 @@
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { Fragment, memo, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -157,12 +157,26 @@ export const Passage = memo(function Passage({
   onMarker,
   weak,
   header,
-}: Base & { start: number; end: number; weak: boolean; header?: React.ReactElement }) {
+  listRef,
+  individual,
+  scale,
+}: Base & {
+  start: number;
+  end: number;
+  weak: boolean;
+  header?: React.ReactElement;
+  listRef?: React.RefObject<FlashListRef<Ayah> | null>;
+  individual?: boolean;
+  scale?: number;
+}) {
   const { t } = useTranslation('marking');
   const { colors } = useTheme();
-  const [expanded, setExpanded] = useState(false);
+  const [reviewWords, setExpanded] = useState(false);
+  const expanded = individual ?? reviewWords;
   const [first, setFirst] = useState(start);
-  const [size] = useState(() => Math.round(28 * passageScale()));
+  const [initialScale] = useState(() => scale ?? passageScale());
+  const size = Math.round(28 * (scale ?? initialScale));
+  const extraData = useMemo(() => ({ size, expanded }), [size, expanded]);
   const { index } = source.read;
   const rows = useMemo(
     () => Array.from({ length: end - start + 1 }, (_, i) => index.ayah(start + i)),
@@ -184,7 +198,8 @@ export const Passage = memo(function Passage({
         {t('position', { surah: number(row.surah), page: number(row.page), juz: number(row.juz) })}
       </AppText>
       <FlashList
-        extraData={expanded}
+        ref={listRef}
+        extraData={extraData}
         data={rows}
         keyExtractor={(item) => String(item.gid)}
         onViewableItemsChanged={({ viewableItems }) => {
@@ -194,14 +209,18 @@ export const Passage = memo(function Passage({
         ListHeaderComponent={
           <>
             {header}
-            <Button
-              testID="individual-toggle"
-              label={t('words')}
-              selected={expanded}
-              onPress={() => setExpanded(!expanded)}
-            />
+            {!interactive && (
+              <Button
+                testID="individual-toggle"
+                label={t('words')}
+                selected={expanded}
+                onPress={() => setExpanded(!expanded)}
+              />
+            )}
             {interactive && start > 1 ? (
               <Button
+                kind="text"
+                icon="expand"
                 testID="reveal-previous"
                 label={t('previous')}
                 onPress={() => session.send({ kind: 'previous' })}
@@ -211,7 +230,13 @@ export const Passage = memo(function Passage({
         }
         ListFooterComponent={
           interactive && end < source.last.gid ? (
-            <Button testID="reveal-next" label={t('next')} onPress={() => session.send({ kind: 'next' })} />
+            <Button
+              kind="text"
+              icon="expand"
+              testID="reveal-next"
+              label={t('next')}
+              onPress={() => session.send({ kind: 'next' })}
+            />
           ) : null
         }
         renderItem={({ item }) => (

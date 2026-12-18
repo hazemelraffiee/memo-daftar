@@ -502,3 +502,11 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Keep page one as the default. Filter surah and page numbers by prefix in Arabic-Indic or Latin digits. Keep the advanced controls in place while changing surahs.
 - Offer Continue only for an open round. The existing lifecycle has no combined end-and-start operation. Recheck the reciter, data version and open round before navigation.
 - Show the hand-over prompt only on fresh starts. Use the original passage for tips and remember Skip by round in memory until the app restarts.
+
+### 2026-12-18 — UI redesign step 05
+
+- Use the original passage addresses in the bar. Keep revealed ayahs in the list and the position label tied to the visible ayah.
+- Dock the panel without animation. Show all marks covering a tapped word and exact matches for a span, including hidden types.
+- Use focusAfterLayout for panel focus and return focus to the count after the link chooser closes. React Native 0.88 deprecates setAccessibilityFocus in favour of the helper’s focus event.
+- Keep Skip for the next Continue. Reopening tips expands them for this visit and returns to the list header without repeating the hand-over prompt.
+- Keep the read-only word toggle in Review until its redesign. Listening and editing share the menu and the saved text scale.

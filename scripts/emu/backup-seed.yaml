@@ -40,11 +40,14 @@ name: Seed synthetic WAL through the app for the local transport test
 - tapOn: { id: listen-handover-dismiss }
 - tapOn: { id: tips-skip }
 - assertVisible: { id: ayah-2 }
+- tapOn: { id: listen-more }
 - tapOn: { id: weak-toggle }
 - assertVisible: { id: weak-toggle, checked: false }
+- back
 - tapOn: { id: ayah-2, point: '95%,25%' }
 - tapOn: { id: type-forgot }
-- assertVisible: { id: mark-status, text: الأخطاء · ١ }
+- assertVisible: { id: listen-count, text: ١ خطأ }
 - takeScreenshot: ar-before
 - tapOn: { id: round-exit }
+- tapOn: { id: 'android:id/button1' }
 - assertVisible: { id: home-continue }

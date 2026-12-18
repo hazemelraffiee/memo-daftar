@@ -86,8 +86,11 @@
     "body": "Give the phone to the listener. Tap a word when you hear a mistake."
   },
   "listen": {
-    "title": "Listening",
-    "body": "Tap a word, then a mistake type."
+    "range": "{{start}}–{{end}}",
+    "one": "{{value}} mistake",
+    "count": "{{value}} mistakes",
+    "menu": "Round options",
+    "tips": "Tips for this passage"
   },
   "review": {
     "title": "Round review",
