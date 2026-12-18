@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { Fragment, memo, useMemo, useState, useSyncExternalStore } from 'react';
+import { Fragment, memo, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { AppText } from '@/components/AppText';
@@ -188,14 +188,21 @@ export const Passage = memo(function Passage({
     () => (weak ? source.read.weakness(profileId, start, end) : undefined),
     [weak, source, profileId, start, end],
   );
-  // The docked palette shrinks the list. A restored selection can also start
-  // below the tips card before FlashList has measured the header.
+  // FlashList can retain the old header offset after Skip. Use the actual
+  // card height so opening the palette never scrolls past the first block.
+  const headerHeight = useRef(0);
   function showSelection() {
     const selection = session.read().selection;
-    if (!interactive || !selection || !listRef?.current) return;
+    const list = listRef?.current;
+    if (!interactive || !selection || !list) return;
     const ayah = source.similar.origin(selection.focus);
-    if (ayah !== undefined && ayah >= start && ayah <= end) {
-      void listRef.current.scrollToIndex({ index: ayah - start, animated: false });
+    if (ayah === undefined || ayah < start || ayah > end) return;
+    const layout = list.getLayout(ayah - start);
+    if (!layout) return;
+    const top = headerHeight.current + layout.y;
+    const offset = list.getAbsoluteLastScrollOffset();
+    if (top < offset || top + layout.height > offset + list.getWindowSize().height) {
+      list.scrollToOffset({ offset: top, animated: false });
     }
   }
   const row = index.ayah(first);
@@ -220,7 +227,12 @@ export const Passage = memo(function Passage({
           if (top) setFirst(top.item.gid);
         }}
         ListHeaderComponent={
-          <>
+          <View
+            onLayout={({ nativeEvent }) => {
+              headerHeight.current = nativeEvent.layout.height;
+              showSelection();
+            }}
+          >
             {header}
             {!interactive && (
               <SwitchRow
@@ -239,7 +251,7 @@ export const Passage = memo(function Passage({
                 onPress={() => session.send({ kind: 'previous' })}
               />
             ) : null}
-          </>
+          </View>
         }
         ListFooterComponent={
           interactive && end < source.last.gid ? (

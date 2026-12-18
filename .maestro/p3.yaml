@@ -10,13 +10,21 @@ name: Synthetic listening in English and Arabic
 - takeScreenshot: en-onboarding
 - tapOn: { id: profile-name }
 - inputText: Noor
+- runFlow:
+    when:
+      notVisible: { id: profile-name, text: Noor }
+    commands:
+      - eraseText
+      - inputText: Noor
+- assertVisible: { id: profile-name, text: Noor }
 - hideKeyboard
 - scrollUntilVisible:
     element: { id: onboarding-create }
 - tapOn: { id: onboarding-create }
 - assertVisible: { id: current-name, text: Noor }
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-light }
 - back
@@ -55,8 +63,9 @@ name: Synthetic listening in English and Arabic
 - assertVisible: { id: 'recent-.*', selected: true }
 - assertVisible: From 1:2 to 1:2
 - back
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-dark }
 - tapOn: { id: settings-lang-ar }

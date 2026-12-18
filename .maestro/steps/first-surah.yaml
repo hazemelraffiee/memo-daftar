@@ -1,0 +1,16 @@
+appId: io.github.hazemelraffiee.memodaftar
+---
+- tapOn: { id: home-new-round }
+- extendedWaitUntil:
+    visible: { id: shortcut-surah }
+    timeout: 30000
+- tapOn: { id: shortcut-surah }
+- extendedWaitUntil:
+    visible: { id: unit-surah-1 }
+    timeout: 30000
+- tapOn: { id: unit-surah-1 }
+# Wait for the panel to expand before scrolling past recent passages.
+- assertVisible: { id: unit-surah-1, selected: true }
+- scrollUntilVisible:
+    element: { id: range-start-ayah }
+    speed: 20

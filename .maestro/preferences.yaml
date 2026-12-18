@@ -12,8 +12,9 @@ name: Passage preferences across restart and language reload
 - scrollUntilVisible:
     element: { id: onboarding-create }
 - tapOn: { id: onboarding-create }
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-light }
 - scrollUntilVisible:
@@ -43,8 +44,9 @@ name: Passage preferences across restart and language reload
     file: steps/preferences.yaml
     env:
       LANG_ID: en
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-dark }
 - tapOn: { id: settings-lang-ar }
@@ -52,8 +54,9 @@ name: Passage preferences across restart and language reload
 - extendedWaitUntil:
     visible: { id: home-new-round }
     timeout: 60000
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - takeScreenshot: ar-preferences
 - scrollUntilVisible:
@@ -69,8 +72,9 @@ name: Passage preferences across restart and language reload
     file: steps/preferences.yaml
     env:
       LANG_ID: ar
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - scrollUntilVisible:
     element: { id: tips-switch }

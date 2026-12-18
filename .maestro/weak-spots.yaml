@@ -12,23 +12,16 @@ name: Weak spots across a revealed span, two profiles and both languages
 - scrollUntilVisible:
     element: { id: onboarding-create }
 - tapOn: { id: onboarding-create }
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-light }
 - back
 - tapOn: { id: home-weak }
 - assertVisible: { id: weak-empty }
 - back
-- tapOn: { id: home-new-round }
-- scrollUntilVisible:
-    element: { id: shortcut-surah }
-- tapOn: { id: shortcut-surah }
-- scrollUntilVisible:
-    element: { id: unit-surah-1 }
-- tapOn: { id: unit-surah-1 }
-- scrollUntilVisible:
-    element: { id: range-start-ayah }
+- runFlow: steps/first-surah.yaml
 - tapOn: { id: range-start-ayah }
 - tapOn: { id: choice-2 }
 - tapOn: { id: range-end-ayah }
@@ -107,8 +100,9 @@ name: Weak spots across a revealed span, two profiles and both languages
 - back
 - tapOn: { id: home-reciter }
 - tapOn: { id: 'switch-.*', text: '.*Noor.*' }
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-dark }
 - tapOn: { id: settings-lang-ar }

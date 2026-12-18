@@ -29,6 +29,7 @@ appId: io.github.hazemelraffiee.memodaftar
 - back
 - tapOn: { id: ayah-1, point: '95%,25%' }
 - assertVisible: { id: type-forgot }
+- assertVisible: { id: ayah-1 }
 - takeScreenshot: tour-${LANG_ID}-panel
 - tapOn: { id: type-forgot }
 - assertVisible: { id: mark-undo, enabled: true }

@@ -2,15 +2,7 @@ appId: io.github.hazemelraffiee.memodaftar
 ---
 - assertVisible: '${NOTICE}'
 - takeScreenshot: ${LANG_ID}-home
-- tapOn: { id: home-new-round }
-- scrollUntilVisible:
-    element: { id: shortcut-surah }
-- tapOn: { id: shortcut-surah }
-- scrollUntilVisible:
-    element: { id: unit-surah-1 }
-- tapOn: { id: unit-surah-1 }
-- scrollUntilVisible:
-    element: { id: range-start-ayah }
+- runFlow: first-surah.yaml
 - tapOn: { id: range-start-ayah }
 - tapOn: { id: choice-2 }
 - tapOn: { id: range-end-ayah }
