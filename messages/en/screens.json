@@ -103,6 +103,7 @@
     "back": "History"
   },
   "weakSpots": {
+    "practise": "Practise this page",
     "title": "Weak spots",
     "body": "Each tile shows the highest word weakness and the number of ayat covered in finished rounds.",
     "empty": "Finish a round to see your weak spots here.",

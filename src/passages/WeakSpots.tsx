@@ -2,14 +2,17 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
 import { TestDataLabel } from '@/components/TestDataLabel';
 import { Screen } from '@/components/Screen';
 import type { Profile } from '@/db/profiles';
 import { divisions } from '@/domain/weakMap';
 import { tint } from '@/domain/weakness';
+import { tipsEnabled } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, pressedOpacity, radii, spacing } from '@/theme/tokens';
 import type { Passages } from './PassageProvider';
+import { handoverParams } from './selection';
 import { number } from './Summary';
 
 const levels = ['none', 'light', 'medium', 'strong'] as const;
@@ -20,7 +23,18 @@ type Props = {
   path: number[];
 };
 
-export function WeakSpots({ current, source, map, path }: Props) {
+function practiceRange({ source, map: { unit, tiles, empty } }: Props) {
+  if (unit || empty || !tiles.length) return;
+  try {
+    return source.read.index.range(tiles[0]!.id, tiles.at(-1)!.id);
+  } catch {
+    return;
+  }
+}
+
+export function WeakSpots(props: Props) {
+  const { current, source, map, path } = props;
+  const { t: tm } = useTranslation('marking');
   const { t } = useTranslation('screens');
   const { colors } = useTheme();
   const router = useRouter();
@@ -28,22 +42,28 @@ export function WeakSpots({ current, source, map, path }: Props) {
   const { unit, tiles, scores, empty } = map;
   const area = (key: (typeof divisions)[number] | 'ayah', id: number) =>
     t('rangePicker.field', { unit: t(`rangePicker.${key}`), value: number(id) });
+  const breadcrumb = path.map((id, i) => area(divisions[i]!, id)).join(' · ');
+  const range = practiceRange(props);
+  const active = range && source.store.active(current.id);
   const strength = (level: ReturnType<typeof tint>) => t(`weakSpots.${levels[level]}`);
   const fill = (level: number) => ({ backgroundColor: colors.weakTint[level - 1] ?? colors.surface });
   const heading = unit ?? 'words';
   return (
-    <Screen title={t('weakSpots.title')}>
+    <Screen title={breadcrumb || t('weakSpots.title')}>
       <TestDataLabel />
       <View style={[styles.banner, { backgroundColor: colors.surface, borderStartColor: current.color }]}>
         <AppText weight="semiBold">{t('rangePicker.for', { name: current.name })}</AppText>
-        {path.length ? (
-          <AppText style={{ color: colors.primary }}>
-            {path.map((id, i) => area(divisions[i]!, id)).join(' · ')}
-          </AppText>
-        ) : null}
+        {breadcrumb ? <AppText style={{ color: colors.primary }}>{breadcrumb}</AppText> : null}
       </View>
       {empty ? (
-        <AppText testID="weak-empty">{t(path.length ? 'weakSpots.unseen' : 'weakSpots.empty')}</AppText>
+        <>
+          <AppText testID="weak-empty">{t(path.length ? 'weakSpots.unseen' : 'weakSpots.empty')}</AppText>
+          <Button
+            testID="weak-empty-start"
+            label={t('home.newRound')}
+            onPress={() => router.push('/range-picker')}
+          />
+        </>
       ) : (
         <>
           <AppText variant="title" weight="bold" accessibilityRole="header">
@@ -51,6 +71,26 @@ export function WeakSpots({ current, source, map, path }: Props) {
           </AppText>
           <AppText muted>{t(unit ? 'weakSpots.body' : 'weakSpots.key')}</AppText>
           {!scores.size ? <AppText testID="weak-clean">{t('weakSpots.clean')}</AppText> : null}
+          {range ? (
+            <>
+              <Button
+                kind="primary"
+                testID="weak-practise"
+                label={t('weakSpots.practise')}
+                disabled={!!active}
+                onPress={() =>
+                  router.push({
+                    pathname:
+                      tipsEnabled() && source.similar.tips(range.startAyah, range.endAyah).length
+                        ? '/round/tips'
+                        : '/round/handover',
+                    params: handoverParams(current.id, source.version, range),
+                  })
+                }
+              />
+              {active ? <AppText>{tm('conflict')}</AppText> : null}
+            </>
+          ) : null}
           {unit ? (
             <View style={styles.grid}>
               {tiles.map(({ id, covered, total, level }) => {

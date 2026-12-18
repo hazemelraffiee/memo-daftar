@@ -445,3 +445,9 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 
 - Show the original passage range and current mark count above Continue. Omit the caption if the range cannot be resolved.
 - Share Review’s confirmation and profile check. Refresh Home’s profile counts and History’s totals after deletion, preserving Review’s exit behavior.
+
+### 2026-12-18 — UX step 05
+
+- Practise the full visible juz, surah and page intersection, including uncovered ayat. Hide the action if the range cannot resolve.
+- Reuse the localized breadcrumb as the navigation title below the root and keep the heatmap limited to positions.
+- Rely on the existing route guards for empty-state actions. Give only review links a decorative trailing chevron.
