@@ -92,8 +92,9 @@ access at runtime (the app makes **no** network requests; links to the web open 
 
 ### 5.3 The round
 
-- **R-20** Home → "New round" → range → pre-round tips (skippable, R-41) → "Hand the phone to the listener"
-  interstitial → listener screen.
+- **R-20** Home → New round → choose the range (picker; an open round is resolved there) → listener screen.
+  Tips (skippable, R-41) and the hand-over prompt are dismissible cards on the listener screen.
+  _(Amended 2026-12-18, approved by Hazem; supersedes the P3 tips/handover screens.)_
 - **R-21** During a round the screen stays awake; **every change is written to SQLite immediately**; an app kill
   resumes the round exactly. Home shows "Continue round".
 - **R-22** The listener can reveal previous/next ayat beyond the range (repeatedly, within the Mushaf); words there
