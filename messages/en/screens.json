@@ -64,10 +64,9 @@
     "continue": "Continue it"
   },
   "tips": {
-    "title": "Before you start",
-    "setting": "Tips before a round",
+    "title": "Similar passages in this range · {{value}}",
+    "setting": "Tips at the start of a round",
     "skip": "Skip tips",
-    "next": "Continue",
     "fiction": "Fictional test note",
     "marker": "⇄ Similar to {{address}}",
     "choose": "Which ayah did they jump to?",
@@ -84,11 +83,7 @@
     "to": "Similar · {{address}}"
   },
   "handover": {
-    "title": "Hand the phone to the listener",
-    "body": "Tap a word, then choose a mistake type. To mark a span, tap its first and last words.",
-    "preview": "Start a round",
-    "edit": "Edit passage",
-    "conflict": "A round is already open. Continue it below, or end it before starting a new one."
+    "body": "Give the phone to the listener. Tap a word when you hear a mistake."
   },
   "listen": {
     "title": "Listening",

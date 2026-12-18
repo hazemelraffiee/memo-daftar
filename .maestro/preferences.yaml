@@ -82,6 +82,6 @@ name: Passage preferences across restart and language reload
     timeout: 60000
 - tapOn: { id: home-new-round }
 - tapOn: { id: range-next }
-- assertVisible: { id: handover-start }
+- assertVisible: { id: listen-handover-card }
 - assertNotVisible: { id: tips-skip }
 - takeScreenshot: ar-no-tips

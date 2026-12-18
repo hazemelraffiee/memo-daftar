@@ -1,23 +1,43 @@
 appId: io.github.hazemelraffiee.memodaftar
 ---
 - tapOn: { id: home-new-round }
+- scrollUntilVisible:
+    element: { id: shortcut-surah }
 - tapOn: { id: shortcut-surah }
-- tapOn: { id: choice-1 }
+- scrollUntilVisible:
+    element: { id: unit-surah-1 }
+- tapOn: { id: unit-surah-1 }
+- scrollUntilVisible:
+    element: { id: range-start-ayah }
 - tapOn: { id: range-start-ayah }
 - tapOn: { id: choice-3 }
 - tapOn: { id: range-end-ayah }
 - tapOn: { id: choice-3 }
 - tapOn: { id: range-next }
+- assertVisible: { id: tips-list }
+- tapOn: { id: listen-handover-dismiss }
 - assertVisible: '${FICTION}'
+- repeat:
+    times: 6
+    while:
+      notVisible: { id: compared-4 }
+    commands:
+      - swipe:
+          from: { id: tips-list }
+          direction: UP
+          duration: 600
 - assertVisible: { id: compared-4 }
 - takeScreenshot: ${LANG_ID}-tips
-- back
-- assertVisible: { id: range-next }
-- tapOn: { id: range-next }
-- scrollUntilVisible:
-    element: { id: tips-continue }
-- tapOn: { id: tips-continue }
-- tapOn: { id: handover-start }
+- repeat:
+    times: 6
+    while:
+      notVisible: { id: tips-skip }
+    commands:
+      - swipe:
+          from: { id: tips-list }
+          direction: DOWN
+          duration: 600
+- tapOn: { id: tips-skip }
 - assertVisible: { id: marker-3 }
 - takeScreenshot: ${LANG_ID}-marker
 - tapOn: { id: marker-3 }
@@ -85,9 +105,10 @@ appId: io.github.hazemelraffiee.memodaftar
     timeout: 60000
 - tapOn: { id: home-new-round }
 - tapOn: { id: range-next }
-- assertVisible: { id: handover-start }
+- assertVisible: { id: listen-handover-card }
 - assertNotVisible: { id: tips-skip }
-- tapOn: { id: handover-home }
+- tapOn: { id: round-finish }
+- tapOn: { id: review-done }
 - scrollUntilVisible:
     element: { id: home-settings }
 - tapOn: { id: home-settings }
@@ -99,17 +120,20 @@ appId: io.github.hazemelraffiee.memodaftar
 - back
 - tapOn: { id: home-new-round }
 # The first block of synthetic juz’ 13 has a note but no partner.
+- scrollUntilVisible:
+    element: { id: shortcut-juz }
 - tapOn: { id: shortcut-juz }
 - scrollUntilVisible:
-    element: { id: choice-13 }
-- tapOn: { id: choice-13 }
+    element: { id: unit-juz-13 }
+- tapOn: { id: unit-juz-13 }
 - tapOn: { id: range-next }
+- assertVisible: { id: tips-list }
+- tapOn: { id: listen-handover-dismiss }
 - assertVisible: { id: note-1512-289 }
 - assertVisible: '${SINGLE}'
 - assertNotVisible: { id: compared-1512 }
 - takeScreenshot: ${LANG_ID}-singleton
 - tapOn: { id: tips-skip }
-- tapOn: { id: handover-start }
 - tapOn: { id: marker-1512 }
 - assertVisible: '${SINGLE}'
 - tapOn: { id: similar-close }

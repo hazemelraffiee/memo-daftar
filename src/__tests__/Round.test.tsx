@@ -4,13 +4,11 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { openDatabaseSync } from 'expo-sqlite';
 import { Alert, AppState, BackHandler, type AppStateStatus } from 'react-native';
 import Settings from '@/app/settings';
-import Tips from '@/app/round/tips';
 import RangePicker from '@/app/range-picker';
 import { fonts, markTint, palettes } from '@/theme/tokens';
 import History from '@/app/passage/[passageId]';
 import Home from '@/app/index';
 import WeakSpots from '@/app/weak-spots';
-import Handover from '@/app/round/handover';
 import Listen from '@/app/round/listen';
 import Review from '@/app/round/review';
 import { profiles } from '@/db/profiles';
@@ -120,14 +118,17 @@ it.each(['light', 'dark'] as const)(
   async (scheme) => {
     setSetting('theme', scheme);
     const colors = palettes[scheme];
-    await render(view(<Handover />));
+    await render(view(<RangePicker />));
+    await press('range-next');
+    mockParams = { roundId: source.store.active(profileId)!.state.round.id, fresh: '1' };
+    await screen.rerender(view(<Listen />));
+    expect(screen.getByTestId('listen-handover-card')).toBeVisible();
     expect(screen.getByTestId('handover-body')).toHaveStyle({
       color: colors.text,
       fontFamily: fonts.uiMedium,
     });
-    await press('handover-start');
-    mockParams = { roundId: source.store.active(profileId)!.state.round.id };
-    await screen.rerender(view(<Listen />));
+    await press('listen-handover-dismiss');
+    expect(screen.queryByTestId('listen-handover-card')).toBeNull();
     expect(screen.getByTestId('mark-undo')).toBeDisabled();
     expect(screen.getByTestId('mark-undo')).toHaveStyle({ backgroundColor: colors.surface, opacity: 0.38 });
     for (const id of MISTAKE_TYPE_IDS) {
@@ -159,15 +160,19 @@ it.each(['light', 'dark'] as const)(
 );
 
 it('starts once, reveals, persists a span, recovers edits and compares finished attempts', async () => {
-  await render(view(<Handover />));
-  await press('handover-start');
-  await press('handover-start');
+  await render(view(<RangePicker />));
+  await press('range-next');
+  await press('range-next');
   const saved = source.store.active(profileId)!;
   const roundId = saved.state.round.id;
   mockParams = { roundId };
   expect(mockReplace).toHaveBeenCalledTimes(1);
-  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/listen', params: mockParams });
+  expect(mockReplace).toHaveBeenCalledWith({
+    pathname: '/round/listen',
+    params: { ...mockParams, fresh: '1' },
+  });
   await screen.rerender(view(<Listen />));
+  expect(screen.queryByTestId('listen-handover-card')).toBeNull();
   expect(screen.getByTestId('type-forgot')).toBeDisabled();
   await press('reveal-previous');
   await press('reveal-next');
@@ -255,8 +260,8 @@ it('checkpoints on foreground, background and blur and only holds awake while li
 it('guards profile, status and version and never steals another active slot', async () => {
   const handle = source.store.start(profileId, 2, 2);
   const roundId = handle.state.round.id;
-  await render(view(<Handover />));
-  await press('handover-start');
+  await render(view(<RangePicker />));
+  await press('picker-continue');
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/listen', params: { roundId } });
   mockParams = { roundId };
   await screen.rerender(view(<Review />));
@@ -314,7 +319,7 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
 });
 
 it.each(['ar', 'en'] as const)(
-  'guides a first round and explains Continue at handover in %s',
+  'guides a first round and explains Continue in the picker in %s',
   async (lang) => {
     setSetting('language', lang);
     initI18n();
@@ -322,11 +327,11 @@ it.each(['ar', 'en'] as const)(
     await render(view(<Home />));
     expect(screen.getByTestId('home-first-run')).toHaveTextContent(screens.home.firstRun);
     const round = source.store.start(profileId, 1, 1);
-    await screen.rerender(view(<Handover />));
-    expect(screen.getByText(screens.handover.conflict)).toBeVisible();
+    await screen.rerender(view(<RangePicker />));
+    expect(screen.getByText(screens.rangePicker.conflict)).toBeVisible();
     expect(screen.queryByText(marking.conflict)).toBeNull();
-    expect(screen.getByTestId('handover-start')).toHaveAccessibleName(screens.home.continueRound);
-    await press('handover-start');
+    expect(screen.getByTestId('picker-continue')).toHaveAccessibleName(screens.rangePicker.continue);
+    await press('picker-continue');
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/round/listen',
       params: { roundId: round.state.round.id },
@@ -340,28 +345,28 @@ it.each(['ar', 'en'] as const)(
   },
 );
 
-it('keeps Continue outside a long tips list and opens handover', async () => {
-  mockParams = { profileId, version, startAyah: '9', endAyah: '108' };
+it('keeps marking available beside a long collapsible tips list', async () => {
+  mockParams = { roundId: source.store.start(profileId, 9, 11).state.round.id };
   jest.spyOn(source.similar, 'tips').mockReturnValue(Array.from({ length: 100 }, (_, i) => i + 9));
-  await render(view(<Tips />));
+  await render(view(<Listen />));
   const list = within(screen.getByTestId('tips-list'));
   expect(list.getByTestId('note-9-2')).toBeVisible();
-  expect(list.queryByTestId('tips-continue')).toBeNull();
-  expect(screen.getByTestId('tips-continue')).toBeVisible();
-  await press('tips-continue');
-  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/handover', params: mockParams });
+  expect(list.queryByTestId('round-finish')).toBeNull();
+  expect(screen.getByTestId('round-finish')).toBeVisible();
+  await press('tips-toggle');
+  expect(screen.queryByTestId('note-9-2')).toBeNull();
+  await press('tips-toggle');
+  expect(screen.getByTestId('note-9-2')).toBeVisible();
+  await press('tips-skip');
+  expect(screen.queryByTestId('tips-list')).toBeNull();
 });
 
-it('rejects a stale handover press and unpublished changes after a failed commit', async () => {
-  await render(view(<Handover />));
-  const staleAlert = jest.spyOn(Alert, 'alert');
+it('rejects a stale picker press and unpublished changes after a failed commit', async () => {
+  await render(view(<RangePicker />));
   profiles().add('Changed', '#333333');
-  await press('handover-start');
-  expect(staleAlert).toHaveBeenCalledWith(
-    resources.en.screens.notice.title,
-    resources.en.screens.notice.stale,
-  );
-  staleAlert.mockRestore();
+  await press('range-next');
+  expect(screen.getByTestId('notice-text')).toHaveTextContent(resources.en.screens.notice.stale);
+  await press('notice-home');
   expect(mockHome).toHaveBeenCalledWith('/');
   expect(source.store.active(profileId)).toBeUndefined();
   expect(mockReplace).not.toHaveBeenCalled();
@@ -638,8 +643,8 @@ it.each(['ar', 'en'] as const)(
   async (lang) => {
     setSetting('language', lang);
     initI18n();
-    mockParams = { profileId, version, startAyah: '9', endAyah: '10' };
-    await render(view(<Tips />));
+    mockParams = { roundId: source.store.start(profileId, 9, 10).state.round.id };
+    await render(view(<Listen />));
     expect(screen.getByText(resources[lang].screens.tips.single)).toBeOnTheScreen();
     expect(screen.getAllByText(resources[lang].screens.tips.fiction)).toHaveLength(3);
     expect(screen.queryByText(/quranpedia/i)).toBeNull();
@@ -651,27 +656,27 @@ it.each(['ar', 'en'] as const)(
     expect(screen.getByTestId('token-22')).toHaveStyle({ textDecorationLine: 'underline' });
     expect(screen.getByTestId('token-21')).not.toHaveStyle({ textDecorationLine: 'underline' });
     await press('tips-skip');
-    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/handover', params: mockParams });
-    expect(source.store.active(profileId)).toBeFalsy();
+    expect(screen.queryByTestId('tips-list')).toBeNull();
+    expect(source.store.active(profileId)?.state.round.id).toBe(mockParams.roundId);
+    await screen.rerender(view(<Home />));
+    await screen.rerender(view(<Listen />));
+    expect(screen.queryByTestId('tips-list')).toBeNull();
   },
 );
 
 it('bypasses disabled tips, retains the preference and guards unavailable and stale routes', async () => {
-  await render(view(<RangePicker />));
-  await press('range-next');
-  expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: '/round/tips' }));
+  mockParams = { roundId: source.store.start(profileId, 9, 10).state.round.id };
+  await render(view(<Listen />));
+  expect(screen.getByTestId('tips-list')).toBeVisible();
   await screen.rerender(view(<Settings />));
   await press('tips-switch');
-  await screen.rerender(view(<RangePicker />));
-  await press('range-next');
-  expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: '/round/handover' }));
+  await screen.rerender(view(<Listen />));
+  expect(screen.queryByTestId('tips-list')).toBeNull();
   await screen.rerender(view(<Settings />));
   expect(screen.getByTestId('tips-switch')).not.toBeChecked();
   await press('tips-switch');
-  await screen.rerender(view(<Tips />));
-  expect(mockRedirect).toHaveBeenLastCalledWith({ pathname: '/round/handover', params: mockParams });
-  mockParams = { ...mockParams, profileId: 'stale', endAyah: '10' };
-  await screen.rerender(view(<Tips />));
+  mockParams = { profileId: 'stale', version, startAyah: '9', endAyah: '10' };
+  await screen.rerender(view(<RangePicker />));
   expect(screen.getByTestId('notice-text')).toHaveTextContent(resources.en.screens.notice.stale);
   jest.mocked(provider.usePassages).mockReturnValue(null);
   await screen.rerender(view(<Settings />));
@@ -680,7 +685,7 @@ it('bypasses disabled tips, retains the preference and guards unavailable and st
     expect(screen.queryByTestId(id)).toBeNull();
   expect(screen.getByTestId('settings-profiles')).toBeOnTheScreen();
   mockRedirect.mockClear();
-  await screen.rerender(view(<Tips />));
+  await screen.rerender(view(<RangePicker />));
   expect(mockRedirect).toHaveBeenCalledWith('/');
 });
 
@@ -689,6 +694,7 @@ it('preserves selection through notes, skips links and replays a linked reverse 
   mockParams = { roundId };
   const read = () => source.store.load(roundId)!.state;
   await render(view(<Listen />));
+  await press('tips-skip');
   await press('word-21');
   await press('marker-9');
   expect(screen.queryByTestId('word-21')).toBeNull();
@@ -733,6 +739,7 @@ it.each(['ar', 'en'] as const)('links a computed-only match without a tip or mar
   mockParams = { roundId };
   expect(source.similar.tips(8, 8)).toEqual([]);
   await render(view(<Listen />));
+  expect(screen.queryByTestId('tips-list')).toBeNull();
   expect(screen.queryByTestId('marker-8')).toBeNull();
   await press('word-15');
   await press('type-mutashabih');
@@ -760,15 +767,13 @@ it.each([
     expect(screen.getByTestId(`size-${action}`)).toBeDisabled();
     await press('weak-switch');
     await press('visible-forgot');
-    mockParams = { profileId, version, startAyah: '10', endAyah: '10' };
-    await screen.rerender(view(<Tips />));
+    const handle = source.store.start(profileId, 10, 10);
+    mockParams = { roundId: handle.state.round.id };
+    await screen.rerender(view(<Listen />));
     expect(screen.getByTestId('compared-11')).toHaveStyle({
       fontSize: comparison,
       lineHeight: comparison * 2,
     });
-    const handle = source.store.start(profileId, 10, 10);
-    mockParams = { roundId: handle.state.round.id };
-    await screen.rerender(view(<Listen />));
     expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: size, lineHeight: size * 2 });
     expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
     expect(screen.queryByTestId('type-forgot')).toBeNull();

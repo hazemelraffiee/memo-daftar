@@ -23,15 +23,22 @@ name: Seed synthetic WAL through the app for the local transport test
     visible: { id: home-new-round }
     timeout: 60000
 - tapOn: { id: home-new-round }
+- scrollUntilVisible:
+    element: { id: shortcut-surah }
 - tapOn: { id: shortcut-surah }
-- tapOn: { id: choice-1 }
+- scrollUntilVisible:
+    element: { id: unit-surah-1 }
+- tapOn: { id: unit-surah-1 }
+- scrollUntilVisible:
+    element: { id: range-start-ayah }
 - tapOn: { id: range-start-ayah }
 - tapOn: { id: choice-2 }
 - tapOn: { id: range-end-ayah }
 - tapOn: { id: choice-2 }
 - tapOn: { id: range-next }
+- assertVisible: { id: tips-list }
+- tapOn: { id: listen-handover-dismiss }
 - tapOn: { id: tips-skip }
-- tapOn: { id: handover-start }
 - assertVisible: { id: ayah-2 }
 - tapOn: { id: weak-toggle }
 - assertVisible: { id: weak-toggle, checked: false }
