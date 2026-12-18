@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View, StyleSheet } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import type { Passages } from '@/passages/PassageProvider';
 import { number, useRangeLabel } from '@/passages/Summary';
@@ -17,9 +18,7 @@ export function RoundEntry({ source, profileId }: Props) {
   const active = source.store.active(profileId)?.state.round;
   return (
     <>
-      <AppText weight="medium" variant="caption">
-        {t('rangePicker.test')}
-      </AppText>
+      <TestDataLabel />
       {active ? (
         active.quranDataVersion !== source.version ? (
           <AppText>{tm('blocked')}</AppText>

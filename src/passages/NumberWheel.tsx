@@ -3,6 +3,7 @@ import { focusAfterLayout } from '@/components/focus';
 import { useTranslation } from 'react-i18next';
 import { Text, FlatList, Modal, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, radii, spacing } from '@/theme/tokens';
@@ -18,7 +19,6 @@ export interface Choice {
 }
 
 export function NumberWheel({ choice, close }: { choice: Choice; close: () => void }) {
-  const { t } = useTranslation('screens');
   const { t: tc } = useTranslation();
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -31,9 +31,7 @@ export function NumberWheel({ choice, close }: { choice: Choice; close: () => vo
           <AppText ref={title} variant="title" weight="bold" accessibilityRole="header">
             {choice.title}
           </AppText>
-          <AppText muted variant="caption">
-            {t('rangePicker.test')}
-          </AppText>
+          <TestDataLabel weight="regular" muted />
           <FlatList
             data={Array.from({ length: choice.max }, (_, i) => i + 1)}
             keyExtractor={String}

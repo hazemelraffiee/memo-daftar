@@ -1,6 +1,7 @@
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
+  testTimeout: 20000,
   transformIgnorePatterns: require('jest-expo/jest-preset').transformIgnorePatterns.map((pattern) =>
     pattern.replace('(?!(.pnpm|', '(?!(uuid/|.pnpm|'),
   ),

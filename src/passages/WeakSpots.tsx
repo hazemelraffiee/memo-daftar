@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { TestDataLabel } from '@/components/TestDataLabel';
 import { Screen } from '@/components/Screen';
 import type { Profile } from '@/db/profiles';
 import { divisions } from '@/domain/weakMap';
@@ -32,9 +33,7 @@ export function WeakSpots({ current, source, map, path }: Props) {
   const heading = unit ?? 'words';
   return (
     <Screen title={t('weakSpots.title')}>
-      <AppText weight="medium" variant="caption">
-        {t('rangePicker.test')}
-      </AppText>
+      <TestDataLabel />
       <View style={[styles.banner, { backgroundColor: colors.surface, borderStartColor: current.color }]}>
         <AppText weight="semiBold">{t('rangePicker.for', { name: current.name })}</AppText>
         {path.length ? (

@@ -35,7 +35,7 @@ plugins/                 Config plugins (CNG): withAndroidBackupRules.js (+ test
 src/app/                 Expo Router routes (screens only; thin)
   _layout.tsx            i18n init, RTL sync + reload, providers, Stack
   (dev)/spike.tsx        P0 rendering spike (dev builds or EXPO_PUBLIC_SHOW_DEV=1)
-src/components/          Shared UI primitives (AppText, Button, Screen, Placeholder)
+src/components/          Shared UI primitives (AppText, Button, Screen)
 src/domain/              Pure logic, no React/IO (mistake types; P2: reducer, weakness, ranges, diff, backup)
 src/i18n/                i18next instance, language resolution, RTL direction sync
 src/db/                  Shared user.db connection, schema and UUIDv7 helper

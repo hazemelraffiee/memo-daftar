@@ -4,7 +4,6 @@
   "back": "رجوع",
   "cancel": "إلغاء",
   "confirm": "تأكيد",
-  "comingIn": "شاشة مؤقتة. تُبنى في المرحلة {{phase}}.",
   "devSection": "للمطوّرين",
   "syntheticCounts": "بيانات تجريبية فقط · {{surahs}} سورة · {{ayahs}} آية · {{words}} كلمة · {{groups}} مجموعة · {{pairs}} زوجًا",
   "syntheticError": "تعذّر فتح قاعدة البيانات التجريبية"

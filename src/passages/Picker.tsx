@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import type { Shortcut } from '@/domain/ranges';
@@ -77,9 +78,7 @@ export function Picker({ source, profileId, name }: { source: Passages; profileI
 
   return (
     <Screen title={t('rangePicker.title')}>
-      <AppText weight="semiBold" style={{ color: colors.primary }}>
-        {t('rangePicker.test')}
-      </AppText>
+      <TestDataLabel weight="semiBold" variant="body" color={colors.primary} />
       <AppText variant="title" weight="bold">
         {t('rangePicker.for', { name })}
       </AppText>
