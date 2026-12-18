@@ -16,11 +16,12 @@ export default function ProfileEditor() {
   const { t: tc } = useTranslation();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
-  const { active, archived, nextColor, apply } = useProfiles();
+  const { current, active, archived, nextColor, apply } = useProfiles();
   const { colors } = useTheme();
   const saved = [...active, ...archived].find((p) => p.id === id);
   const [name, setName] = useState(saved?.name ?? '');
   const [color, setColor] = useState<string>(saved?.color ?? nextColor);
+  const nameRequired = !name.trim();
   const last = saved?.archivedAt === null && active.length === 1;
 
   function close() {
@@ -34,12 +35,13 @@ export default function ProfileEditor() {
 
   function confirm(action: 'archive' | 'delete') {
     if (!saved || last) return;
+    const body = t(`profiles.${action}Body`, {
+      name: saved.name,
+      total: formatNumber(saved.rounds, currentLanguage()),
+    });
     Alert.alert(
       t(`profiles.${action}`),
-      t(`profiles.${action}Body`, {
-        name: saved.name,
-        total: formatNumber(saved.rounds, currentLanguage()),
-      }),
+      current?.id === id ? `${body}\n${t('profiles.currentWarning')}` : body,
       [
         { text: tc('cancel'), style: 'cancel' },
         {
@@ -56,15 +58,17 @@ export default function ProfileEditor() {
   if (id && !saved) return <Redirect href="/settings/profiles" />;
   return (
     <Screen title={t(saved ? 'profiles.edit' : 'profiles.add')}>
-      <NameField name={name} onChange={setName} />
+      <NameField name={name} onChange={setName} onSubmitEditing={nameRequired ? undefined : save} />
       <ColorField color={color} onChange={setColor} />
       <Button
         label={t(saved ? 'profiles.save' : 'profiles.add')}
         testID="profile-save"
         kind="primary"
-        disabled={!name.trim()}
+        disabled={nameRequired}
+        accessibilityHint={nameRequired ? t('profiles.nameRequired') : undefined}
         onPress={save}
       />
+      {nameRequired ? <AppText variant="caption">{t('profiles.nameRequired')}</AppText> : null}
       <Button label={tc('cancel')} onPress={close} />
       {saved ? (
         <View

@@ -152,7 +152,11 @@
       "clay": "Clay",
       "ochre": "Ochre"
     },
-    "restoreName": "Restore {{name}}"
+    "restoreName": "Restore {{name}}",
+    "nameRequired": "Enter a name to save.",
+    "currentWarning": "This is the current profile. The oldest remaining profile will become current.",
+    "use": "Use this profile",
+    "useName": "Use {{name}}"
   },
   "spike": {
     "title": "Rendering preview · Test data only"

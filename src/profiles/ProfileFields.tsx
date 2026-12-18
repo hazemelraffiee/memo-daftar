@@ -6,8 +6,18 @@ import { profileCheck, profileColors } from '@/theme/profileColors';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, minTapTarget, radii, spacing, typeScale } from '@/theme/tokens';
 
+import { NAME_MAX } from './displayName';
+
 const checkMark = '✓';
-export function NameField({ name, onChange }: { name: string; onChange: (value: string) => void }) {
+export function NameField({
+  name,
+  onChange,
+  onSubmitEditing,
+}: {
+  name: string;
+  onChange: (value: string) => void;
+  onSubmitEditing?: () => void;
+}) {
   const { t } = useTranslation('screens');
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
@@ -19,7 +29,11 @@ export function NameField({ name, onChange }: { name: string; onChange: (value: 
         accessibilityLabel={t('profiles.name')}
         value={name}
         onChangeText={onChange}
+        maxLength={NAME_MAX}
+        autoCapitalize="words"
         autoCorrect={false}
+        onSubmitEditing={onSubmitEditing}
+        submitBehavior="blurAndSubmit"
         returnKeyType="done"
         placeholder={t('profiles.hint')}
         placeholderTextColor={colors.textMuted}
