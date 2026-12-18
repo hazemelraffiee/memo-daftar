@@ -19,6 +19,7 @@ type Passage = NonNullable<ReturnType<Passages['read']['passageFor']>>;
 export function History({ source, passage, name }: { source: Passages; passage: Passage; name: string }) {
   const { t } = useTranslation('screens');
   const { t: tm } = useTranslation('marking');
+  const { t: common } = useTranslation('common');
   const router = useRouter();
   const { colors } = useTheme();
   const label = useRangeLabel(source.read.index);
@@ -49,7 +50,14 @@ export function History({ source, passage, name }: { source: Passages; passage: 
         </AppText>
       </View>
       {!visible.length ? (
-        <AppText testID="history-empty">{t('passage.empty')}</AppText>
+        <>
+          <AppText testID="history-empty">{t('passage.empty')}</AppText>
+          <Button
+            testID="history-empty-start"
+            label={t('home.newRound')}
+            onPress={() => router.push('/range-picker')}
+          />
+        </>
       ) : (
         <>
           <View style={[styles.panel, { backgroundColor: colors.surface }]}>
@@ -122,23 +130,30 @@ export function History({ source, passage, name }: { source: Passages; passage: 
                   accessibilityLabel={summary}
                   style={({ pressed }) => [
                     styles.panel,
+                    styles.row,
+                    { alignItems: 'center' },
                     { backgroundColor: pressed ? colors.surfaceAlt : colors.surface },
                   ]}
                 >
-                  <View style={[styles.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
-                    <AppText weight="semiBold">{round}</AppText>
-                    <AppText weight="bold" style={{ color: colors.primary }}>
-                      {total}
-                    </AppText>
+                  <View style={[styles.flex, { gap: spacing.xs }]}>
+                    <View style={[styles.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
+                      <AppText weight="semiBold">{round}</AppText>
+                      <AppText weight="bold" style={{ color: colors.primary }}>
+                        {total}
+                      </AppText>
+                    </View>
+                    <View style={[styles.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
+                      <AppText muted variant="caption">
+                        {date}
+                      </AppText>
+                      <AppText muted variant="caption">
+                        {duration}
+                      </AppText>
+                    </View>
                   </View>
-                  <View style={[styles.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
-                    <AppText muted variant="caption">
-                      {date}
-                    </AppText>
-                    <AppText muted variant="caption">
-                      {duration}
-                    </AppText>
-                  </View>
+                  <AppText muted importantForAccessibility="no">
+                    {common('chevron')}
+                  </AppText>
                 </Pressable>
               );
             })}
