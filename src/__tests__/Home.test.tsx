@@ -30,7 +30,7 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-crypto', () => ({
   getRandomValues: (bytes: Uint8Array) => jest.requireActual('node:crypto').randomFillSync(bytes),
 }));
-jest.mock('expo', () => ({ ...jest.requireActual('expo'), reloadAppAsync: jest.fn() }));
+jest.mock('expo', () => ({ ...jest.requireActual('expo'), reloadAppAsync: jest.fn(async () => {}) }));
 
 beforeEach(() => {
   mockId = undefined;
@@ -234,3 +234,21 @@ it.each(['ar', 'en'] as const)(
     expect(screen.getByText(copy.syntheticData.replace('{{version}}', syntheticVersion))).toBeVisible();
   },
 );
+
+it('shows a passage alert only when opening the data fails', async () => {
+  profiles().add('Noor', '#111111');
+  const source = jest.spyOn(provider, 'usePassages').mockReturnValue('error');
+  const view = () => (
+    <ThemeProvider>
+      <Home />
+    </ThemeProvider>
+  );
+  await render(view());
+  expect(screen.getByTestId('home-data-error')).toHaveTextContent(resources.en.screens.home.dataError);
+  expect(screen.getByRole('alert')).toBeVisible();
+  for (const state of [null, 'loading'] as const) {
+    source.mockReturnValue(state);
+    await screen.rerender(view());
+    expect(screen.queryByTestId('home-data-error')).toBeNull();
+  }
+});

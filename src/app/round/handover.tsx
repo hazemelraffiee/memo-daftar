@@ -2,9 +2,10 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useRef } from 'react';
 import { profiles } from '@/db/profiles';
-import { Alert, ActivityIndicator } from 'react-native';
+import { Alert } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { Loading, Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { usePassages } from '@/passages/PassageProvider';
 import { Summary } from '@/passages/Summary';
@@ -22,20 +23,24 @@ export default function HandoverScreen() {
   const router = useRouter();
   const busy = useRef(false);
   const { t: tm } = useTranslation('marking');
-  if (source === 'loading') return <ActivityIndicator />;
-  if (!current || !source || source === 'error') return <Redirect href="/" />;
+  if (source === 'loading') return <Loading />;
+  if (!current || source === null) return <Redirect href="/" />;
+  if (source === 'error') return <Notice reason="error" />;
   const range = resolveSelection(source, current.id, params);
-  if (!range) return <Redirect href="/" />;
+  if (!range) return <Notice reason="stale" />;
   const active = source.store.active(current.id)?.state.round;
+  const stale = () => {
+    Alert.alert(t('notice.title'), t('notice.stale'));
+    router.dismissTo('/');
+  };
   const start = () => {
     if (busy.current) return;
     busy.current = true;
     try {
       const id = profiles().read().current?.id;
-      if (!id || !resolveSelection(source, id, params)) return router.dismissTo('/');
+      if (!id || !resolveSelection(source, id, params)) return stale();
       const saved = source.store.active(id)?.state.round;
-      if (saved?.id !== active?.id || (saved && saved.quranDataVersion !== source.version))
-        return router.dismissTo('/');
+      if (saved?.id !== active?.id || (saved && saved.quranDataVersion !== source.version)) return stale();
       const round = saved ?? source.store.start(id, range.startAyah, range.endAyah).state.round;
       router.replace({ pathname: '/round/listen', params: { roundId: round.id } });
     } catch {

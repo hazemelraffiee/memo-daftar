@@ -20,7 +20,9 @@ export function LanguagePicker({ beforeReload }: { beforeReload?: () => void }) 
         onPress: () => {
           beforeReload?.();
           saveLanguage(next);
-          void reloadAppAsync('language changed');
+          reloadAppAsync('language changed').catch(() =>
+            Alert.alert(t('languageReloadFailedTitle'), t('languageReloadFailed')),
+          );
         },
       },
     ]);

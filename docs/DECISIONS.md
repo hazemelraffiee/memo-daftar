@@ -424,3 +424,7 @@ simulated distances as review prompts. P54b still owns non-color state cues and 
   Expo Router uses the Expo license and Drizzle uses the standard Apache 2.0 terms supplied
   with the pinned TypeScript toolchain. This inventory does not establish transitive or
   native license completeness.
+
+### 2026-12-18 — UX step 01
+
+Supersedes P3 'redirect unavailable or stale routes home': load failures and missing/stale records now show an explanatory notice with a Home button; ordinary builds without passage data still redirect silently. Approved by Hazem 2026-12-18.

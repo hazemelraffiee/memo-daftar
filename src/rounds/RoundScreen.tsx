@@ -1,10 +1,11 @@
 import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, BackHandler, Pressable, View } from 'react-native';
+import { Alert, BackHandler, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { Loading, Notice } from '@/components/Notice';
 import { profiles } from '@/db/profiles';
 import { usePassages, type Passages } from '@/passages/PassageProvider';
 import { weakSpotsEnabled } from '@/settings/passage';
@@ -22,26 +23,24 @@ type Status = 'active' | 'done';
 export function RoundScreen({ status }: { status: Status }) {
   const source = usePassages();
   const { roundId } = useLocalSearchParams<{ roundId?: string }>();
-  if (source === 'loading') return <ActivityIndicator />;
-  if (!source || source === 'error' || typeof roundId !== 'string' || !roundId) return <Redirect href="/" />;
+  if (source === 'loading') return <Loading />;
+  if (source === 'error') return <Notice reason="error" />;
+  if (source === null || typeof roundId !== 'string' || !roundId) return <Redirect href="/" />;
   return <Open key={roundId} source={source} id={roundId} status={status} />;
 }
 function Open({ source, id, status }: { source: Passages; id: string; status: Status }) {
-  const [controller] = useState(() => {
+  const [result] = useState(() => {
     const handle = source.store.load(id);
     const row = handle?.state.round;
-    if (
-      !handle ||
-      !row ||
-      row.status !== status ||
-      row.profileId !== profiles().read().current?.id ||
-      row.quranDataVersion !== source.version
-    )
-      return;
-    return session(handle);
+    if (!handle || !row) return { reason: 'missing' } as const;
+    if (row.status !== status) return { reason: 'status' } as const;
+    if (row.profileId !== profiles().read().current?.id) return { reason: 'profile' } as const;
+    if (row.quranDataVersion !== source.version) return { reason: 'version' } as const;
+    return { controller: session(handle) };
   });
-  if (!controller) return <Redirect href="/" />;
-  return <Content source={source} controller={controller} active={status === 'active'} />;
+  if (result.reason === 'status') return <Redirect href="/" />;
+  if (result.reason) return <Notice reason={result.reason} />;
+  return <Content source={source} controller={result.controller} active={status === 'active'} />;
 }
 function Content({ source, controller, active }: { source: Passages; controller: Session; active: boolean }) {
   const router = useRouter();

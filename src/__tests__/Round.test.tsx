@@ -306,8 +306,14 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
 
 it('rejects a stale handover press and unpublished changes after a failed commit', async () => {
   await render(view(<Handover />));
+  const staleAlert = jest.spyOn(Alert, 'alert');
   profiles().add('Changed', '#333333');
   await press('handover-start');
+  expect(staleAlert).toHaveBeenCalledWith(
+    resources.en.screens.notice.title,
+    resources.en.screens.notice.stale,
+  );
+  staleAlert.mockRestore();
   expect(mockHome).toHaveBeenCalledWith('/');
   expect(source.store.active(profileId)).toBeUndefined();
   expect(mockReplace).not.toHaveBeenCalled();
@@ -377,7 +383,7 @@ it('scopes passage links, hides unavailable data and separates active from finis
   const other = profiles().add('Other', '#222222').current!.id;
   source.store.start(other, 1, 1).dispatch({ kind: 'finish' });
   await screen.rerender(view(<History key="other" />));
-  expect(mockRedirect).toHaveBeenCalledWith('/');
+  expect(screen.getByTestId('notice-text')).toHaveTextContent(resources.en.screens.notice.missing);
   expect(screen.queryByTestId('saved-0')).toBeNull();
   expect(source.read.totals(other, passageId)).toEqual([]);
   profiles().select(profileId);
@@ -536,7 +542,7 @@ it('rejects invalid intersections, switched profiles, stale versions and unavail
   const other = profiles().add('Other', '#222222').current!.id;
   mockParams = { profileId, version };
   await render(view(<WeakSpots />));
-  expect(mockRedirect).toHaveBeenCalledWith('/');
+  expect(screen.getByTestId('notice-text')).toHaveTextContent(resources.en.screens.notice.profile);
   expect(screen.queryByTestId('weak-juz-1')).toBeNull();
   mockParams = { profileId: other, version };
   await screen.rerender(view(<WeakSpots />));
@@ -546,7 +552,9 @@ it('rejects invalid intersections, switched profiles, stale versions and unavail
     mockRedirect.mockClear();
     mockParams = { profileId: other, version, ...invalid };
     await screen.rerender(view(<WeakSpots />));
-    expect(mockRedirect).toHaveBeenCalledWith('/');
+    expect(screen.getByTestId('notice-text')).toHaveTextContent(
+      invalid.version ? resources.en.screens.notice.version : resources.en.screens.notice.stale,
+    );
   }
   jest.mocked(provider.usePassages).mockReturnValue(null);
   mockParams = { profileId: other, version };
@@ -614,7 +622,7 @@ it('bypasses disabled tips, retains the preference and guards unavailable and st
   expect(mockRedirect).toHaveBeenLastCalledWith({ pathname: '/round/handover', params: mockParams });
   mockParams = { ...mockParams, profileId: 'stale', endAyah: '10' };
   await screen.rerender(view(<Tips />));
-  expect(mockRedirect).toHaveBeenLastCalledWith('/');
+  expect(screen.getByTestId('notice-text')).toHaveTextContent(resources.en.screens.notice.stale);
   jest.mocked(provider.usePassages).mockReturnValue(null);
   await screen.rerender(view(<Settings />));
   expect(screen.queryByTestId('tips-off')).toBeNull();

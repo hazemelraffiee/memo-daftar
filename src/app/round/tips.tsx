@@ -1,9 +1,10 @@
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { Loading, Notice } from '@/components/Notice';
 import { usePassages } from '@/passages/PassageProvider';
 import { handoverParams, resolveSelection, type HandoverParams } from '@/passages/selection';
 import { useProfiles } from '@/profiles/useProfiles';
@@ -19,10 +20,11 @@ export default function Tips() {
   const { current } = useProfiles();
   const params = useLocalSearchParams<Partial<HandoverParams>>();
   const router = useRouter();
-  if (source === 'loading') return <ActivityIndicator />;
-  if (!current || !source || source === 'error') return <Redirect href="/" />;
+  if (source === 'loading') return <Loading />;
+  if (!current || source === null) return <Redirect href="/" />;
+  if (source === 'error') return <Notice reason="error" />;
   const range = resolveSelection(source, current.id, params);
-  if (!range) return <Redirect href="/" />;
+  if (!range) return <Notice reason="stale" />;
   const destination = {
     pathname: '/round/handover' as const,
     params: handoverParams(current.id, source.version, range),

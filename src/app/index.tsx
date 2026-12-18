@@ -41,6 +41,11 @@ export default function Home() {
         </AppText>
         <AppText muted>{t('home.local')}</AppText>
       </View>
+      {source === 'error' ? (
+        <AppText accessibilityRole="alert" testID="home-data-error">
+          {t('home.dataError')}
+        </AppText>
+      ) : null}
       {ready ? <RoundEntry source={source} profileId={current.id} /> : null}
       {ready ? <RecentPassages key={current.id} source={source} profileId={current.id} /> : null}
       {active.length > 1 ? (
