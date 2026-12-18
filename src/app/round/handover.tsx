@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { profiles } from '@/db/profiles';
 import { Alert } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import { Loading, Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
@@ -50,9 +51,7 @@ export default function HandoverScreen() {
   };
   return (
     <Screen title={t('handover.preview')}>
-      <AppText weight="semiBold" style={{ color: colors.primary }}>
-        {t('rangePicker.test')}
-      </AppText>
+      <TestDataLabel weight="semiBold" variant="body" color={colors.primary} />
       <AppText variant="display" weight="bold" style={{ marginVertical: spacing.xl }}>
         {t('handover.title')}
       </AppText>

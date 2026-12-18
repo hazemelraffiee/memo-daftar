@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, Pressable } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { currentLanguage, numberLocale } from '@/i18n';
@@ -36,9 +37,7 @@ export function History({ source, passage, name }: { source: Passages; passage: 
   });
   return (
     <Screen title={t('passage.title')}>
-      <AppText weight="medium" variant="caption" style={{ color: colors.primary }}>
-        {t('rangePicker.test')}
-      </AppText>
+      <TestDataLabel color={colors.primary} />
       <View>
         <AppText muted>{t('rangePicker.for', { name })}</AppText>
         <AppText variant="display" weight="bold">

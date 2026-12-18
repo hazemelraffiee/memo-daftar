@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, BackHandler, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
+import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import { Loading, Notice } from '@/components/Notice';
 import { profiles } from '@/db/profiles';
@@ -114,9 +115,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
           <AppText weight="bold" variant="title">
             {editing ? t('editing') : ts(active ? 'listen.title' : 'review.title')}
           </AppText>
-          <AppText variant="caption" style={{ color: colors.primary }}>
-            {ts('rangePicker.test')}
-          </AppText>
+          <TestDataLabel weight="regular" color={colors.primary} />
         </View>
         <Button
           label={editing ? t('close') : ts(fromHistory ? 'passage.back' : 'home.title')}

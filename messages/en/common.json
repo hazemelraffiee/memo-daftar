@@ -4,7 +4,6 @@
   "back": "Back",
   "cancel": "Cancel",
   "confirm": "Confirm",
-  "comingIn": "Placeholder. Built in {{phase}}.",
   "devSection": "Developer",
   "syntheticCounts": "Synthetic only · {{surahs}} surahs · {{ayahs}} ayahs · {{words}} words · {{groups}} groups · {{pairs}} pairs",
   "syntheticError": "Cannot open synthetic database"

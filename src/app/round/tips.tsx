@@ -2,7 +2,7 @@ import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppText } from '@/components/AppText';
+import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import { Loading, Notice } from '@/components/Notice';
 import { usePassages } from '@/passages/PassageProvider';
@@ -38,9 +38,7 @@ export default function Tips() {
       style={{ flex: 1, paddingHorizontal: spacing.md, gap: spacing.sm, paddingTop: spacing.sm }}
     >
       <Stack.Screen options={{ title: t('tips.title') }} />
-      <AppText weight="semiBold" variant="caption" style={{ color: colors.primary }}>
-        {t('rangePicker.test')}
-      </AppText>
+      <TestDataLabel weight="semiBold" color={colors.primary} />
       <FlatList
         data={items}
         keyExtractor={String}
