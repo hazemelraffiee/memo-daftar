@@ -1,4 +1,13 @@
 {
+  "notice": {
+    "loading": "Loading…",
+    "title": "This screen cannot open",
+    "error": "The passage data could not be opened. Close the app and open it again. Your saved rounds are not affected.",
+    "missing": "This round or passage no longer exists. It may have been deleted.",
+    "profile": "This belongs to a different profile. Switch profile on Home and try again.",
+    "version": "This was saved with a different version of the passage data and cannot be opened here.",
+    "stale": "This link is out of date. Start again from Home."
+  },
   "home": {
     "title": "Home",
     "currentProfile": "Current profile",
@@ -10,7 +19,8 @@
     "manage": "Manage profiles",
     "empty": "No rounds yet",
     "local": "Each reciter has a separate history on this device.",
-    "switchTo": "Switch to {{name}}"
+    "switchTo": "Switch to {{name}}",
+    "dataError": "Passage data could not be opened, so rounds are unavailable. Close and reopen the app. Your saved rounds are not affected."
   },
   "onboarding": {
     "title": "Welcome",

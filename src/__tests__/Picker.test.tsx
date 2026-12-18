@@ -69,7 +69,7 @@ it('requires the pinned version and keeps the asset read only', () => {
   stale.closeSync();
 });
 
-it('hides the action and redirects unready routes', async () => {
+it('explains load failures and redirects only when data is absent', async () => {
   jest.mocked(provider.usePassages).mockReturnValue('error');
   await render(
     <ThemeProvider>
@@ -82,14 +82,15 @@ it('hides the action and redirects unready routes', async () => {
       <RangePicker />
     </ThemeProvider>,
   );
-  expect(mockRedirect).toHaveBeenCalledWith('/');
+  expect(screen.getByTestId('notice-text')).toHaveTextContent(resources.en.screens.notice.error);
+  expect(mockRedirect).not.toHaveBeenCalled();
   jest.mocked(provider.usePassages).mockReturnValue(null);
   await screen.rerender(
     <ThemeProvider>
       <Handover />
     </ThemeProvider>,
   );
-  expect(mockRedirect).toHaveBeenCalledTimes(2);
+  expect(mockRedirect).toHaveBeenCalledWith('/');
 });
 
 it.each(['ar', 'en'] as const)(
@@ -145,7 +146,7 @@ it.each(['ar', 'en'] as const)(
         <Handover key="stale" />
       </ThemeProvider>,
     );
-    expect(mockRedirect).toHaveBeenCalledWith('/');
+    expect(screen.getByTestId('notice-text')).toHaveTextContent(resources[lang].screens.notice.stale);
   },
   15000,
 );

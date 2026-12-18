@@ -38,5 +38,7 @@
   "noData": "No passage database is bundled. Imported rounds can be stored and exported but cannot be viewed here.",
   "syntheticData": "Fictional test passages and notes only. Data version {{version}}.",
   "notices": "Offline licenses for the app, fonts and direct libraries",
-  "linkError": "Could not open this link."
+  "linkError": "Could not open this link.",
+  "languageReloadFailedTitle": "Could not restart",
+  "languageReloadFailed": "Your language choice is saved. Close the app and open it again to apply it."
 }
