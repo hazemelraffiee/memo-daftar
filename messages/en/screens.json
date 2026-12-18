@@ -21,12 +21,15 @@
     "empty": "No rounds yet",
     "local": "Each reciter has a separate history on this device.",
     "switchTo": "Switch to {{name}}",
-    "dataError": "Passage data could not be opened, so rounds are unavailable. Close and reopen the app. Your saved rounds are not affected."
+    "dataError": "Passage data could not be opened, so rounds are unavailable. Close and reopen the app. Your saved rounds are not affected.",
+    "firstRun": "Tip: choose a short range to start."
   },
   "onboarding": {
     "title": "Welcome",
     "body": "Create a profile for the reciter. You can add more profiles on this device later.",
-    "create": "Create profile"
+    "create": "Create profile",
+    "how": "A listener holds this phone while someone recites. The listener taps the words that were missed. Your records are stored on this device.",
+    "nameRequired": "Enter a name to continue."
   },
   "rangePicker": {
     "title": "Choose a passage",
@@ -78,7 +81,8 @@
     "title": "Hand the phone to the listener",
     "body": "Tap a word, then choose a mistake type. To mark a span, tap its first and last words.",
     "preview": "Start a round",
-    "edit": "Edit passage"
+    "edit": "Edit passage",
+    "conflict": "A round is already open. Continue it below, or end it before starting a new one."
   },
   "listen": {
     "title": "Listening",

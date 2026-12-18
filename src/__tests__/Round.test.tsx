@@ -117,6 +117,10 @@ it.each(['light', 'dark'] as const)(
     setSetting('theme', scheme);
     const colors = palettes[scheme];
     await render(view(<Handover />));
+    expect(screen.getByTestId('handover-body')).toHaveStyle({
+      color: colors.text,
+      fontFamily: fonts.uiMedium,
+    });
     await press('handover-start');
     mockParams = { roundId: source.store.active(profileId)!.state.round.id };
     await screen.rerender(view(<Listen />));
@@ -302,6 +306,45 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   await press('remove-forgot-1-1');
   await press('round-finish');
   expect(screen.getByTestId('count-forgot')).toHaveAccessibleName('نسيان · ٠');
+});
+
+it.each(['ar', 'en'] as const)(
+  'guides a first round and explains Continue at handover in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const { screens, marking } = resources[lang];
+    await render(view(<Home />));
+    expect(screen.getByTestId('home-first-run')).toHaveTextContent(screens.home.firstRun);
+    const round = source.store.start(profileId, 1, 1);
+    await screen.rerender(view(<Handover />));
+    expect(screen.getByText(screens.handover.conflict)).toBeVisible();
+    expect(screen.queryByText(marking.conflict)).toBeNull();
+    expect(screen.getByTestId('handover-start')).toHaveAccessibleName(screens.home.continueRound);
+    await press('handover-start');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/round/listen',
+      params: { roundId: round.state.round.id },
+    });
+    await screen.rerender(view(<Home />));
+    expect(screen.queryByTestId('home-first-run')).toBeNull();
+    round.dispatch({ kind: 'finish' });
+    await screen.rerender(view(<Home key="finished" />));
+    expect(screen.getByTestId('home-new-round')).toBeEnabled();
+    expect(screen.queryByTestId('home-first-run')).toBeNull();
+  },
+);
+
+it('keeps Continue outside a long tips list and opens handover', async () => {
+  mockParams = { profileId, version, startAyah: '9', endAyah: '108' };
+  jest.spyOn(source.similar, 'tips').mockReturnValue(Array.from({ length: 100 }, (_, i) => i + 9));
+  await render(view(<Tips />));
+  const list = within(screen.getByTestId('tips-list'));
+  expect(list.getByTestId('note-9-2')).toBeVisible();
+  expect(list.queryByTestId('tips-continue')).toBeNull();
+  expect(screen.getByTestId('tips-continue')).toBeVisible();
+  await press('tips-continue');
+  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/handover', params: mockParams });
 });
 
 it('rejects a stale handover press and unpublished changes after a failed commit', async () => {
