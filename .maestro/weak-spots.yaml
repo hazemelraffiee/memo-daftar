@@ -69,8 +69,7 @@ name: Weak spots across a revealed span, two profiles and both languages
 - back
 - back
 - back
-- scrollUntilVisible:
-    element: { id: home-profiles }
+- tapOn: { id: home-reciter }
 - tapOn: { id: home-profiles }
 - tapOn: { id: profile-add }
 - tapOn: { id: profile-name }
@@ -83,7 +82,8 @@ name: Weak spots across a revealed span, two profiles and both languages
 - assertVisible: { id: weak-empty }
 - assertNotVisible: { id: weak-juz-1 }
 - back
-- tapOn: { id: 'switch-.*' }
+- tapOn: { id: home-reciter }
+- tapOn: { id: 'switch-.*', text: '.*Noor.*' }
 - scrollUntilVisible:
     element: { id: home-settings }
 - tapOn: { id: home-settings }

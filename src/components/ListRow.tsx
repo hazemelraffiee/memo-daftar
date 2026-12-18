@@ -10,6 +10,7 @@ export interface ListRowProps {
   title: string;
   accessibilityLabel?: string;
   expanded?: boolean;
+  selected?: boolean;
   subtitle?: string;
   trailing?: ReactNode;
   onPress?: () => void;
@@ -23,6 +24,7 @@ export function ListRow({
   title,
   accessibilityLabel,
   expanded,
+  selected,
   subtitle,
   trailing,
   onPress,
@@ -82,7 +84,7 @@ export function ListRow({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={toggle ? 'switch' : 'button'}
       disabled={toggle?.disabled}
-      accessibilityState={toggle ? { checked: !!toggle.value } : { expanded }}
+      accessibilityState={toggle ? { checked: !!toggle.value } : { expanded, selected }}
       onPress={toggle ? () => toggle.onValueChange?.(!toggle.value) : onPress}
       style={({ pressed }) => [style, pressed && { backgroundColor: colors.surfaceAlt }]}
     >

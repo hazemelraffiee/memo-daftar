@@ -18,11 +18,12 @@
     "settings": "Settings",
     "switchTitle": "Switch reciter",
     "manage": "Manage reciters",
-    "empty": "No rounds yet",
-    "local": "Each reciter has a separate history on this device.",
     "switchTo": "Switch to {{name}}",
     "dataError": "Passage data could not be opened, so rounds are unavailable. Close and reopen the app. Your saved rounds are not affected.",
-    "firstRun": "Tip: choose a short range to start."
+    "firstRun": "Choose a passage and start listening",
+    "recent": "Recent",
+    "again": "Start again",
+    "resume": "Continue"
   },
   "onboarding": {
     "title": "Welcome",
@@ -95,13 +96,14 @@
     "empty": "No finished rounds yet.",
     "trend": "Mistakes per round",
     "round": "Round {{value}}",
-    "latest": "Latest mistakes · {{value}}",
+    "latest": "{{date}} · {{total}}",
     "earlier": "Earlier passages",
     "newer": "Newer rounds",
     "order": "Oldest to newest",
     "axisNote": "Lower is better.",
     "point": "{{round}} · {{total}}",
     "link": "{{range}} · {{summary}}",
+    "trendLink": "{{range}} · {{summary}} · {{trend}}",
     "attempt": "{{round}} · {{date}} · {{duration}} · {{total}}",
     "back": "History"
   },

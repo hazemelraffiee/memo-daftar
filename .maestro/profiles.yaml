@@ -22,6 +22,7 @@ name: Profile isolation and Arabic onboarding
     file: steps/ranges.yaml
     env:
       INTERVAL: من .*١:١.* إلى .*٢:٦.*
+- tapOn: { id: home-reciter }
 - tapOn: { id: home-profiles }
 - tapOn: 'تعديل بيانات Mira.*'
 - assertNotVisible: { id: profile-delete }
@@ -44,12 +45,14 @@ name: Profile isolation and Arabic onboarding
 - assertVisible: 'تعديل بيانات Rami.*'
 - back
 - assertVisible: { id: current-name, text: Rami }
-- tapOn: { id: 'switch-.*' }
+- tapOn: { id: home-reciter }
+- tapOn: { id: 'switch-.*', text: '.*Mira.*' }
 - stopApp
 - launchApp
 - extendedWaitUntil:
     visible: { id: current-name, text: Mira }
     timeout: 60000
+- tapOn: { id: home-reciter }
 - tapOn: { id: home-profiles }
 - tapOn: 'تعديل بيانات Rami.*'
 - assertVisible: { id: color-clay, checked: true }

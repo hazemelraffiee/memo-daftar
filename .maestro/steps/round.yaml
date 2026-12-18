@@ -33,7 +33,7 @@ appId: io.github.hazemelraffiee.memodaftar
 - extendedWaitUntil:
     visible: { id: home-continue }
     timeout: 60000
-- assertNotVisible: { id: home-new-round }
+- assertVisible: { id: home-new-round }
 - tapOn: { id: home-continue }
 - assertVisible: { id: weak-toggle, checked: false }
 - assertVisible: { id: remove-forgot-14-14 }
