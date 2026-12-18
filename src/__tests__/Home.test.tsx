@@ -177,7 +177,7 @@ it('switches namesakes in Profiles and moves Current to the selected row', async
   expect(screen.queryByTestId(`use-${hidden.id}`)).toBeNull();
   expect(screen.queryByTestId(`use-${second.id}`)).toBeNull();
   const use = screen.getByTestId(`use-${first.id}`);
-  expect(use).toHaveAccessibleName('Use Noor (1)');
+  expect(use).toHaveAccessibleName('Listen to Noor (1) now');
   await fireEvent.press(use);
   expect(store.read().current?.id).toBe(first.id);
   expect(screen.queryByTestId(`use-${first.id}`)).toBeNull();

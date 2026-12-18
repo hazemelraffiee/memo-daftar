@@ -481,3 +481,7 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Draw the icons with the installed react-native-svg package. Mirror six directional icons in RTL and keep mistake shapes fixed.
 - Reuse the full synthetic warning inside the badge and tint it with the existing accent at 22% opacity.
 - Give the entire switch row one accessible toggle. Reserve vertical space around chips and segments for 48 dp touch targets.
+
+### 2026-12-18 — UI redesign step 02
+
+- Hazem approved Reciter / Reciters and الحافظ / الحفّاظ for Profile / Profiles, Listening to / تستمع إلى for Current profile, and تسميع for round. Only copy changes. Keep database names, routes, symbols and message keys.

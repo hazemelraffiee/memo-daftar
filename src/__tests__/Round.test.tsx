@@ -460,11 +460,11 @@ it.each(['ar', 'en'] as const)(
     await screen.rerender(view(<History />));
     expect(screen.getByRole('image')).toHaveAccessibleName(
       lang === 'ar'
-        ? /الجلسة ١ · الأخطاء · ١ · الجلسة ٢ · الأخطاء · ٠/
+        ? /التسميع ١ · الأخطاء · ١ · التسميع ٢ · الأخطاء · ٠/
         : /Round 1 · Mistakes · 1 · Round 2 · Mistakes · 0/,
     );
     expect(screen.getByTestId('saved-0')).toHaveAccessibleName(
-      lang === 'ar' ? /الجلسة ٢ .*٠$/ : /Round 2 .*0$/,
+      lang === 'ar' ? /التسميع ٢ .*٠$/ : /Round 2 .*0$/,
     );
     await press('saved-1');
     mockParams = { roundId: id, historyId: passageId };

@@ -23,7 +23,7 @@ name: Profile isolation and Arabic onboarding
     env:
       INTERVAL: من .*١:١.* إلى .*٢:٦.*
 - tapOn: { id: home-profiles }
-- tapOn: 'تعديل ملف Mira'
+- tapOn: 'تعديل بيانات Mira'
 - assertNotVisible: { id: profile-delete }
 - back
 - tapOn: { id: profile-add }
@@ -34,14 +34,14 @@ name: Profile isolation and Arabic onboarding
 - assertVisible: { id: color-plum, checked: true }
 - takeScreenshot: ar-profile
 - tapOn: { id: profile-save }
-- tapOn: 'تعديل ملف Sami'
+- tapOn: 'تعديل بيانات Sami'
 - tapOn: { id: profile-name }
 - eraseText
 - inputText: Rami
 - pressKey: Enter
 - tapOn: { id: color-clay }
 - tapOn: { id: profile-save }
-- assertVisible: 'تعديل ملف Rami'
+- assertVisible: 'تعديل بيانات Rami'
 - back
 - assertVisible: { id: current-name, text: Rami }
 - tapOn: { id: 'switch-.*' }
@@ -51,15 +51,15 @@ name: Profile isolation and Arabic onboarding
     visible: { id: current-name, text: Mira }
     timeout: 60000
 - tapOn: { id: home-profiles }
-- tapOn: 'تعديل ملف Rami'
+- tapOn: 'تعديل بيانات Rami'
 - assertVisible: { id: color-clay, checked: true }
 - tapOn: { id: profile-archive }
 - tapOn: { id: 'android:id/button1' }
 - takeScreenshot: ar-archive
 - tapOn: { id: 'restore-.*' }
-- tapOn: 'تعديل ملف Rami'
+- tapOn: 'تعديل بيانات Rami'
 - tapOn: { id: profile-delete }
-- assertVisible: '.*عدد الجلسات التي ستُحذف: ٠.*'
+- assertVisible: '.*عدد مرّات التسميع التي ستُحذف: ٠.*'
 - tapOn: { id: 'android:id/button1' }
-- assertVisible: 'تعديل ملف Mira'
-- assertNotVisible: 'تعديل ملف Rami'
+- assertVisible: 'تعديل بيانات Mira'
+- assertNotVisible: 'تعديل بيانات Rami'
