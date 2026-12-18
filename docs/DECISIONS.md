@@ -469,3 +469,8 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Let Button own selected and disabled while keeping caller state such as busy and expanded.
 - Mark all six Settings group titles as headings and add the lower-is-better cue only to spoken trend labels.
 - F-27 is a proposal only. Recommend التسميع for the activity and جلسة for a saved record pending Hazem’s H-5 decision.
+
+### 2026-12-18 — UX step 09
+
+- Rate available preview journeys separately from build availability. Rate resume for compatible records and document deletion as recovery only.
+- Record static navigation discrepancies and device checks without changing product behavior.
