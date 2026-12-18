@@ -55,13 +55,18 @@ name: Passage history, edits and deletion across languages
 - assertNotVisible: { id: saved-1 }
 - takeScreenshot: en-one-round
 - tapOn: { id: history-start-again }
+- assertVisible: { id: range-next }
+- assertVisible: { id: 'recent-.*', selected: true }
 - assertVisible: From 1:2 to 1:2
 - back
 - back
 - tapOn: { id: home-new-round }
-- scrollUntilVisible:
-    element: { id: 'recent-.*' }
+# Recents are at the top. Wait for navigation before interacting with the list.
+- extendedWaitUntil:
+    visible: { id: 'recent-.*' }
+    timeout: 30000
 - tapOn: { id: 'recent-.*' }
+- assertVisible: { id: 'recent-.*', selected: true }
 - assertVisible: From 1:2 to 1:2
 - tapOn: { id: range-next }
 - assertVisible: { id: tips-list }

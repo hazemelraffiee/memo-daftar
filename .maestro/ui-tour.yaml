@@ -1,0 +1,33 @@
+appId: io.github.hazemelraffiee.memodaftar
+name: Redesign tour in English light and Arabic dark
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: { id: profile-name }
+    timeout: 60000
+- takeScreenshot: tour-en-onboarding
+- tapOn: { id: profile-name }
+- inputText: Noor
+- hideKeyboard
+- scrollUntilVisible:
+    element: { id: onboarding-create }
+- tapOn: { id: onboarding-create }
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-light }
+- back
+- runFlow:
+    file: steps/tour.yaml
+    env:
+      LANG_ID: en
+- tapOn: { id: home-settings }
+- tapOn: { id: settings-theme-dark }
+- tapOn: { id: settings-lang-ar }
+- tapOn: { id: 'android:id/button1' }
+- extendedWaitUntil:
+    visible: { id: home-new-round }
+    timeout: 60000
+- runFlow:
+    file: steps/tour.yaml
+    env:
+      LANG_ID: ar

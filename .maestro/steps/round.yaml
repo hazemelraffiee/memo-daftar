@@ -48,6 +48,7 @@ appId: io.github.hazemelraffiee.memodaftar
 - assertVisible: { id: weak-toggle, checked: false }
 - back
 - assertVisible: { id: remove-forgot-14-14 }
+- assertVisible: { id: ayah-2 }
 - takeScreenshot: ${LANG_ID}-restored
 - tapOn: { id: remove-forgot-14-14 }
 - assertVisible: { id: mark-undo, enabled: true }

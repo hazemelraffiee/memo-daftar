@@ -79,6 +79,10 @@ name: Weak spots across a revealed span, two profiles and both languages
 - scrollUntilVisible:
     element: { id: weak-crumb-1 }
     direction: UP
+- tapOn: { id: weak-practise }
+# Page one crosses into surah two. Practice stays within the selected surah.
+- assertVisible: From 1:1 to 1:7
+- back
 - tapOn: { id: weak-crumb-1 }
 - assertVisible: { id: weak-surah-1 }
 - tapOn: { id: weak-surah-1 }
