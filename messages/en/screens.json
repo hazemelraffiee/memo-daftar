@@ -131,7 +131,7 @@
     "hint": "Name or nickname",
     "add": "Add reciter",
     "edit": "Edit reciter",
-    "editName": "Edit {{name}}",
+    "editName": "Edit {{name}} · {{rounds}} {{status}}",
     "color": "Reciter color",
     "save": "Save changes",
     "current": "Current",
@@ -154,8 +154,8 @@
     "restoreName": "Restore {{name}}",
     "nameRequired": "Enter a name to save.",
     "currentWarning": "You’re listening to this reciter. The earliest added remaining reciter will become current.",
-    "use": "Listen to this reciter",
-    "useName": "Listen to {{name}} now"
+    "useName": "Listen to {{name}} now",
+    "deleteCount": "Delete reciter · Rounds: {{total}}"
   },
   "spike": {
     "title": "Rendering preview · Test data only"

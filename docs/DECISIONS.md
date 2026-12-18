@@ -487,3 +487,5 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Hazem approved Reciter / Reciters and الحافظ / الحفّاظ for Profile / Profiles, Listening to / تستمع إلى for Current profile, and تسميع for round. Only copy changes. Keep database names, routes, symbols and message keys.
 - Move the developer shortcut and counts from Home to Settings. Keep the existing first-launch preview on onboarding for emulator checks.
 - Maestro checks the known starting state and the result of each switch tap. Keep passage controls hidden until data is ready.
+- Expand archived reciters inline and keep Restore separate from Edit. Show Current as a non-interactive chip within the edit row.
+- Choose white or black initials by contrast, including for custom colours from older records. Use the saved reciter name for switching.

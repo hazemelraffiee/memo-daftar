@@ -8,7 +8,7 @@ name: Profile isolation and Arabic onboarding
     timeout: 60000
 - tapOn: { id: profile-name }
 - inputText: Mira
-- pressKey: Enter
+- hideKeyboard
 - tapOn: { id: settings-lang-ar }
 - tapOn: { id: 'android:id/button1' }
 - extendedWaitUntil:
@@ -23,25 +23,25 @@ name: Profile isolation and Arabic onboarding
     env:
       INTERVAL: من .*١:١.* إلى .*٢:٦.*
 - tapOn: { id: home-profiles }
-- tapOn: 'تعديل بيانات Mira'
+- tapOn: 'تعديل بيانات Mira.*'
 - assertNotVisible: { id: profile-delete }
 - back
 - tapOn: { id: profile-add }
 - tapOn: { id: profile-name }
 - inputText: Sami
-- pressKey: Enter
+- hideKeyboard
 - tapOn: { id: color-plum }
 - assertVisible: { id: color-plum, checked: true }
 - takeScreenshot: ar-profile
 - tapOn: { id: profile-save }
-- tapOn: 'تعديل بيانات Sami'
+- tapOn: 'تعديل بيانات Sami.*'
 - tapOn: { id: profile-name }
 - eraseText
 - inputText: Rami
-- pressKey: Enter
+- hideKeyboard
 - tapOn: { id: color-clay }
 - tapOn: { id: profile-save }
-- assertVisible: 'تعديل بيانات Rami'
+- assertVisible: 'تعديل بيانات Rami.*'
 - back
 - assertVisible: { id: current-name, text: Rami }
 - tapOn: { id: 'switch-.*' }
@@ -51,15 +51,20 @@ name: Profile isolation and Arabic onboarding
     visible: { id: current-name, text: Mira }
     timeout: 60000
 - tapOn: { id: home-profiles }
-- tapOn: 'تعديل بيانات Rami'
+- tapOn: 'تعديل بيانات Rami.*'
 - assertVisible: { id: color-clay, checked: true }
+- scrollUntilVisible:
+    element: { id: profile-archive }
 - tapOn: { id: profile-archive }
 - tapOn: { id: 'android:id/button1' }
+- tapOn: { id: profiles-archived }
 - takeScreenshot: ar-archive
 - tapOn: { id: 'restore-.*' }
-- tapOn: 'تعديل بيانات Rami'
+- tapOn: 'تعديل بيانات Rami.*'
+- scrollUntilVisible:
+    element: { id: profile-delete }
 - tapOn: { id: profile-delete }
 - assertVisible: '.*عدد مرّات التسميع التي ستُحذف: ٠.*'
 - tapOn: { id: 'android:id/button1' }
-- assertVisible: 'تعديل بيانات Mira'
-- assertNotVisible: 'تعديل بيانات Rami'
+- assertVisible: 'تعديل بيانات Mira.*'
+- assertNotVisible: 'تعديل بيانات Rami.*'

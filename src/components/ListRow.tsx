@@ -8,6 +8,8 @@ import { Icon, type IconName } from './Icon';
 export interface ListRowProps {
   leading?: IconName | ReactElement | null | false;
   title: string;
+  accessibilityLabel?: string;
+  expanded?: boolean;
   subtitle?: string;
   trailing?: ReactNode;
   onPress?: () => void;
@@ -19,6 +21,8 @@ export interface ListRowProps {
 export function ListRow({
   leading,
   title,
+  accessibilityLabel,
+  expanded,
   subtitle,
   trailing,
   onPress,
@@ -75,9 +79,10 @@ export function ListRow({
   return (
     <Pressable
       testID={testID}
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole={toggle ? 'switch' : 'button'}
       disabled={toggle?.disabled}
-      accessibilityState={toggle ? { checked: !!toggle.value } : undefined}
+      accessibilityState={toggle ? { checked: !!toggle.value } : { expanded }}
       onPress={toggle ? () => toggle.onValueChange?.(!toggle.value) : onPress}
       style={({ pressed }) => [style, pressed && { backgroundColor: colors.surfaceAlt }]}
     >

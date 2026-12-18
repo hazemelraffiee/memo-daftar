@@ -27,6 +27,7 @@ export interface Palette {
   surface: string;
   surfaceAlt: string;
   text: string;
+  avatarDarkInk: string;
   textMuted: string;
   primary: string;
   onPrimary: string;
@@ -45,6 +46,7 @@ export const palettes: Readonly<Record<'light' | 'dark', Palette>> = {
     surface: '#FFFDF8',
     surfaceAlt: '#EFE8D8',
     text: '#1C1A17',
+    avatarDarkInk: '#000000',
     textMuted: '#5E584D',
     primary: '#1F5F4A',
     onPrimary: '#FFFDF8',
@@ -68,6 +70,7 @@ export const palettes: Readonly<Record<'light' | 'dark', Palette>> = {
     surface: '#1E1B18',
     surfaceAlt: '#2A2622',
     text: '#EDE7DA',
+    avatarDarkInk: '#000000',
     textMuted: '#A8A091',
     primary: '#6FBF9F',
     onPrimary: '#0E1A15',
