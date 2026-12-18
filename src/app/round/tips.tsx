@@ -40,6 +40,8 @@ export default function Tips() {
       <Stack.Screen options={{ title: t('tips.title') }} />
       <TestDataLabel weight="semiBold" color={colors.primary} />
       <FlatList
+        testID="tips-list"
+        style={{ flex: 1 }}
         data={items}
         keyExtractor={String}
         initialNumToRender={3}
@@ -50,16 +52,11 @@ export default function Tips() {
             <Notes source={source} ayah={item} closest />
           </View>
         )}
-        ListFooterComponent={
-          <Button label={t('tips.next')} testID="tips-continue" kind="primary" onPress={proceed} />
-        }
       />
-      <Button
-        testID="tips-skip"
-        label={t('tips.skip')}
-        style={{ marginBottom: spacing.sm }}
-        onPress={proceed}
-      />
+      <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm, paddingBottom: spacing.sm }}>
+        <Button label={t('tips.next')} testID="tips-continue" kind="primary" onPress={proceed} />
+        <Button testID="tips-skip" label={t('tips.skip')} onPress={proceed} />
+      </View>
     </SafeAreaView>
   );
 }

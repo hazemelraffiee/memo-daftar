@@ -64,10 +64,20 @@ it.each(['ar', 'en'] as const)(
       </ThemeProvider>,
     );
     expect(screen.getByTestId(`settings-lang-${lang}`)).toBeSelected();
+    expect(screen.getByText(screens.onboarding.how)).toBeVisible();
+    expect(screen.getByText(screens.onboarding.nameRequired)).toBeVisible();
     const field = screen.getByLabelText(screens.profiles.name);
     await fireEvent.changeText(field, '   ');
     expect(screen.getByTestId('onboarding-create')).toBeDisabled();
+    expect(screen.getByText(screens.onboarding.nameRequired)).toBeVisible();
+    expect(screen.getByTestId('onboarding-create')).toHaveProp(
+      'accessibilityHint',
+      screens.onboarding.nameRequired,
+    );
     await fireEvent.changeText(field, '  نور  ');
+    expect(screen.queryByText(screens.onboarding.nameRequired)).toBeNull();
+    expect(screen.getByTestId('onboarding-create')).toBeEnabled();
+    expect(screen.getByTestId('onboarding-create').props.accessibilityHint).toBeUndefined();
     await fireEvent.press(screen.getByTestId('onboarding-create'));
     expect(mockRedirect).toHaveBeenCalledWith('/');
     await screen.rerender(
@@ -79,6 +89,7 @@ it.each(['ar', 'en'] as const)(
     expect(screen.getByText(screens.home.empty)).toBeOnTheScreen();
     expect(screen.getByTestId('home-spike')).toBeOnTheScreen();
     expect(screen.queryByTestId('home-new-round')).toBeNull();
+    expect(screen.queryByTestId('home-first-run')).toBeNull();
   },
 );
 

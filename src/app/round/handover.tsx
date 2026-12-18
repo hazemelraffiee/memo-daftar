@@ -57,8 +57,10 @@ export default function HandoverScreen() {
       </AppText>
       <AppText weight="semiBold">{t('rangePicker.for', { name: current.name })}</AppText>
       <Summary index={source.read.index} range={range} />
-      <AppText muted>{t('handover.body')}</AppText>
-      {active ? <AppText>{tm('conflict')}</AppText> : null}
+      <AppText weight="medium" testID="handover-body">
+        {t('handover.body')}
+      </AppText>
+      {active ? <AppText>{t('handover.conflict')}</AppText> : null}
       <Button
         kind="primary"
         testID="handover-start"

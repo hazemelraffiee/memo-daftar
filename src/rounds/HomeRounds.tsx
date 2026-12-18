@@ -13,7 +13,12 @@ import { minTapTarget, radii, spacing } from '@/theme/tokens';
 import { useDeleteRound } from './useDeleteRound';
 
 type Props = { source: Passages; profileId: string };
-export function RoundEntry({ source, profileId, onDeleted }: Props & { onDeleted: () => void }) {
+export function RoundEntry({
+  source,
+  profileId,
+  rounds,
+  onDeleted,
+}: Props & { rounds: number; onDeleted: () => void }) {
   const { t } = useTranslation('screens');
   const { t: tm } = useTranslation('marking');
   const remove = useDeleteRound(onDeleted);
@@ -63,6 +68,11 @@ export function RoundEntry({ source, profileId, onDeleted }: Props & { onDeleted
           <Button kind="primary" label={t('home.newRound')} testID="home-new-round" />
         </Link>
       )}
+      {!active && rounds === 0 ? (
+        <AppText muted testID="home-first-run">
+          {t('home.firstRun')}
+        </AppText>
+      ) : null}
       <Link href={{ pathname: '/weak-spots', params: { profileId, version: source.version } }} asChild>
         <Button label={t('home.weakSpots')} testID="home-weak" />
       </Link>

@@ -47,7 +47,12 @@ export default function Home() {
         </AppText>
       ) : null}
       {ready ? (
-        <RoundEntry source={source} profileId={current.id} onDeleted={() => apply((store) => store.read())} />
+        <RoundEntry
+          rounds={current.rounds}
+          source={source}
+          profileId={current.id}
+          onDeleted={() => apply((store) => store.read())}
+        />
       ) : null}
       {ready ? <RecentPassages key={current.id} source={source} profileId={current.id} /> : null}
       {active.length > 1 ? (

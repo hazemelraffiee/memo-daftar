@@ -451,3 +451,9 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Practise the full visible juz, surah and page intersection, including uncovered ayat. Hide the action if the range cannot resolve.
 - Reuse the localized breadcrumb as the navigation title below the root and keep the heatmap limited to positions.
 - Rely on the existing route guards for empty-state actions. Give only review links a decorative trailing chevron.
+
+### 2026-12-18 — UX step 06
+
+- Use the approved device-storage wording and the same trimmed-name check for Create, its caption and its accessibility hint.
+- Pass the profile’s round count to Home’s RoundEntry so the tip shares the existing active-round check without another query.
+- Keep conflict guidance specific to handover and pin Continue with Skip tips inside the bottom safe area.
