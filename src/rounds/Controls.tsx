@@ -37,7 +37,8 @@ export function Controls({
     dismiss();
     return session.send(command);
   }
-  const existing = span && span.startWord === span.endWord ? marksAt(state, span.startWord) : [];
+  const singleWord = span && span.startWord === span.endWord;
+  const existing = singleWord ? marksAt(state, span.startWord) : [];
   return (
     <View
       onTouchStart={dismiss}
@@ -63,6 +64,7 @@ export function Controls({
             <Button testID="mark-clear" label={t('clear')} onPress={() => send({ kind: 'clear' })} />
           ) : null}
         </View>
+        {singleWord ? <AppText variant="caption">{t('rangeHint')}</AppText> : null}
         {existing.map((m) => (
           <Button
             key={m.id}
@@ -124,7 +126,7 @@ export function Controls({
           })}
         </View>
       </ScrollView>
-      <View style={styles.row}>
+      <View testID="mark-actions" style={styles.row}>
         <Button
           style={styles.action}
           testID="mark-undo"
@@ -139,8 +141,9 @@ export function Controls({
           disabled={state.cursor === state.history.length}
           onPress={() => send({ kind: 'redo' })}
         />
+      </View>
+      <View testID="mark-finish-row">
         <Button
-          style={{ ...styles.action, flex: 1.55 }}
           kind="primary"
           testID="round-finish"
           label={state.editing ? t('close') : t('finish')}

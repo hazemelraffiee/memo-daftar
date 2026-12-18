@@ -50,6 +50,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
   const { t: ts } = useTranslation('screens');
   const state = useSyncExternalStore(controller.subscribe, controller.read);
   const { round, editing } = state;
+  const listening = active && !editing;
   const { historyId } = useLocalSearchParams<{ historyId?: string }>();
   const fromHistory = historyId === round.passageId;
   const params = fromHistory ? { roundId: round.id, historyId } : { roundId: round.id };
@@ -76,11 +77,16 @@ function Content({ source, controller, active }: { source: Passages; controller:
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
         if (sheet) dismissSheet();
-        else exit();
+        else if (listening) {
+          Alert.alert(t('leaveTitle'), t('leaveBody'), [
+            { text: t('leaveStay'), style: 'cancel' },
+            { text: t('leaveConfirm'), onPress: exit },
+          ]);
+        } else exit();
         return true;
       });
       return () => sub.remove();
-    }, [exit, sheet, dismissSheet]),
+    }, [exit, sheet, dismissSheet, listening, t]),
   );
   function finish() {
     close();
@@ -118,7 +124,11 @@ function Content({ source, controller, active }: { source: Passages; controller:
           <TestDataLabel weight="regular" color={colors.primary} />
         </View>
         <Button
-          label={editing ? t('close') : ts(fromHistory ? 'passage.back' : 'home.title')}
+          label={
+            listening ? t('pause') : editing ? t('close') : ts(fromHistory ? 'passage.back' : 'home.title')
+          }
+          accessibilityHint={listening ? t('pauseHint') : undefined}
+          style={listening ? { maxWidth: '50%' } : undefined}
           testID="round-exit"
           onPress={exit}
         />

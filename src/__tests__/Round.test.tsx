@@ -1,8 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { impactAsync } from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { openDatabaseSync } from 'expo-sqlite';
-import { Alert, AppState, type AppStateStatus } from 'react-native';
+import { Alert, AppState, BackHandler, type AppStateStatus } from 'react-native';
 import Settings from '@/app/settings';
 import Tips from '@/app/round/tips';
 import RangePicker from '@/app/range-picker';
@@ -808,3 +808,80 @@ it('dismisses the sheet on non-touch activation and leaves marking controls oper
   expect(screen.queryByTestId('similar-close')).toBeNull();
   expect(source.store.load(roundId)!.state.marks).toHaveLength(0);
 });
+
+function mockHardwareBack() {
+  const events = jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
+  return () =>
+    act(async () => {
+      const [event, handler] = events.mock.calls.at(-1)!;
+      expect(event).toBe('hardwareBackPress');
+      expect(handler({ type: event, timeStamp: 1 })).toBe(true);
+    });
+}
+
+it('dismisses the sheet first and confirms only hardware Back while listening', async () => {
+  const back = mockHardwareBack();
+  const alert = jest.spyOn(Alert, 'alert');
+  mockParams = { roundId: source.store.start(profileId, 9, 9).state.round.id };
+  await render(view(<Listen />));
+  const exit = screen.getByTestId('round-exit');
+  expect(exit).toHaveAccessibleName('Pause · Home');
+  expect(exit).toHaveProp('accessibilityHint', resources.en.marking.pauseHint);
+  await press('marker-9');
+  await back();
+  expect(screen.queryByTestId('similar-close')).toBeNull();
+  expect(alert).not.toHaveBeenCalled();
+  await back();
+  expect(alert).toHaveBeenCalledTimes(1);
+  expect(alert).toHaveBeenCalledWith('Leave the round?', resources.en.marking.leaveBody, [
+    { text: 'Stay', style: 'cancel' },
+    { text: 'Leave', onPress: expect.any(Function) },
+  ]);
+  expect(mockHome).not.toHaveBeenCalled();
+  await act(async () => {
+    alert.mock.calls[0]![2]![1]!.onPress!();
+  });
+  expect(mockHome).toHaveBeenCalledWith('/');
+  await press('round-exit');
+  expect(mockHome).toHaveBeenCalledTimes(2);
+  expect(alert).toHaveBeenCalledTimes(1);
+});
+
+it('keeps review and edit labels and handles Back without a prompt', async () => {
+  const back = mockHardwareBack();
+  const alert = jest.spyOn(Alert, 'alert');
+  const handle = source.store.start(profileId, 1, 1);
+  handle.dispatch({ kind: 'finish' });
+  mockParams = { roundId: handle.state.round.id };
+  await render(view(<Review />));
+  expect(screen.getByTestId('round-exit')).toHaveAccessibleName('Home');
+  await press('review-edit');
+  expect(screen.getByTestId('round-exit')).toHaveAccessibleName('Done');
+  await back();
+  expect(mockHome).not.toHaveBeenCalled();
+  expect(screen.getByTestId('review-edit')).toBeVisible();
+  await back();
+  expect(mockHome).toHaveBeenCalledWith('/');
+  expect(alert).not.toHaveBeenCalled();
+});
+
+it.each(['en', 'ar'] as const)(
+  'separates finish and hints only for one selected word in %s',
+  async (lang) => {
+    setSetting('language', lang);
+    initI18n();
+    const { rangeHint } = resources[lang].marking;
+    mockParams = { roundId: source.store.start(profileId, 1, 1).state.round.id };
+    await render(view(<Listen />));
+    const actions = within(screen.getByTestId('mark-actions'));
+    for (const id of ['mark-undo', 'mark-redo']) expect(actions.getByTestId(id)).toHaveStyle({ flex: 1 });
+    expect(actions.queryByTestId('round-finish')).toBeNull();
+    expect(within(screen.getByTestId('mark-finish-row')).getByTestId('round-finish')).toBeVisible();
+    expect(screen.queryByText(rangeHint)).toBeNull();
+    await press('word-1');
+    expect(screen.getByText(rangeHint)).toBeVisible();
+    expect(screen.getByText(rangeHint)).not.toHaveProp('accessibilityLiveRegion');
+    await press('word-2');
+    expect(screen.queryByText(rangeHint)).toBeNull();
+  },
+);

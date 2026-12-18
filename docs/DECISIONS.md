@@ -434,3 +434,9 @@ Supersedes P3 'redirect unavailable or stale routes home': load failures and mis
 Centralise the synthetic data label in `TestDataLabel` and preserve each screen’s styling. Removing the label requires Hazem’s approval.
 
 Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold transform cache on the shared server (gates 05813390, a551b271).
+
+### 2026-12-18 — UX step 03
+
+- Explain the second tap with a single-word hint. Keeping a selection after marking would change how the next span starts and requires Hazem’s decision under R-26/D-10.
+- Confirm hardware Back only while listening with no sheet open. Leave and Pause use the existing exit path, including the return to History for a resumed round.
+- Limit Pause to half the header width so the title and test label have room to wrap at large text sizes.
