@@ -49,5 +49,9 @@
   "marked": "{{type}} · {{range}}",
   "earlier": "Earlier weakness · {{level}}",
   "selection": "Selection · {{range}}",
-  "doneEditing": "Done editing"
+  "doneEditing": "Done editing",
+  "mistakes": "mistakes",
+  "clean": "No mistakes. Well done.",
+  "byType": "By type",
+  "typeCount": "{{type}} · {{value}}"
 }

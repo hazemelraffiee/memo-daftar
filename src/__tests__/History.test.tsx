@@ -7,7 +7,8 @@ import { setSetting } from '@/settings/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { recoverySource } from '../../test/recovery';
 
-jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: jest.fn() }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () => ({ push: mockPush }) }));
 jest.mock('expo-crypto', () => ({
   getRandomValues: (bytes: Uint8Array) => jest.requireActual('node:crypto').randomFillSync(bytes),
 }));
@@ -43,6 +44,39 @@ it('removes a blocked attempt and refreshes the history and trend after confirma
     expect(screen.getByTestId('history-empty')).toBeVisible();
   } finally {
     alert.mockRestore();
+    source.client.closeSync();
+  }
+});
+
+it('restarts the original range and opens a saved round with history as its exit', async () => {
+  const source = recoverySource();
+  try {
+    setSetting('language', 'en');
+    initI18n();
+    const profile = profiles().add('Noor', '#111111').current!;
+    const handle = source.store.start(profile.id, 1, 2);
+    handle.dispatch({ kind: 'next' });
+    handle.dispatch({ kind: 'finish' });
+    const { id, passageId } = handle.state.round;
+    const passage = source.read.passageFor(profile.id, passageId)!;
+    await render(
+      <ThemeProvider>
+        <History source={source} passage={passage} name={profile.name} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText(resources.en.screens.passage.axisNote)).toBeVisible();
+    expect(screen.queryByTestId('history-empty-start')).toBeNull();
+    await fireEvent.press(screen.getByTestId('history-start-again'));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/range-picker',
+      params: { startAyah: 1, endAyah: 2 },
+    });
+    await fireEvent.press(screen.getByTestId('saved-0'));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/round/review',
+      params: { roundId: id, historyId: passageId },
+    });
+  } finally {
     source.client.closeSync();
   }
 });

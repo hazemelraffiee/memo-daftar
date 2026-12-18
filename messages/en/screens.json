@@ -110,7 +110,8 @@
     "link": "{{range}} · {{summary}}",
     "trendLink": "{{range}} · {{summary}} · {{trend}}",
     "attempt": "{{round}} · {{date}} · {{duration}} · {{total}}",
-    "back": "History"
+    "back": "History",
+    "details": "{{date}} · {{duration}}"
   },
   "weakSpots": {
     "practise": "Practise this page",

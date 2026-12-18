@@ -21,7 +21,7 @@ name: Fictional comparisons and saved links in both languages
       LANG_ID: en
       FICTION: Fictional test note
       COUNT: 1 mistake
-      ONE: Mistakes · 1
+      ONE: '1'
       SINGLE: Only one ayah in this group
       MISSING: Comparison unavailable
 - scrollUntilVisible:
@@ -39,6 +39,6 @@ name: Fictional comparisons and saved links in both languages
       LANG_ID: ar
       FICTION: ملاحظة خيالية للاختبار
       COUNT: ١ خطأ
-      ONE: الأخطاء · ١
+      ONE: '١'
       SINGLE: لا توجد آية أخرى في هذه المجموعة
       MISSING: المقارنة غير متاحة

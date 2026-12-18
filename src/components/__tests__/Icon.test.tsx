@@ -7,6 +7,8 @@ import { Icon, type IconName } from '../Icon';
 const arrows: IconName[] = ['back', 'forward', 'chevron', 'undo', 'redo', 'play'];
 const names: IconName[] = [
   ...arrows,
+  'up',
+  'down',
   'close',
   'more',
   'settings',

@@ -210,14 +210,23 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   expect(mockReplace).toHaveBeenLastCalledWith({ pathname: '/round/review', params: mockParams });
   const duration = read().round.activeMs;
   await screen.rerender(view(<Review />));
-  expect(screen.getByTestId('review-total')).toHaveTextContent('Mistakes · 2');
+  expect(screen.getByTestId('review-total')).toHaveTextContent(/^2$/);
+  expect(screen.getByText('mistakes')).toBeVisible();
+  expect(screen.getByTestId('review-comparison')).toHaveTextContent(resources.en.marking.first);
+  expect(screen.queryByTestId('count-skipped')).toBeNull();
+  expect(within(screen.getByTestId('count-tajweed')).getByTestId('icon-type-tajweed')).toBeVisible();
   expect(screen.getByTestId('count-tajweed')).toHaveAccessibleName('Tajweed · 1');
   await press('review-edit');
   await press('word-3');
   await press('remove-tajweed-3-3');
   await press('round-finish');
   expect(read().round.activeMs).toBe(duration);
-  expect(screen.getByTestId('review-total')).toHaveTextContent('Mistakes · 1');
+  expect(screen.getByTestId('review-total')).toHaveTextContent(/^1$/);
+  expect(screen.queryByTestId('count-tajweed')).toBeNull();
+  expect(screen.queryByTestId('review-resume')).toBeNull();
+  expect(screen.queryByTestId('review-delete')).toBeNull();
+  await press('review-more');
+  expect(screen.getByTestId('review-delete')).toBeVisible();
   await press('review-resume');
   expect(read().round.status).toBe('active');
   await screen.rerender(view(<Listen />));
@@ -229,8 +238,13 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   mockParams = { roundId: next.state.round.id };
   await screen.rerender(view(<Review />));
   expect(screen.getByTestId('review-comparison')).toHaveTextContent('1 fewer than last time');
+  expect(screen.getByTestId('icon-down')).toBeVisible();
+  expect(screen.getByText('No mistakes. Well done.')).toBeVisible();
+  expect(screen.queryAllByTestId(/^count-/)).toHaveLength(0);
   const alert = jest.spyOn(Alert, 'alert');
+  await press('review-more');
   await press('review-delete');
+  expect(alert.mock.calls[0]![1]).toBe(resources.en.marking.confirm);
   expect(source.store.load(mockParams.roundId!)).toBeDefined();
   alert.mock.calls[0]![2]![1]!.onPress!();
   expect(source.store.load(mockParams.roundId!)).toBeUndefined();
@@ -278,6 +292,9 @@ it('guards profile, status and version and never steals another active slot', as
   handle.dispatch({ kind: 'finish' });
   source.store.start(profileId, 3, 3);
   await screen.rerender(view(<Review key="valid" />));
+  await press('review-more');
+  expect(screen.getByText(resources.en.marking.conflict)).toBeVisible();
+  expect(screen.getByTestId('review-delete')).toBeEnabled();
   expect(screen.queryByTestId('review-resume')).toBeNull();
   jest.mocked(provider.usePassages).mockReturnValue({ ...source, version: 'other' });
   await screen.rerender(view(<Review key="version" />));
@@ -326,7 +343,9 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   await screen.rerender(view(<Review />));
   await press('remove-forgot-1-1');
   await press('round-finish');
-  expect(screen.getByTestId('count-forgot')).toHaveAccessibleName('نسيان · ٠');
+  expect(screen.queryByTestId('count-forgot')).toBeNull();
+  expect(screen.getByTestId('review-total')).toHaveTextContent(/^٠$/);
+  expect(screen.getByText('لا أخطاء. أحسنت.')).toBeVisible();
 });
 
 it.each(['ar', 'en'] as const)(
@@ -520,6 +539,8 @@ it('pages older rounds and preserves the passage through resume, finish and dele
   expect(screen.queryByTestId('saved-1')).toBeNull();
   mockParams = { roundId: id, historyId: passageId };
   await screen.rerender(view(<Review />));
+  await press('review-more');
+  expect(screen.getByTestId('review-delete')).toBeVisible();
   await press('review-resume');
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/listen', params: mockParams });
   await screen.rerender(view(<Listen />));
@@ -527,7 +548,9 @@ it('pages older rounds and preserves the passage through resume, finish and dele
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/round/review', params: mockParams });
   await screen.rerender(view(<Review />));
   const alert = jest.spyOn(Alert, 'alert');
+  await press('review-more');
   await press('review-delete');
+  expect(alert.mock.calls[0]![1]).toBe(resources.en.marking.confirm);
   alert.mock.calls[0]![2]![1]!.onPress!();
   expect(mockBack).toHaveBeenCalled();
   expect(source.read.totals(profileId, passageId)).toHaveLength(8);
@@ -1018,4 +1041,24 @@ it('reopens skipped tips without repeating handover and applies the saved scale 
   expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: 35 });
   await screen.rerender(view(<Settings />));
   expect(screen.getByTestId('size-value')).toHaveTextContent('125%');
+});
+
+it('distinguishes unchanged and increased counts on the same passage', async () => {
+  setSetting('theme', 'light');
+  source.store.start(profileId, 1, 1, 1).dispatch({ kind: 'finish' }, 2);
+  const same = source.store.start(profileId, 1, 1, 3);
+  same.dispatch({ kind: 'finish' }, 4);
+  mockParams = { roundId: same.state.round.id };
+  await render(view(<Review />));
+  expect(screen.getByTestId('review-comparison')).toHaveTextContent(resources.en.marking.same);
+  expect(screen.getByTestId('review-comparison')).toHaveStyle({ color: palettes.light.textMuted });
+  const more = source.store.start(profileId, 1, 1, 5);
+  more.dispatch({ kind: 'tap', word: 1 }, 6);
+  more.dispatch({ kind: 'toggle', type: 'forgot' }, 7);
+  more.dispatch({ kind: 'finish' }, 8);
+  mockParams = { roundId: more.state.round.id };
+  await screen.rerender(view(<Review />));
+  expect(screen.getByTestId('review-comparison')).toHaveTextContent('1 more than last time');
+  expect(screen.getByTestId('review-comparison')).toHaveStyle({ color: palettes.light.danger });
+  expect(screen.getByTestId('icon-up')).toBeVisible();
 });

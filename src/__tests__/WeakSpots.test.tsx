@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import PassageScreen from '@/app/passage/[passageId]';
 import WeakSpotsScreen from '@/app/weak-spots';
 import { profiles } from '@/db/profiles';
-import { initI18n, resources } from '@/i18n';
+import { initI18n } from '@/i18n';
 import * as provider from '@/passages/PassageProvider';
 import { setSetting } from '@/settings/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
@@ -150,7 +150,7 @@ it.each(['en', 'ar'] as const)('keeps the %s chevron decorative', async (languag
   initI18n();
   mockParams.passageId = finish();
   await render(history());
-  const glyph = resources[language].common.chevron;
-  expect(screen.getByText(glyph)).toHaveProp('importantForAccessibility', 'no');
+  const glyph = language === 'ar' ? '‹' : '›';
+  expect(screen.getByTestId('icon-chevron')).toHaveProp('importantForAccessibility', 'no');
   expect(screen.getByTestId('saved-0').props.accessibilityLabel).not.toContain(glyph);
 });

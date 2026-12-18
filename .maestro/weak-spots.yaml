@@ -51,7 +51,7 @@ name: Weak spots across a revealed span, two profiles and both languages
 - assertVisible: { id: mark-status, text: Words selected · 14 }
 - tapOn: { id: type-skipped }
 - tapOn: { id: round-finish }
-- assertVisible: { id: review-total, text: Mistakes · 2 }
+- assertVisible: { id: review-total, text: '2' }
 - tapOn: { id: review-done }
 - tapOn: { id: home-weak }
 - assertVisible: Synthetic test data · Not Quran text
