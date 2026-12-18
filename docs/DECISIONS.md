@@ -463,3 +463,9 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Limit name entry to 40 characters in the shared input. Keep stored names and duplicate-name numbering unchanged.
 - Use the button’s trimmed-name check for Done and the disabled hint. Keep Android’s default keyboard resizing.
 - Explain the existing fallback in current-profile confirmations and reuse Home’s selection action with numbered names in Profiles.
+
+### 2026-12-18 — UX step 08
+
+- Let Button own selected and disabled while keeping caller state such as busy and expanded.
+- Mark all six Settings group titles as headings and add the lower-is-better cue only to spoken trend labels.
+- F-27 is a proposal only. Recommend التسميع for the activity and جلسة for a saved record pending Hazem’s H-5 decision.

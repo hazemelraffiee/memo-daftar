@@ -101,6 +101,7 @@
     "earlier": "مقاطع أقدم",
     "newer": "جلسات أحدث",
     "order": "من الأقدم إلى الأحدث",
+    "axisNote": "الأقل أفضل.",
     "point": "{{round}} · {{total}}",
     "link": "{{range}} · {{summary}}",
     "attempt": "{{round}} · {{date}} · {{duration}} · {{total}}",

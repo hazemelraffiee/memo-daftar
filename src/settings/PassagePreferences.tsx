@@ -36,7 +36,9 @@ export function PassagePreferences() {
         ] as const
       ).map(([id, title, key, current, update]) => (
         <View key={id} style={styles.group}>
-          <AppText weight="semiBold">{title}</AppText>
+          <AppText weight="semiBold" accessibilityRole="header">
+            {title}
+          </AppText>
           <View style={styles.row}>
             {[true, false].map((enabled) => {
               const label = ts(enabled ? 'tips.on' : 'tips.off');
@@ -55,7 +57,9 @@ export function PassagePreferences() {
           </View>
         </View>
       ))}
-      <AppText weight="semiBold">{t('size')}</AppText>
+      <AppText weight="semiBold" accessibilityRole="header">
+        {t('size')}
+      </AppText>
       <View style={styles.row}>
         {([-1, 0, 1] as const).map((step) => {
           if (!step)
@@ -78,7 +82,7 @@ export function PassagePreferences() {
           );
         })}
       </View>
-      <AppText variant="title" weight="semiBold">
+      <AppText variant="title" weight="semiBold" accessibilityRole="header">
         {t('visible')}
       </AppText>
       <AppText muted>{t('visibleHint')}</AppText>

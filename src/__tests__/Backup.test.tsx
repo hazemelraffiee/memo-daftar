@@ -194,3 +194,29 @@ it('keeps following the device locale on first restore and resets absent prefere
   expect(weakSpotsEnabled()).toBe(true);
   expect(tipsEnabled()).toBe(true);
 });
+
+it('announces both backup buttons as busy and disabled while the picker is open', async () => {
+  initI18n();
+  profiles().add('Mira', '#223344');
+  let cancel!: () => void;
+  jest.mocked(getDocumentAsync).mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        cancel = () => resolve({ canceled: true, assets: null });
+      }),
+  );
+  await render(
+    <ThemeProvider>
+      <BackupScreen />
+    </ThemeProvider>,
+  );
+  await press('backup-import');
+  for (const id of ['backup-import', 'backup-export']) {
+    expect(screen.getByTestId(id)).toHaveProp(
+      'accessibilityState',
+      expect.objectContaining({ busy: true, disabled: true }),
+    );
+  }
+  await act(() => cancel());
+  expect(screen.getByTestId('backup-import')).toBeEnabled();
+});

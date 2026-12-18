@@ -101,6 +101,7 @@
     "earlier": "Earlier passages",
     "newer": "Newer rounds",
     "order": "Oldest to newest",
+    "axisNote": "Lower is better.",
     "point": "{{round}} · {{total}}",
     "link": "{{range}} · {{summary}}",
     "attempt": "{{round}} · {{date}} · {{duration}} · {{total}}",

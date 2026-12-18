@@ -19,7 +19,7 @@ export default function SettingsScreen() {
   return (
     <Screen title={t('title')}>
       <LanguagePicker />
-      <AppText variant="title" weight="semiBold">
+      <AppText variant="title" weight="semiBold" accessibilityRole="header">
         {t('theme')}
       </AppText>
       <View style={styles.row}>

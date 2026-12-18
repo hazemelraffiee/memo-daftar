@@ -30,7 +30,7 @@ export function LanguagePicker({ beforeReload }: { beforeReload?: () => void }) 
 
   return (
     <>
-      <AppText variant="title" weight="semiBold">
+      <AppText variant="title" weight="semiBold" accessibilityRole="header">
         {t('language')}
       </AppText>
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
