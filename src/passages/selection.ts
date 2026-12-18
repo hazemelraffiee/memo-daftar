@@ -2,18 +2,18 @@ import type { Passages } from './PassageProvider';
 
 export type Index = Passages['read']['index'];
 export type Selection = ReturnType<Index['range']>;
-export type HandoverParams = {
+export type RangeParams = {
   profileId: string;
   startAyah: string;
   endAyah: string;
   version: string;
 };
 
-export function handoverParams(profileId: string, version: string, range: Selection): HandoverParams {
+export function rangeParams(profileId: string, version: string, range: Selection): RangeParams {
   return { profileId, version, startAyah: String(range.startAyah), endAyah: String(range.endAyah) };
 }
 
-export function resolveSelection(source: Passages, currentId: string, params: Partial<HandoverParams>) {
+export function resolveSelection(source: Passages, currentId: string, params: Partial<RangeParams>) {
   if (params.profileId !== currentId || params.version !== source.version) return;
   const { startAyah, endAyah } = params;
   if (

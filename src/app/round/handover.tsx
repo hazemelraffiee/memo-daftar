@@ -10,7 +10,7 @@ import { Loading, Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { usePassages } from '@/passages/PassageProvider';
 import { Summary } from '@/passages/Summary';
-import { resolveSelection, type HandoverParams } from '@/passages/selection';
+import { resolveSelection, type RangeParams } from '@/passages/selection';
 import { useProfiles } from '@/profiles/useProfiles';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
@@ -20,7 +20,7 @@ export default function HandoverScreen() {
   const { colors } = useTheme();
   const source = usePassages();
   const { current } = useProfiles();
-  const params = useLocalSearchParams<Partial<HandoverParams>>();
+  const params = useLocalSearchParams<Partial<RangeParams>>();
   const router = useRouter();
   const busy = useRef(false);
   const { t: tm } = useTranslation('marking');

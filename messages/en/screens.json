@@ -34,7 +34,6 @@
   },
   "rangePicker": {
     "title": "Choose a passage",
-    "preview": "New round",
     "test": "Synthetic test data · Not Quran text",
     "for": "Reciter · {{name}}",
     "surah": "Surah",
@@ -53,8 +52,16 @@
     "seconds": "{{value}} sec",
     "estimate": "Words: {{words}} · About {{duration}}",
     "reversed": "Choose an end at or after the start.",
-    "next": "Hand over phone",
-    "recent": "Recent passages"
+    "next": "Start",
+    "recent": "Recent",
+    "search": "{{unit}} number",
+    "ayahs": "Ayahs · {{value}}",
+    "whole": "Whole surah",
+    "advanced": "Advanced: from/to surah",
+    "increase": "{{title}} · Increase ayah",
+    "decrease": "{{title}} · Decrease ayah",
+    "conflict": "A round is still open.",
+    "continue": "Continue it"
   },
   "tips": {
     "title": "Before you start",

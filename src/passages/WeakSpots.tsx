@@ -8,11 +8,10 @@ import { Screen } from '@/components/Screen';
 import type { Profile } from '@/db/profiles';
 import { divisions } from '@/domain/weakMap';
 import { tint } from '@/domain/weakness';
-import { tipsEnabled } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, pressedOpacity, radii, spacing } from '@/theme/tokens';
 import type { Passages } from './PassageProvider';
-import { handoverParams } from './selection';
+import { rangeParams } from './selection';
 import { number } from './Summary';
 
 const levels = ['none', 'light', 'medium', 'strong'] as const;
@@ -34,7 +33,6 @@ function practiceRange({ source, map: { unit, tiles, empty } }: Props) {
 
 export function WeakSpots(props: Props) {
   const { current, source, map, path } = props;
-  const { t: tm } = useTranslation('marking');
   const { t } = useTranslation('screens');
   const { colors } = useTheme();
   const router = useRouter();
@@ -44,7 +42,6 @@ export function WeakSpots(props: Props) {
     t('rangePicker.field', { unit: t(`rangePicker.${key}`), value: number(id) });
   const breadcrumb = path.map((id, i) => area(divisions[i]!, id)).join(' · ');
   const range = practiceRange(props);
-  const active = range && source.store.active(current.id);
   const strength = (level: ReturnType<typeof tint>) => t(`weakSpots.${levels[level]}`);
   const fill = (level: number) => ({ backgroundColor: colors.weakTint[level - 1] ?? colors.surface });
   const heading = unit ?? 'words';
@@ -72,24 +69,17 @@ export function WeakSpots(props: Props) {
           <AppText muted>{t(unit ? 'weakSpots.body' : 'weakSpots.key')}</AppText>
           {!scores.size ? <AppText testID="weak-clean">{t('weakSpots.clean')}</AppText> : null}
           {range ? (
-            <>
-              <Button
-                kind="primary"
-                testID="weak-practise"
-                label={t('weakSpots.practise')}
-                disabled={!!active}
-                onPress={() =>
-                  router.push({
-                    pathname:
-                      tipsEnabled() && source.similar.tips(range.startAyah, range.endAyah).length
-                        ? '/round/tips'
-                        : '/round/handover',
-                    params: handoverParams(current.id, source.version, range),
-                  })
-                }
-              />
-              {active ? <AppText>{tm('conflict')}</AppText> : null}
-            </>
+            <Button
+              kind="primary"
+              testID="weak-practise"
+              label={t('weakSpots.practise')}
+              onPress={() =>
+                router.push({
+                  pathname: '/range-picker',
+                  params: rangeParams(current.id, source.version, range),
+                })
+              }
+            />
           ) : null}
           {unit ? (
             <View style={styles.grid}>

@@ -6,7 +6,7 @@ import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import { Loading, Notice } from '@/components/Notice';
 import { usePassages } from '@/passages/PassageProvider';
-import { handoverParams, resolveSelection, type HandoverParams } from '@/passages/selection';
+import { rangeParams, resolveSelection, type RangeParams } from '@/passages/selection';
 import { useProfiles } from '@/profiles/useProfiles';
 import { Notes } from '@/rounds/Comparison';
 import { tipsEnabled } from '@/settings/store';
@@ -18,7 +18,7 @@ export default function Tips() {
   const { colors } = useTheme();
   const source = usePassages();
   const { current } = useProfiles();
-  const params = useLocalSearchParams<Partial<HandoverParams>>();
+  const params = useLocalSearchParams<Partial<RangeParams>>();
   const router = useRouter();
   if (source === 'loading') return <Loading />;
   if (!current || source === null) return <Redirect href="/" />;
@@ -27,7 +27,7 @@ export default function Tips() {
   if (!range) return <Notice reason="stale" />;
   const destination = {
     pathname: '/round/handover' as const,
-    params: handoverParams(current.id, source.version, range),
+    params: rangeParams(current.id, source.version, range),
   };
   const items = source.similar.tips(range.startAyah, range.endAyah);
   if (!items.length || !tipsEnabled()) return <Redirect href={destination} />;
