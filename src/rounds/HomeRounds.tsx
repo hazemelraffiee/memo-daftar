@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View, StyleSheet } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
 import { ListRow } from '@/components/ListRow';
 import { Section } from '@/components/Section';
@@ -51,6 +52,8 @@ export function RoundEntry({
             <AppText>{tm('blocked')}</AppText>
             <AppText>{tm('blockedExplain')}</AppText>
             <Button
+              kind="danger"
+              icon="trash"
               testID="home-blocked-delete"
               label={tm('deleteBlocked')}
               onPress={() => remove(source, profileId, active.id)}
@@ -142,7 +145,12 @@ export function RecentPassages({ source, profileId }: Props) {
                     ? t('passage.trendLink', { range, summary, trend: describe(points) })
                     : t('passage.link', { range, summary })
                 }
-                trailing={<Trend points={points} mini />}
+                trailing={
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Trend points={points} mini />
+                    <Icon name="chevron" size={16} color={colors.textMuted} />
+                  </View>
+                }
               />
             </View>
             <IconButton

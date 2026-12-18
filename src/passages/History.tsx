@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { TestDataLabel } from '@/components/TestDataLabel';
+import { TestDataBadge } from '@/components/TestDataBadge';
 import { Button } from '@/components/Button';
 import { ListRow } from '@/components/ListRow';
 import { Icon } from '@/components/Icon';
@@ -64,7 +64,7 @@ export function History({ source, passage, name }: { source: Passages; passage: 
         ) : null
       }
     >
-      <TestDataLabel color={colors.primary} />
+      <TestDataBadge />
       <View>
         <AppText muted>{t('rangePicker.for', { name })}</AppText>
         <AppText variant="title" weight="bold">
@@ -75,6 +75,7 @@ export function History({ source, passage, name }: { source: Passages; passage: 
         <>
           <AppText testID="history-empty">{t('passage.empty')}</AppText>
           <Button
+            kind="primary"
             testID="history-empty-start"
             label={t('home.newRound')}
             onPress={() => router.push('/range-picker')}

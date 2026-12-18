@@ -4,13 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Linking } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
+import { ListRow } from '@/components/ListRow';
+import { Section } from '@/components/Section';
+import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import notices from '@/data/notices.json';
 import { QURANPEDIA_DUMP_VERSION, QURANPEDIA_URL, REPO_URL } from '@/data/sources';
 import { currentLanguage, formatNumber } from '@/i18n';
 import { usePassages } from '@/passages/PassageProvider';
-import { minTapTarget } from '@/theme/tokens';
+import { minTapTarget, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { version as syntheticVersion } from '../../../scripts/data/synthetic.json';
 
@@ -28,6 +30,7 @@ export default function AboutScreen() {
       accessibilityRole="link"
       style={{
         color: colors.primary,
+        padding: spacing.lg,
         minHeight: minTapTarget,
         minWidth: minTapTarget,
         textDecorationLine: 'underline',
@@ -40,28 +43,29 @@ export default function AboutScreen() {
   );
   return (
     <Screen title={t('aboutTitle')}>
-      <AppText variant="title" weight="bold">
-        {tc('appName')}
-      </AppText>
-      <AppText muted>{t('version', { version })}</AppText>
-      <AppText>{source === null ? t('noData') : t('syntheticData', { version: syntheticVersion })}</AppText>
-      <AppText>{t('privacy')}</AppText>
-      <AppText>{t('systemBackup')}</AppText>
-      <AppText>{t('sharing')}</AppText>
-      <AppText variant="title" weight="semiBold">
-        {t('creditsTitle')}
-      </AppText>
-      <AppText>{t('creditKfgqpc')}</AppText>
-      <AppText>{t('creditPlex')}</AppText>
-      <AppText>{t('creditTanzil')}</AppText>
-      {link(QURANPEDIA_URL, t('creditQuranpedia', { version: QURANPEDIA_DUMP_VERSION }))}
-      {link(REPO_URL, t('sourceCode', { url: REPO_URL }))}
-      <Button
-        testID="about-notices"
-        accessibilityState={{ expanded }}
-        label={t('notices')}
-        onPress={() => setExpanded(!expanded)}
-      />
+      <Section>
+        <ListRow leading="book" title={tc('appName')} subtitle={t('version', { version })} />
+        <ListRow title={source === null ? t('noData') : t('syntheticData', { version: syntheticVersion })} />
+      </Section>
+      <Section title={t('data')}>
+        <ListRow leading="lock" title={t('privacy')} />
+        <ListRow title={t('systemBackup')} />
+        <ListRow title={t('sharing')} />
+      </Section>
+      <Section title={t('creditsTitle')}>
+        <ListRow title={t('creditKfgqpc')} />
+        <ListRow title={t('creditPlex')} />
+        <ListRow title={t('creditTanzil')} />
+        {link(QURANPEDIA_URL, t('creditQuranpedia', { version: QURANPEDIA_DUMP_VERSION }))}
+        {link(REPO_URL, t('sourceCode', { url: REPO_URL }))}
+        <ListRow
+          testID="about-notices"
+          expanded={expanded}
+          title={t('notices')}
+          trailing={<Icon name={expanded ? 'minus' : 'plus'} />}
+          onPress={() => setExpanded(!expanded)}
+        />
+      </Section>
       {expanded &&
         notices.map(({ names, body }) => (
           <AppText key={names[0]} selectable>

@@ -3,10 +3,10 @@ import { focusAfterLayout } from '@/components/focus';
 import { useTranslation } from 'react-i18next';
 import { Text, FlatList, Modal, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { TestDataLabel } from '@/components/TestDataLabel';
+import { TestDataBadge } from '@/components/TestDataBadge';
 import { Button } from '@/components/Button';
 import { useTheme } from '@/theme/ThemeProvider';
-import { minTapTarget, radii, spacing } from '@/theme/tokens';
+import { minTapTarget, radii, spacing, palettes, withAlpha } from '@/theme/tokens';
 import { number } from './Summary';
 
 export interface Choice {
@@ -31,7 +31,7 @@ export function NumberWheel({ choice, close }: { choice: Choice; close: () => vo
           <AppText ref={title} variant="title" weight="bold" accessibilityRole="header">
             {choice.title}
           </AppText>
-          <TestDataLabel weight="regular" muted />
+          <TestDataBadge />
           <FlatList
             data={Array.from({ length: choice.max }, (_, i) => i + 1)}
             keyExtractor={String}
@@ -67,7 +67,7 @@ export function NumberWheel({ choice, close }: { choice: Choice; close: () => vo
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: '#0008',
+    backgroundColor: withAlpha(palettes.dark.background, 0.54),
     justifyContent: 'center',
     alignItems: 'center',
     padding: spacing.lg,

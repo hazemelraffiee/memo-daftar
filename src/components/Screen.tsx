@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router';
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
+
+export const ScreenSupplement = createContext<ReactNode>(null);
 
 /** A scrollable screen body with the header title set. */
 export function Screen({
@@ -20,6 +22,7 @@ export function Screen({
   headerRight?: () => ReactNode;
   children: ReactNode;
 }) {
+  const supplement = useContext(ScreenSupplement);
   const { colors } = useTheme();
   return (
     <>
@@ -34,6 +37,7 @@ export function Screen({
           contentInsetAdjustmentBehavior="automatic"
         >
           {children}
+          {supplement}
         </ScrollView>
         {footer}
       </SafeAreaView>

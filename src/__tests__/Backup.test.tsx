@@ -86,6 +86,7 @@ it.each(['ar', 'en'] as const)(
         <BackupScreen />
       </ThemeProvider>,
     );
+    expect(screen.getByText(resources[lang].settings.systemBackup)).toBeVisible();
     await press('backup-export');
     expect(shareAsync).toHaveBeenCalledWith(
       expect.stringMatching(/\.memodaftar$/),
@@ -134,6 +135,7 @@ it('cancels the picker silently and reports invalid bytes, incompatible schema a
     </ThemeProvider>,
   );
   expect(screen.queryByTestId('backup-export')).toBeNull();
+  expect(screen.getByText(resources.en.settings.systemBackup)).toBeVisible();
   jest.mocked(getDocumentAsync).mockResolvedValueOnce({ canceled: true, assets: null });
   await press('backup-import');
   expect(Alert.alert).not.toHaveBeenCalled();

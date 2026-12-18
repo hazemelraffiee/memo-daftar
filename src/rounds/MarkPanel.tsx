@@ -80,7 +80,7 @@ export function MarkPanel({
           <Button
             key={m.id}
             icon="trash"
-            kind="text"
+            kind="danger"
             testID={`remove-${m.type}-${m.startWord}-${m.endWord}`}
             label={t('remove', {
               type: t(`mistakeTypes.${m.type}`),

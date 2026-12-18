@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { opener } from '@/components/focus';
+import { SwitchRow } from '@/components/SwitchRow';
 import { Button } from '@/components/Button';
 import { MISTAKE_TYPES } from '@/domain/mistakeTypes';
 import type { Ayah } from '@/domain/ranges';
@@ -210,11 +211,11 @@ export const Passage = memo(function Passage({
           <>
             {header}
             {!interactive && (
-              <Button
+              <SwitchRow
                 testID="individual-toggle"
-                label={t('words')}
-                selected={expanded}
-                onPress={() => setExpanded(!expanded)}
+                title={t('words')}
+                value={expanded}
+                onValueChange={setExpanded}
               />
             )}
             {interactive && start > 1 ? (

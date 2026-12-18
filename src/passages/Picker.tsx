@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Keyboard, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
-import { TestDataLabel } from '@/components/TestDataLabel';
+import { TestDataBadge } from '@/components/TestDataBadge';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
@@ -159,7 +159,7 @@ export function Picker({ source, profileId, name, initial }: Props) {
         contentContainerStyle={styles.content}
         ListHeaderComponent={
           <View style={styles.header}>
-            <TestDataLabel />
+            {!choice && <TestDataBadge />}
             <AppText weight="semiBold">{t('rangePicker.for', { name })}</AppText>
             {recent.length ? (
               <View style={[styles.group, { backgroundColor: colors.surface }]}>
