@@ -530,3 +530,9 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Keep About backups available before creation. The route adds the existing Android backup and sharing disclosures to the scrollable screen without changing backup operations.
 - Keep one synthetic badge visible. The number chooser takes over the warning while open. The comparison sheet shares the round header badge.
 - Keep 48 dp language targets and let the privacy line wrap at large text sizes. Keep external credit links underlined and native links for accessibility.
+
+### 2026-12-18 — Approved app icon (supersedes P0-20)
+
+- Keep Hazem’s approved PNG unchanged as the master. Replace the placeholder generator with a checksum-guarded Pillow script.
+- Use the original green (#0D5640) behind the adaptive foreground. Hazem approved the simplified two-page mark with a four-point star for small sizes. Keep it inside the 66 dp safe circle. The themed mask uses the same silhouette.
+- Keep the detailed artwork for the standard icon and both splash backgrounds. Use the compact badge in the existing 40 dp onboarding position. The adjacent app name supplies the accessible label.

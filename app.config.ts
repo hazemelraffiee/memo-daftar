@@ -20,11 +20,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: APP_ID,
+    icon: './assets/images/android-icon.png',
     versionCode: 1,
     allowBackup: true,
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',
-      backgroundColor: '#F7F3EA',
+      monochromeImage: './assets/images/monochrome-icon.png',
+      backgroundColor: '#0D5640',
     },
   },
   plugins: [

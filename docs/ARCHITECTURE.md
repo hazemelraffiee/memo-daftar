@@ -46,7 +46,7 @@ src/data/                Source constants (P1: quran.db access)
 src/dev/                 Throwaway dev code (spike); excluded from coverage
 messages/{ar,en}/*.json  All UI strings (namespaces: common, screens, settings, dev)
 assets/fonts/            KFGQPC Quran font + IBM Plex Sans Arabic, licenses, SHA256SUMS
-assets/images/           Icon, adaptive icon, splash (placeholders until P6)
+assets/images/           App icon, adaptive layers, splash and onboarding badge
 scripts/                 Node/bash tooling: build-apk.sh, i18n-parity, verify-fonts, spike fixture,
                          brand; P1 adds the data pipeline (data/ + scripts/data/)
 docs/                    This documentation
