@@ -21,8 +21,8 @@ export function Button({ label, kind = 'secondary', selected, style, ...rest }: 
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected: !!selected, disabled: !!rest.disabled }}
       {...rest}
+      accessibilityState={{ ...rest.accessibilityState, selected: !!selected, disabled: !!rest.disabled }}
       onFocus={(event) => {
         setFocused(true);
         rest.onFocus?.(event);

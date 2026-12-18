@@ -28,6 +28,9 @@ it('removes a blocked attempt and refreshes the history and trend after confirma
         <History source={{ ...source, version: 'different' }} passage={passage} name={profile.name} />
       </ThemeProvider>,
     );
+    expect(screen.getByTestId('history-chart').props.accessibilityLabel).toContain(
+      resources.en.screens.passage.axisNote,
+    );
     const button = `history-blocked-delete-${id}`;
     expect(screen.getByText(resources.en.marking.blocked)).toBeVisible();
     await fireEvent.press(screen.getByTestId(button));

@@ -18,6 +18,7 @@ export function useTrendLabel() {
     [
       t('passage.trend'),
       t('passage.order'),
+      t('passage.axisNote'),
       ...points.map(({ total }, i) =>
         offset === undefined
           ? number(total)
