@@ -57,6 +57,7 @@ name: Weak spots across a revealed span, two profiles and both languages
 - assertVisible: Synthetic test data · Not Quran text
 - assertVisible: { id: weak-juz-1, text: '.*Medium.*2 of .*' }
 - assertVisible: { id: weak-juz-2, enabled: false }
+- assertVisible: Not heard
 - takeScreenshot: en-juz
 - tapOn: { id: weak-juz-1 }
 - assertVisible: { id: weak-surah-1, text: '.*Medium.*' }
@@ -72,6 +73,14 @@ name: Weak spots across a revealed span, two profiles and both languages
 - assertVisible: { id: heat-word-27, text: Ayah 3 · Word 1 · Medium }
 - assertVisible: { id: heat-word-28, text: Ayah 3 · Word 2 · Clear }
 - takeScreenshot: en-revealed
+- assertVisible: { id: weak-practise }
+- scrollUntilVisible:
+    element: { id: weak-crumb-1 }
+    direction: UP
+- tapOn: { id: weak-crumb-1 }
+- assertVisible: { id: weak-surah-1 }
+- tapOn: { id: weak-surah-1 }
+- tapOn: { id: weak-page-1 }
 - back
 - assertVisible: { id: weak-page-1 }
 - back
