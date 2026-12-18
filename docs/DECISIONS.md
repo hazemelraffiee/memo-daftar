@@ -523,3 +523,10 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Pop the number of pushed levels after checking the ancestor’s path, reciter and version. Replace the route for a direct link without that ancestor. Expo Router’s dismissTo can match the current screen by name.
 - Use three weakness tints and green for clear tiles. Add a transition swatch in the legend only, keeping R-31 thresholds and spoken levels intact.
 - Fit up to five square tiles per row. Allow the legend to wrap at large text sizes. Keep the practice range within the selected juz’ and surah.
+
+### 2026-12-18 — UI redesign step 08
+
+- Keep the suggested colour editable on first launch. Confirmation saves the draft name across language reload. Colour returns to the suggestion on restart, without a new setting.
+- Keep About backups available before creation. The route adds the existing Android backup and sharing disclosures to the scrollable screen without changing backup operations.
+- Keep one synthetic badge visible. The number chooser takes over the warning while open. The comparison sheet shares the round header badge.
+- Keep 48 dp language targets and let the privacy line wrap at large text sizes. Keep external credit links underlined and native links for accessibility.

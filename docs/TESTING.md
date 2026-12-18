@@ -65,9 +65,20 @@ use `pnpm exec jest --runInBand scripts/colors src/__tests__/Round.test.tsx -t '
 
 Use the [Android setup](../CONTRIBUTING.md#android) with one disposable AVD. Run
 `pnpm build:apk debug x86_64` for an x86_64 emulator, install the APK, reverse port 8081 and run
-`pnpm start`. Open the dev client and connect to `http://127.0.0.1:8081`. Create the first profile. From Home, open Settings,
-check About, switch to Arabic and confirm the restart. Check Home, Settings and About in RTL.
-Select dark mode, switch back to English and check that the theme persists.
+`pnpm start`. Open the dev client and connect to `http://127.0.0.1:8081`.
+
+1. On first launch check the language selector, “Who is memorizing?” and the lock note.
+   Open About backups before creating a reciter. Check the Android backup disclosure,
+   cancel the file picker and return. Enter a name, choose a colour and tap Start.
+2. On Home tap the reciter pill. Add a second reciter, then switch back from the pill sheet.
+   Check the current name and separate round counts. Open Manage reciters from that sheet.
+3. Open Settings with the gear on Home. Check About and the offline licenses, then switch
+   to Arabic and confirm the restart. Check Home, Settings and About in RTL. Select dark
+   mode, switch back to English and check that the theme persists.
+4. With synthetic data, choose New round, select a passage and tap Start. Listening opens
+   directly. Dismiss the hand-over card and skip tips if present. Neither has a separate
+   screen. Use the overflow menu for earlier weak spots and individual words. End the
+   round and find Resume round in Review’s overflow menu.
 
 For local regression timing use `EXPO_PUBLIC_SHOW_DEV=1 pnpm build:apk release x86_64` with bundled
 JS. Emulator timings cannot close R-29. Use release builds for shareable captures and exclude
@@ -143,7 +154,7 @@ Run one top-level YAML file to isolate a failure. The files under `steps/` are s
 
 Run `maestro test --test-output-dir artifacts/history .maestro/history.yaml` on the same
 disposable synthetic build. Inspect the English light and Arabic dark captures. The first
-round has one mistake and the next has zero. Check the chronological bars against the
+round has one mistake and the next has zero. Check the chronological points against the
 newest-first list, profile switching, Back during editing, Done, undo and redo across opens, deletion down
 to an empty history and removal from Home. The point tap uses the P3 geometry above.
 The SQLite-backed Round suite also exercises profile isolation, missing data, pagination
@@ -176,7 +187,7 @@ disposable build. In English light and Arabic dark check the fictional note on s
 the first word of each column against 1:4, and the unchanged end markers. Check that the
 weak-spot switch dismisses the sheet, skipping keeps one mark and one undo removes a linked
 mark. Redo and finish to inspect the saved comparison. Turning tips off must survive restart.
-Use Back from tips to check the picker, then Continue. Back from a note must leave the
+Use Back from Listening to check Home, then Continue. Back from a note must leave the
 listener open. Select a word, open the note and mark directly. Restart after review and reopen
 the linked attempt from history. Restore tips and choose synthetic juz’ 13. Block 1512 has
 only a fictional note. Its chooser must report no comparison and Back must preserve the mark.
@@ -249,7 +260,7 @@ bash scripts/emu/session.sh scripts/emu/steps-data.sh \
   "artifacts/memo-daftar-release-$version-x86_64.apk"
 ```
 
-The script checks the developer counts on onboarding on clean launch and after a process restart,
+The script checks the developer counts in Settings after reciter creation and after a process restart,
 then runs the P0 rendering probe with its separate synthetic workload. Inspect the screenshots
 and compare timings with the P0 table in DECISIONS. No data from the private review is needed.
 
@@ -259,15 +270,15 @@ Run the three synthetic build and verification commands above. Start a fresh Met
 `EXPO_PUBLIC_SYNTHETIC_DB=1 pnpm start` for the local debug client. Release probes additionally
 require `EXPO_PUBLIC_SHOW_DEV=1`. Restart Metro without flags to check ordinary operation.
 
-Create a profile and start a test round from Home. Check each shortcut, change the start to
-a later surah than the end and verify that the handover action is disabled. Choose a valid
-cross-surah range, preview it, edit it and check the same endpoints. Return Home and check that
+Create a reciter and open New round from Home. Check each shortcut, change the start to
+a later surah than the end and verify that Start is disabled. Choose a valid
+cross-surah range and check both endpoints in the picker summary. Return Home and check that
 the round count has not changed. Repeat in Arabic dark mode and compare the digits and field order.
 `pnpm exec jest src/__tests__/Picker.test.tsx` includes seeded recents for two profiles.
 
 Use `pnpm exec jest src/__tests__/Round.test.tsx` for SQLite-backed screen tests. On Android,
-select surah 1 and set both ayah fields to 2. Tap `range-next`, `tips-skip`, then `handover-start`. Toggle
-`weak-toggle`, tap a word, choose `type-forgot`, then tap the same word. Kill the app and reopen
+select surah 1 and set both ayah fields to 2. Tap `range-next`, dismiss the hand-over card and skip any tips.
+Open `listen-more`, toggle `weak-toggle`, close the menu, tap a word, choose `type-forgot`, then tap the same word. Kill the app and reopen
 via `home-continue`. Check the selection, switch and covering mark. Remove the mark, undo, redo
 and reveal another block. Tap across blocks and pick a type. End with `round-finish`. Verify
 the review count, edit without changing duration and resume. Finish again, return Home and
@@ -302,7 +313,7 @@ Use 75% and 200% passage size. Record actual TalkBack order, announcements and b
 then inspect saved captures in grayscale as well as color.
 
 1. With preview data enabled, start a round and check the original two taps. Enable
-   `individual-toggle` at the start of the passage list. Navigate `individual-14` through
+   `individual-toggle` in the Listening menu. Navigate `individual-14` through
    `individual-27` after revealing the next block. Check both endpoints, overlapping marks,
    hidden-type removal, undo, redo, restart, earlier weakness and read-only review.
    Check exact separators, marker and badge placement separately in the flowing block.
