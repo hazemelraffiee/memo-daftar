@@ -2,7 +2,7 @@ import * as provider from '@/passages/PassageProvider';
 import { version as syntheticVersion } from '../../scripts/data/synthetic.json';
 import About from '@/app/settings/about';
 import { recoverySource } from '../../test/recovery';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import Home from '@/app/index';
 import Onboarding from '@/app/onboarding';
@@ -92,6 +92,98 @@ it.each(['ar', 'en'] as const)(
     expect(screen.queryByTestId('home-first-run')).toBeNull();
   },
 );
+
+it.each([Onboarding, Editor])('submits only nonblank names with Done in %p', async (Form) => {
+  const alert = jest.spyOn(Alert, 'alert');
+  await render(
+    <ThemeProvider>
+      <Form />
+    </ThemeProvider>,
+  );
+  const field = screen.getByTestId('profile-name');
+  expect(field).toHaveProp('maxLength', 40);
+  expect(field).toHaveProp('autoCapitalize', 'words');
+  expect(field).toHaveProp('submitBehavior', 'blurAndSubmit');
+  await fireEvent.changeText(field, '   ');
+  await fireEvent(field, 'submitEditing');
+  expect(alert).not.toHaveBeenCalled();
+  expect(profiles().read().active).toHaveLength(0);
+  await fireEvent.changeText(field, '  Noor  ');
+  await fireEvent(field, 'submitEditing');
+  expect(
+    profiles()
+      .read()
+      .active.map((p) => p.name),
+  ).toEqual(['Noor']);
+});
+
+it('explains disabled Save and removes the hint when a name is entered', async () => {
+  mockId = profiles().add('First', '#123456').current!.id;
+  await render(
+    <ThemeProvider>
+      <Editor />
+    </ThemeProvider>,
+  );
+  const field = screen.getByTestId('profile-name');
+  const save = screen.getByTestId('profile-save');
+  const reason = resources.en.screens.profiles.nameRequired;
+  await fireEvent.changeText(field, ' ');
+  expect(save).toBeDisabled();
+  expect(save).toHaveProp('accessibilityHint', reason);
+  expect(screen.getByText(reason)).toBeVisible();
+  await fireEvent.changeText(field, 'New');
+  expect(save).toBeEnabled();
+  expect(save.props.accessibilityHint).toBeUndefined();
+  expect(screen.queryByText(reason)).toBeNull();
+  await fireEvent(field, 'submitEditing');
+  expect(profiles().read().current).toMatchObject({ id: mockId, name: 'New' });
+});
+
+it.each(['archive', 'delete'])('warns only when %s changes the current profile', async (action) => {
+  const store = profiles();
+  const other = store.add('First', '#123456').current!;
+  const current = store.add('Second', '#123456').current!;
+  const alert = jest.spyOn(Alert, 'alert');
+  const warning = resources.en.screens.profiles.currentWarning;
+  mockId = current.id;
+  await render(
+    <ThemeProvider>
+      <Editor />
+    </ThemeProvider>,
+  );
+  await fireEvent.press(screen.getByTestId(`profile-${action}`));
+  expect(alert.mock.calls[0]![1]).toContain(`\n${warning}`);
+  mockId = other.id;
+  await screen.rerender(
+    <ThemeProvider>
+      <Editor key="other" />
+    </ThemeProvider>,
+  );
+  await fireEvent.press(screen.getByTestId(`profile-${action}`));
+  expect(alert.mock.calls[1]![1]).not.toContain(warning);
+});
+
+it('switches namesakes in Profiles and moves Current to the selected row', async () => {
+  const store = profiles();
+  const first = store.add('Noor', '#123456').current!;
+  const hidden = store.add('Hidden', '#123456').current!;
+  store.archive(hidden);
+  const second = store.add('Noor', '#123456').current!;
+  await render(
+    <ThemeProvider>
+      <Profiles />
+    </ThemeProvider>,
+  );
+  expect(screen.queryByTestId(`use-${hidden.id}`)).toBeNull();
+  expect(screen.queryByTestId(`use-${second.id}`)).toBeNull();
+  const use = screen.getByTestId(`use-${first.id}`);
+  expect(use).toHaveAccessibleName('Use Noor (1)');
+  await fireEvent.press(use);
+  expect(store.read().current?.id).toBe(first.id);
+  expect(screen.queryByTestId(`use-${first.id}`)).toBeNull();
+  expect(screen.getByTestId(`use-${second.id}`)).toBeVisible();
+  expect(within(screen.getByText('Current').parent!).getByText('Noor (1)')).toBeVisible();
+});
 
 it('preserves the draft only on confirmed language change', async () => {
   const alert = jest.spyOn(Alert, 'alert');

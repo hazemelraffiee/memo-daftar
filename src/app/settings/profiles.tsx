@@ -40,6 +40,15 @@ export default function ProfilesScreen() {
               testID={`edit-${p.id}`}
             />
           </Link>
+          {p.archivedAt === null && current?.id !== p.id ? (
+            <Button
+              label={t('profiles.use')}
+              testID={`use-${p.id}`}
+              accessibilityLabel={t('profiles.useName', { name })}
+              style={styles.action}
+              onPress={() => apply((store) => store.select(p.id))}
+            />
+          ) : null}
           {p.archivedAt !== null ? (
             <Button
               label={t('profiles.restore')}

@@ -22,6 +22,9 @@ export default function OnboardingScreen() {
   const { current, nextColor, apply } = useProfiles();
   const [name, setName] = useState(() => getSetting('onboarding_name') ?? '');
   const nameRequired = !name.trim();
+  function create() {
+    apply((store) => store.add(name, nextColor, currentLanguage()));
+  }
   if (current) return <Redirect href="/" />;
   return (
     <Screen title={t('onboarding.title')}>
@@ -42,7 +45,7 @@ export default function OnboardingScreen() {
         <AppText style={{ color: colors.onPrimary }}>{t('onboarding.body')}</AppText>
       </View>
       <LanguagePicker beforeReload={() => setSetting('onboarding_name', name || null)} />
-      <NameField name={name} onChange={setName} />
+      <NameField name={name} onChange={setName} onSubmitEditing={nameRequired ? undefined : create} />
       {nameRequired ? <AppText variant="caption">{t('onboarding.nameRequired')}</AppText> : null}
       <Button
         testID="onboarding-create"
@@ -50,7 +53,7 @@ export default function OnboardingScreen() {
         kind="primary"
         disabled={nameRequired}
         accessibilityHint={nameRequired ? t('onboarding.nameRequired') : undefined}
-        onPress={() => apply((store) => store.add(name, nextColor, currentLanguage()))}
+        onPress={create}
       />
       <BackupLink first />
       <DeveloperPreview />
