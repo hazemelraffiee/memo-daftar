@@ -1,10 +1,9 @@
 import { reloadAppAsync } from 'expo';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { Alert } from 'react-native';
 import { currentLanguage, LANGUAGES, saveLanguage, type Language } from '@/i18n';
-import { spacing } from '@/theme/tokens';
 import { AppText } from './AppText';
-import { Button } from './Button';
+import { Segmented } from './Segmented';
 
 export function LanguagePicker({ beforeReload }: { beforeReload?: () => void }) {
   const { t } = useTranslation('settings');
@@ -33,18 +32,15 @@ export function LanguagePicker({ beforeReload }: { beforeReload?: () => void }) 
       <AppText variant="title" weight="semiBold" accessibilityRole="header">
         {t('language')}
       </AppText>
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        {LANGUAGES.map((l) => (
-          <Button
-            key={l}
-            label={t(`languageNames.${l}`)}
-            selected={l === lang}
-            onPress={() => chooseLanguage(l)}
-            style={{ flex: 1 }}
-            testID={`settings-lang-${l}`}
-          />
-        ))}
-      </View>
+      <Segmented
+        value={lang}
+        onChange={chooseLanguage}
+        options={LANGUAGES.map((value) => ({
+          value,
+          label: t(`languageNames.${value}`),
+          testID: `settings-lang-${value}`,
+        }))}
+      />
     </>
   );
 }

@@ -57,9 +57,7 @@
   },
   "tips": {
     "title": "Before you start",
-    "setting": "Show tips before listening",
-    "on": "On",
-    "off": "Off",
+    "setting": "Tips before a round",
     "skip": "Skip tips",
     "next": "Continue",
     "fiction": "Fictional test note",

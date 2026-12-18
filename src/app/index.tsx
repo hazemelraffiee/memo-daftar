@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { DeveloperPreview } from '@/components/DeveloperPreview';
 import { Screen } from '@/components/Screen';
 import { currentLanguage, formatNumber } from '@/i18n';
 import { usePassages } from '@/passages/PassageProvider';
@@ -80,7 +79,6 @@ export default function Home() {
       <Link href="/settings" asChild>
         <Button label={t('home.settings')} testID="home-settings" />
       </Link>
-      <DeveloperPreview />
     </Screen>
   );
 }

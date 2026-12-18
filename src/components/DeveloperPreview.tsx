@@ -1,14 +1,35 @@
-import { Link } from 'expo-router';
+import { previewFlags } from '@/dev/previewFlags';
+import { ListRow } from './ListRow';
+import { Section } from './Section';
+import { View } from 'react-native';
+import { Link, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SyntheticCounts } from '@/dev/SyntheticCounts';
 import { spacing } from '@/theme/tokens';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
-export function DeveloperPreview() {
+export function DeveloperPreview({ grouped = false }: { grouped?: boolean }) {
+  const router = useRouter();
   const { t } = useTranslation();
   const { t: ts } = useTranslation('screens');
-  if (!__DEV__ && process.env.EXPO_PUBLIC_SHOW_DEV !== '1') return null;
+  if (!previewFlags.development && previewFlags.showDev !== '1') return null;
+  if (grouped)
+    return (
+      <Section title={t('devSection')}>
+        <ListRow
+          title={ts('spike.title')}
+          testID="home-spike"
+          trailing="chevron"
+          onPress={() => router.push('/spike')}
+        />
+        {previewFlags.synthetic === '1' ? (
+          <View style={{ padding: spacing.md }}>
+            <SyntheticCounts />
+          </View>
+        ) : null}
+      </Section>
+    );
   return (
     <>
       <AppText variant="caption" muted style={{ marginTop: spacing.lg }}>
@@ -17,7 +38,7 @@ export function DeveloperPreview() {
       <Link href="/spike" asChild>
         <Button label={ts('spike.title')} testID="home-spike" />
       </Link>
-      {process.env.EXPO_PUBLIC_SYNTHETIC_DB === '1' ? <SyntheticCounts /> : null}
+      {previewFlags.synthetic === '1' ? <SyntheticCounts /> : null}
     </>
   );
 }

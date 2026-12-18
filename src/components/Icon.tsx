@@ -29,6 +29,7 @@ const shapes = {
   undo: <Path d="M9 4L3 10L9 16M3 10H14Q21 10 21 19" />,
   redo: <Path d="M15 4L21 10L15 16M21 10H10Q3 10 3 19" />,
   play: <Path d="M6 3L21 12L6 21Z" />,
+  minus: <Path d="M4 12H20" />,
   plus: <Path d="M12 4V20M4 12H20" />,
   check: <Path d="M3 12L9 18L21 6" />,
   search: (

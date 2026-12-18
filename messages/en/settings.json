@@ -29,9 +29,9 @@
   "percent": "{{value}}%",
   "smaller": "Smaller",
   "larger": "Larger",
-  "earlier": "Show earlier weak spots by default",
+  "earlier": "Show earlier weak spots",
   "visible": "Visible mistake types",
-  "visibleHint": "Keep at least one type visible. Existing marks still appear and count.",
+  "visibleHint": "Keep at least one type visible.",
   "saveError": "Could not save this setting. Try again.",
   "systemBackup": "Depending on your settings, Android may back up the entire user database to the cloud or transfer it to another device. This includes names, rounds, mistakes, settings and undo history.",
   "sharing": "Manual backups are unencrypted. A temporary copy stays in the app cache after the share sheet opens. File providers, apps you choose and your browser may use the internet. Links open outside the app.",
@@ -40,5 +40,8 @@
   "notices": "Offline licenses for the app, fonts and direct libraries",
   "linkError": "Could not open this link.",
   "languageReloadFailedTitle": "Could not restart",
-  "languageReloadFailed": "Your language choice is saved. Close the app and open it again to apply it."
+  "languageReloadFailed": "Your language choice is saved. Close the app and open it again to apply it.",
+  "appearance": "Appearance",
+  "listening": "Listening",
+  "data": "Your data"
 }

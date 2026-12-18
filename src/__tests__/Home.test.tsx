@@ -63,7 +63,7 @@ it.each(['ar', 'en'] as const)(
         <Onboarding />
       </ThemeProvider>,
     );
-    expect(screen.getByTestId(`settings-lang-${lang}`)).toBeSelected();
+    expect(screen.getByTestId(`settings-lang-${lang}`)).toBeChecked();
     expect(screen.getByText(screens.onboarding.how)).toBeVisible();
     expect(screen.getByText(screens.onboarding.nameRequired)).toBeVisible();
     const field = screen.getByLabelText(screens.profiles.name);
@@ -87,7 +87,7 @@ it.each(['ar', 'en'] as const)(
     );
     expect(screen.getByTestId('current-name')).toHaveTextContent('نور');
     expect(screen.getByText(screens.home.empty)).toBeOnTheScreen();
-    expect(screen.getByTestId('home-spike')).toBeOnTheScreen();
+    expect(screen.queryByTestId('home-spike')).toBeNull();
     expect(screen.queryByTestId('home-new-round')).toBeNull();
     expect(screen.queryByTestId('home-first-run')).toBeNull();
   },
