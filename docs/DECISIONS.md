@@ -432,3 +432,5 @@ Supersedes P3 'redirect unavailable or stale routes home': load failures and mis
 ### 2026-12-18 — UX step 02
 
 Centralise the synthetic data label in `TestDataLabel` and preserve each screen’s styling. Removing the label requires Hazem’s approval.
+
+Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold transform cache on the shared server (gates 05813390, a551b271).
