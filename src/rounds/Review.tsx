@@ -7,11 +7,11 @@ import { profiles } from '@/db/profiles';
 import { MISTAKE_TYPES, MISTAKE_TYPE_IDS } from '@/domain/mistakeTypes';
 import type { Passages } from '@/passages/PassageProvider';
 import { number } from '@/passages/Summary';
-import { setSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
 import { Passage } from './Passage';
 import type { Session } from './session';
+import { useDeleteRound } from './useDeleteRound';
 
 export function Review({
   source,
@@ -25,7 +25,7 @@ export function Review({
   params: { roundId: string; historyId?: string };
 }) {
   const { t } = useTranslation('marking');
-  const { t: tc } = useTranslation();
+  const remove = useDeleteRound(exit);
   const { colors } = useTheme();
   const router = useRouter();
   const { round } = session.read();
@@ -34,25 +34,6 @@ export function Review({
   if (!result) return null;
   const { current, delta } = result;
   const canResume = !source.store.active(profileId);
-  function remove() {
-    Alert.alert(t('delete'), t('confirm'), [
-      { text: tc('cancel'), style: 'cancel' },
-      {
-        text: t('delete'),
-        style: 'destructive',
-        onPress: () => {
-          try {
-            if (profiles().read().current?.id !== profileId) return;
-            setSetting(`round_weak_${id}`, null);
-            source.store.delete(id);
-            exit();
-          } catch {
-            Alert.alert(t('error'));
-          }
-        },
-      },
-    ]);
-  }
   function resume() {
     if (session.read().round.status !== 'done' || profiles().read().current?.id !== profileId) return;
     if (source.store.active(profileId)) return Alert.alert(t('conflict'));
@@ -114,7 +95,7 @@ export function Review({
           <Button style={styles.flex} testID="review-resume" label={t('resume')} onPress={resume} />
         ) : null}
       </View>
-      <Button testID="review-delete" label={t('delete')} onPress={remove} />
+      <Button testID="review-delete" label={t('delete')} onPress={() => remove(source, profileId, id)} />
     </View>
   );
   return (

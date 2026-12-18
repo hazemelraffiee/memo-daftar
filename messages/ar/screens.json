@@ -12,6 +12,7 @@
     "title": "الرئيسية",
     "currentProfile": "الملف الحالي",
     "newRound": "تسميع جديد",
+    "continueContext": "{{range}} · {{total}}",
     "continueRound": "متابعة التسميع",
     "weakSpots": "مواضع الضعف",
     "settings": "الإعدادات",
