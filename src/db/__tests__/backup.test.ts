@@ -237,3 +237,22 @@ it('merges a profile-only export into a store with rounds and keeps the existing
   expect(profiles(db).read().active).toHaveLength(2);
   expect(parseBackup(dump()).rounds).toEqual(fixture().rounds);
 });
+
+it.each(['merge', 'replace'] as const)('uses the installed word boundaries for %s', (mode) => {
+  const source = {
+    version: 'alternate-test',
+    read: { index: { ayah: (gid: number) => ({ endWord: gid === 1 ? 8 : gid * 10 }) } },
+  };
+  const b = fixture();
+  const restore = () => previewFile(JSON.stringify(b), db, source);
+  expect(restore).toThrow(RestoreError);
+  b.quranDataVersion = b.rounds[0]!.quranDataVersion = source.version;
+  expect(restore).toThrow(BackupError);
+  Object.assign(b.marks[0]!, { startWord: 8, endWord: 9 });
+  restore().confirm(mode);
+  expect(dump()).toBe(serializeBackup(b));
+  const before = dump();
+  Object.assign(b.marks[0]!, { startWord: 20, endWord: 21 });
+  expect(restore).toThrow(BackupError);
+  expect(dump()).toBe(before);
+});
