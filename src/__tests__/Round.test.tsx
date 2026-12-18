@@ -124,7 +124,8 @@ it.each(['light', 'dark'] as const)(
     await press('handover-start');
     mockParams = { roundId: source.store.active(profileId)!.state.round.id };
     await screen.rerender(view(<Listen />));
-    expect(screen.getByTestId('mark-undo')).toHaveStyle({ backgroundColor: colors.surface, opacity: 1 });
+    expect(screen.getByTestId('mark-undo')).toBeDisabled();
+    expect(screen.getByTestId('mark-undo')).toHaveStyle({ backgroundColor: colors.surface, opacity: 0.38 });
     for (const id of MISTAKE_TYPE_IDS) {
       expect(screen.getByText(MISTAKE_TYPES[id].glyph)).toHaveStyle({ color: colors.markInk[id] });
     }
@@ -768,7 +769,7 @@ it.each([
     await screen.rerender(view(<Settings />));
     expect(screen.getByTestId('size-value')).toHaveTextContent(label);
     expect(screen.getByTestId('weak-off')).toBeSelected();
-    expect(screen.getByTestId('weak-off')).toHaveTextContent(/^✓/);
+    expect(within(screen.getByTestId('weak-off')).getByTestId('icon-check')).toBeVisible();
     expect(screen.getByTestId('visible-forgot')).not.toBeSelected();
     await screen.rerender(view(<Listen />));
     expect(screen.getByTestId('weak-toggle')).toBeChecked();

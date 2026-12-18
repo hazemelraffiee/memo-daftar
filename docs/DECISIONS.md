@@ -474,3 +474,10 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 
 - Rate available preview journeys separately from build availability. Rate resume for compatible records and document deletion as recovery only.
 - Record static navigation discrepancies and device checks without changing product behavior.
+
+### 2026-12-18 — UI redesign step 01
+
+- Keep disabled button colours and replace the dashed outline with 38% opacity. Show selection with a leading check icon.
+- Draw the icons with the installed react-native-svg package. Mirror six directional icons in RTL and keep mistake shapes fixed.
+- Reuse the full synthetic warning inside the badge and tint it with the existing accent at 22% opacity.
+- Give the entire switch row one accessible toggle. Reserve vertical space around chips and segments for 48 dp touch targets.

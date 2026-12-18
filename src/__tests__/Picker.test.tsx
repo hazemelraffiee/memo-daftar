@@ -1,5 +1,5 @@
 import { AccessibilityInfo } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { openDatabaseSync } from 'expo-sqlite';
 import Home from '@/app/index';
 import RangePicker from '@/app/range-picker';
@@ -211,7 +211,10 @@ it('requests focus on the opening control after wheel cancellation or selection'
   for (const action of ['choice-cancel', 'choice-2']) {
     const host = { id: action };
     await fireEvent.press(screen.getByTestId('range-start-ayah'), { currentTarget: host });
-    expect(screen.getByTestId('choice-1')).toHaveTextContent(/^✓\s*1$/);
+    const choice = screen.getByTestId('choice-1');
+    expect(choice).toHaveTextContent(/^1$/);
+    expect(choice).toBeSelected();
+    expect(within(choice).getByTestId('icon-check')).toBeVisible();
     await press(action);
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(focus).toHaveBeenCalledWith(expect.objectContaining(host), 'focus');
