@@ -43,6 +43,8 @@
   "error": "Could not save. Reopen the round from Home.",
   "saved": "Saved rounds",
   "older": "Show older rounds",
+  "blockedExplain": "It was saved with a different Quran data version and cannot be opened. You can delete it to start a new round.",
+  "deleteBlocked": "Delete this round",
   "blocked": "This round needs a different data version.",
   "words": "Individual words",
   "word": "Word {{value}}",

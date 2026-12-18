@@ -12,6 +12,7 @@
     "title": "Home",
     "currentProfile": "Current profile",
     "newRound": "New round",
+    "continueContext": "{{range}} · {{total}}",
     "continueRound": "Continue round",
     "weakSpots": "Weak spots",
     "settings": "Settings",

@@ -7,6 +7,7 @@ import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { currentLanguage, numberLocale } from '@/i18n';
+import { useDeleteRound } from '@/rounds/useDeleteRound';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, radii, spacing } from '@/theme/tokens';
 import type { Passages } from './PassageProvider';
@@ -22,6 +23,9 @@ export function History({ source, passage, name }: { source: Passages; passage: 
   const { colors } = useTheme();
   const label = useRangeLabel(source.read.index);
   const [page, setPage] = useState(0);
+  // Read totals on each render, including returns from Review and local deletions.
+  const [, setRevision] = useState(0);
+  const remove = useDeleteRound(() => setRevision((value) => value + 1));
   const points = source.read.totals(passage.profileId, passage.id);
   const lastPage = Math.max(0, Math.ceil(points.length / windowSize) - 1);
   const current = Math.min(page, lastPage);
@@ -97,6 +101,11 @@ export function History({ source, passage, name }: { source: Passages; passage: 
                   <View key={point.id}>
                     <AppText>{summary}</AppText>
                     <AppText muted>{tm('blocked')}</AppText>
+                    <Button
+                      testID={`history-blocked-delete-${point.id}`}
+                      label={tm('deleteBlocked')}
+                      onPress={() => remove(source, passage.profileId, point.id)}
+                    />
                   </View>
                 );
               return (

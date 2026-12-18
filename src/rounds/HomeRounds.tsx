@@ -10,22 +10,53 @@ import { number, useRangeLabel } from '@/passages/Summary';
 import { Trend, useTrendLabel, windowSize } from '@/passages/Trend';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, radii, spacing } from '@/theme/tokens';
+import { useDeleteRound } from './useDeleteRound';
 
 type Props = { source: Passages; profileId: string };
-export function RoundEntry({ source, profileId }: Props) {
+export function RoundEntry({ source, profileId, onDeleted }: Props & { onDeleted: () => void }) {
   const { t } = useTranslation('screens');
   const { t: tm } = useTranslation('marking');
-  const active = source.store.active(profileId)?.state.round;
+  const remove = useDeleteRound(onDeleted);
+  const label = useRangeLabel(source.read.index);
+  const state = source.store.active(profileId)?.state;
+  const active = state?.round;
+  let range: string | undefined;
+  if (active && active.quranDataVersion === source.version) {
+    try {
+      const passage = source.read.passageFor(profileId, active.passageId);
+      if (passage) range = label(passage);
+    } catch {
+      // A missing address should not prevent continuing the round.
+    }
+  }
   return (
     <>
       <TestDataLabel />
       {active ? (
         active.quranDataVersion !== source.version ? (
-          <AppText>{tm('blocked')}</AppText>
+          <>
+            <AppText>{tm('blocked')}</AppText>
+            <AppText>{tm('blockedExplain')}</AppText>
+            <Button
+              testID="home-blocked-delete"
+              label={tm('deleteBlocked')}
+              onPress={() => remove(source, profileId, active.id)}
+            />
+          </>
         ) : (
-          <Link href={{ pathname: '/round/listen', params: { roundId: active.id } }} asChild>
-            <Button kind="primary" label={t('home.continueRound')} testID="home-continue" />
-          </Link>
+          <>
+            {range && state ? (
+              <AppText variant="caption" muted testID="home-continue-context">
+                {t('home.continueContext', {
+                  range,
+                  total: tm('total', { value: number(state.marks.length) }),
+                })}
+              </AppText>
+            ) : null}
+            <Link href={{ pathname: '/round/listen', params: { roundId: active.id } }} asChild>
+              <Button kind="primary" label={t('home.continueRound')} testID="home-continue" />
+            </Link>
+          </>
         )
       ) : (
         <Link href="/range-picker" asChild>

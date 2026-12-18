@@ -440,3 +440,8 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Explain the second tap with a single-word hint. Keeping a selection after marking would change how the next span starts and requires Hazem’s decision under R-26/D-10.
 - Confirm hardware Back only while listening with no sheet open. Leave and Pause use the existing exit path, including the return to History for a resumed round.
 - Limit Pause to half the header width so the title and test label have room to wrap at large text sizes.
+
+### 2026-12-18 — UX step 04
+
+- Show the original passage range and current mark count above Continue. Omit the caption if the range cannot be resolved.
+- Share Review’s confirmation and profile check. Refresh Home’s profile counts and History’s totals after deletion, preserving Review’s exit behavior.

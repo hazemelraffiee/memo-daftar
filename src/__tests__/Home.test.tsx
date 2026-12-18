@@ -1,7 +1,8 @@
 import * as provider from '@/passages/PassageProvider';
 import { version as syntheticVersion } from '../../scripts/data/synthetic.json';
 import About from '@/app/settings/about';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { recoverySource } from '../../test/recovery';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import Home from '@/app/index';
 import Onboarding from '@/app/onboarding';
@@ -251,4 +252,96 @@ it('shows a passage alert only when opening the data fails', async () => {
     await screen.rerender(view());
     expect(screen.queryByTestId('home-data-error')).toBeNull();
   }
+});
+
+describe('round recovery', () => {
+  let source: provider.Passages;
+  beforeAll(() => {
+    source = recoverySource();
+  });
+  afterAll(() => source.client.closeSync());
+
+  async function openHome(blocked = false) {
+    const { id } = profiles().add('Noor', '#111111').current!;
+    const handle = source.store.start(id, 55, 56);
+    handle.dispatch({ kind: 'tap', word: 55 });
+    handle.dispatch({ kind: 'toggle', type: 'forgot' });
+    jest
+      .spyOn(provider, 'usePassages')
+      .mockReturnValue(blocked ? { ...source, version: 'different' } : source);
+    await render(
+      <ThemeProvider>
+        <Home />
+      </ThemeProvider>,
+    );
+    return handle.state.round.id;
+  }
+
+  it.each([
+    ['en', 'From 1:55 to 2:1 · Mistakes · 1'],
+    ['ar', 'من ⁦١:٥٥⁩ إلى ⁦٢:١⁩ · الأخطاء · ١'],
+  ] as const)('shows the saved range and total in %s', async (language, caption) => {
+    setSetting('language', language);
+    initI18n();
+    await openHome();
+    expect(screen.getByTestId('home-continue-context')).toHaveTextContent(caption);
+    expect(screen.getByTestId('home-continue')).toBeVisible();
+  });
+
+  it('still offers Continue when the passage cannot be resolved', async () => {
+    jest.spyOn(source.read, 'passageFor').mockReturnValue(undefined);
+    await openHome();
+    expect(screen.queryByTestId('home-continue-context')).toBeNull();
+    expect(screen.getByTestId('home-continue')).toBeVisible();
+  });
+
+  it('keeps a blocked round on cancel and refreshes Home only after confirmed deletion', async () => {
+    const alert = jest.spyOn(Alert, 'alert');
+    const id = await openHome(true);
+    const key = `round_weak_${id}` as const;
+    setSetting(key, 'true');
+    const { marking, common, screens } = resources.en;
+    expect(screen.getByText(marking.blocked)).toBeVisible();
+    expect(screen.getByText(marking.blockedExplain)).toBeVisible();
+    expect(screen.queryByTestId('home-continue')).toBeNull();
+    const press = () => fireEvent.press(screen.getByTestId('home-blocked-delete'));
+    await press();
+    expect(alert).toHaveBeenCalledWith(marking.delete, marking.confirm, [
+      { text: common.cancel, style: 'cancel' },
+      { text: marking.delete, style: 'destructive', onPress: expect.any(Function) },
+    ]);
+    alert.mock.calls[0]![2]![0]!.onPress?.();
+    expect(source.store.load(id)).toBeDefined();
+    expect(getSetting(key)).toBe('true');
+    await press();
+    await act(() => alert.mock.calls[1]![2]![1]!.onPress!());
+    expect(source.store.load(id)).toBeUndefined();
+    expect(getSetting(key)).toBeNull();
+    expect(screen.getByTestId('home-new-round')).toBeVisible();
+    expect(screen.getByText(screens.home.empty)).toBeVisible();
+    expect(screen.queryByTestId('home-blocked-delete')).toBeNull();
+  });
+
+  it('rechecks the current profile before clearing settings or deleting', async () => {
+    const alert = jest.spyOn(Alert, 'alert');
+    const id = await openHome(true);
+    setSetting(`round_weak_${id}`, 'true');
+    await fireEvent.press(screen.getByTestId('home-blocked-delete'));
+    profiles().add('Other', '#222222');
+    alert.mock.calls[0]![2]![1]!.onPress!();
+    expect(source.store.load(id)).toBeDefined();
+    expect(getSetting(`round_weak_${id}`)).toBe('true');
+  });
+
+  it('reports a failed deletion and keeps the recovery action available', async () => {
+    const alert = jest.spyOn(Alert, 'alert');
+    await openHome(true);
+    jest.spyOn(source.store, 'delete').mockImplementation(() => {
+      throw new Error('write failed');
+    });
+    await fireEvent.press(screen.getByTestId('home-blocked-delete'));
+    alert.mock.calls[0]![2]![1]!.onPress!();
+    expect(alert).toHaveBeenLastCalledWith(resources.en.marking.error);
+    expect(screen.getByTestId('home-blocked-delete')).toBeVisible();
+  });
 });
