@@ -8,7 +8,9 @@ name: Fictional comparisons and saved links in both languages
     timeout: 60000
 - tapOn: { id: profile-name }
 - inputText: Noor
-- pressKey: Enter
+- hideKeyboard
+- scrollUntilVisible:
+    element: { id: onboarding-create }
 - tapOn: { id: onboarding-create }
 - scrollUntilVisible:
     element: { id: home-settings }

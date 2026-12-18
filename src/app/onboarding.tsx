@@ -1,19 +1,18 @@
-import { Redirect } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { BackupLink } from '@/backup/BackupLink';
+import { Icon } from '@/components/Icon';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { DeveloperPreview } from '@/components/DeveloperPreview';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Screen } from '@/components/Screen';
 import { currentLanguage } from '@/i18n';
-import { NameField } from '@/profiles/ProfileFields';
+import { NameField, ColorField } from '@/profiles/ProfileFields';
 import { useProfiles } from '@/profiles/useProfiles';
 import { getSetting, setSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radii, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 export default function OnboardingScreen() {
   const { t } = useTranslation('screens');
@@ -21,32 +20,36 @@ export default function OnboardingScreen() {
   const { colors } = useTheme();
   const { current, nextColor, apply } = useProfiles();
   const [name, setName] = useState(() => getSetting('onboarding_name') ?? '');
+  const router = useRouter();
+  const [color, setColor] = useState<string>(nextColor);
   const nameRequired = !name.trim();
   function create() {
-    apply((store) => store.add(name, nextColor, currentLanguage()));
+    apply((store) => store.add(name, color, currentLanguage()));
   }
   if (current) return <Redirect href="/" />;
   return (
-    <Screen title={t('onboarding.title')}>
-      <View
-        style={{
-          padding: spacing.xl,
-          gap: spacing.sm,
-          backgroundColor: colors.primary,
-          borderRadius: radii.lg,
-          borderStartWidth: 6,
-          borderColor: colors.accent,
-        }}
-      >
-        <AppText variant="display" weight="bold" style={{ color: colors.onPrimary }}>
+    <Screen title={tc('appName')} headerShown={false}>
+      <View style={{ alignSelf: 'flex-end', width: 200, maxWidth: '100%' }}>
+        <LanguagePicker compact beforeReload={() => setSetting('onboarding_name', name || null)} />
+      </View>
+      <View style={{ gap: spacing.xs, marginBottom: spacing.sm }}>
+        <Icon name="book" size={40} color={colors.primary} />
+        <AppText variant="display" weight="bold">
           {tc('appName')}
         </AppText>
-        <AppText style={{ color: colors.onPrimary }}>{t('onboarding.how')}</AppText>
-        <AppText style={{ color: colors.onPrimary }}>{t('onboarding.body')}</AppText>
+        <AppText muted>{t('onboarding.subtitle')}</AppText>
       </View>
-      <LanguagePicker beforeReload={() => setSetting('onboarding_name', name || null)} />
+      <View style={{ gap: spacing.xs }}>
+        <AppText accessibilityRole="header" variant="title" weight="semiBold">
+          {t('onboarding.question')}
+        </AppText>
+        <AppText muted variant="caption">
+          {t('onboarding.hint')}
+        </AppText>
+      </View>
       <NameField name={name} onChange={setName} onSubmitEditing={nameRequired ? undefined : create} />
       {nameRequired ? <AppText variant="caption">{t('onboarding.nameRequired')}</AppText> : null}
+      <ColorField color={color} onChange={setColor} />
       <Button
         testID="onboarding-create"
         label={t('onboarding.create')}
@@ -55,8 +58,21 @@ export default function OnboardingScreen() {
         accessibilityHint={nameRequired ? t('onboarding.nameRequired') : undefined}
         onPress={create}
       />
-      <BackupLink first />
-      <DeveloperPreview />
+      <View style={{ alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+          <Icon name="lock" size={16} color={colors.textMuted} />
+          <AppText muted variant="caption" style={{ flexShrink: 1 }}>
+            {t('onboarding.privacy')}
+          </AppText>
+        </View>
+        <Button
+          kind="text"
+          accessibilityRole="link"
+          testID="settings-backup"
+          label={t('onboarding.backups')}
+          onPress={() => router.push('/settings/backup')}
+        />
+      </View>
     </Screen>
   );
 }

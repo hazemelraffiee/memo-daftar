@@ -2,6 +2,7 @@
 # P0 rendering spike on a RELEASE build (EXPO_PUBLIC_SHOW_DEV=1): tap latency, highlight styles, scrolling.
 adb_ shell pm clear "$APP_ID" >/dev/null
 launch
+open_preview_settings fresh
 wait_node resource-id home-spike 120
 tap_id home-spike
 wait_node resource-id spike-list 120

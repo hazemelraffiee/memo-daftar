@@ -12,10 +12,12 @@ name: Profile isolation and Arabic onboarding
 - tapOn: { id: settings-lang-ar }
 - tapOn: { id: 'android:id/button1' }
 - extendedWaitUntil:
-    visible: 'أهلًا بك'
+    visible: 'من يحفظ؟'
     timeout: 60000
 - assertVisible: { id: profile-name, text: Mira }
 - takeScreenshot: ar-onboarding
+- scrollUntilVisible:
+    element: { id: onboarding-create }
 - tapOn: { id: onboarding-create }
 - assertVisible: { id: current-name, text: Mira }
 - runFlow:

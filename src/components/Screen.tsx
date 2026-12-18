@@ -10,19 +10,24 @@ import { spacing } from '@/theme/tokens';
 export function Screen({
   title,
   headerRight,
+  headerShown = true,
   footer,
   children,
 }: {
   footer?: ReactNode;
   title: string;
+  headerShown?: boolean;
   headerRight?: () => ReactNode;
   children: ReactNode;
 }) {
   const { colors } = useTheme();
   return (
     <>
-      <Stack.Screen options={{ title, headerRight }} />
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
+      <Stack.Screen options={{ title, headerRight, headerShown }} />
+      <SafeAreaView
+        edges={headerShown ? ['bottom'] : ['top', 'bottom']}
+        style={{ flex: 1, backgroundColor: colors.background }}
+      >
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"

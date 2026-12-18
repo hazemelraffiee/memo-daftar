@@ -27,11 +27,12 @@ shot en-onboarding
 tap_id profile-name
 adb_ shell input text Noor
 adb_ shell input keyevent 66
-tap_id onboarding-create
 wait_node resource-id current-name 30
 sleep 2
 shot en-home
 tap_id home-settings
+wait_node resource-id settings-theme-dark
+adb_ shell input swipe 500 1450 500 250 150
 wait_node resource-id settings-about 30
 sleep 1
 shot en-settings
@@ -39,6 +40,8 @@ tap_id settings-about
 sleep 2
 shot en-about
 adb_ shell input keyevent 4
+wait_node resource-id settings-about
+adb_ shell input swipe 500 250 500 1450 150
 sleep 1
 
 # Switch to Arabic → confirm → app reloads in RTL.
@@ -48,6 +51,8 @@ wait_node resource-id current-name 150
 sleep 3
 shot ar-home
 tap_id home-settings
+wait_node resource-id settings-theme-dark
+adb_ shell input swipe 500 1450 500 250 150
 wait_node resource-id settings-about 30
 sleep 1
 shot ar-settings
@@ -55,6 +60,8 @@ tap_id settings-about
 sleep 2
 shot ar-about
 adb_ shell input keyevent 4
+wait_node resource-id settings-about
+adb_ shell input swipe 500 250 500 1450 150
 sleep 1
 
 # Dark theme in Arabic, then back to English (checks the reverse direction switch).

@@ -154,3 +154,16 @@ for m in re.finditer(r"<node [^>]*>", sys.stdin.read()):
         break
 ' "$1" "$2"
 }
+
+# Open Settings on a fresh install or after a restart. The preview lives below the preferences.
+open_preview_settings() {
+  if [ "$1" = fresh ]; then
+    wait_node resource-id profile-name 120
+    tap_id profile-name
+    adb_ shell input text Noor
+    adb_ shell input keyevent 66
+  fi
+  tap_id home-settings
+  wait_node resource-id settings-lang-en
+  adb_ shell input swipe 500 1450 500 250 150
+}

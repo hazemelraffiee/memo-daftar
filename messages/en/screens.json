@@ -26,10 +26,12 @@
     "resume": "Continue"
   },
   "onboarding": {
-    "title": "Welcome",
-    "body": "Enter the name of the person memorizing. You can add more reciters on this device later.",
-    "create": "Add reciter",
-    "how": "A listener holds this phone while someone recites. The listener taps the words that were missed. Your records are stored on this device.",
+    "subtitle": "A notebook for memorization rounds",
+    "question": "Who is memorizing?",
+    "hint": "Rounds and progress are kept for this person.",
+    "create": "Start",
+    "privacy": "Saved on this phone. No account, no server.",
+    "backups": "About backups",
     "nameRequired": "Enter a name to continue."
   },
   "rangePicker": {
