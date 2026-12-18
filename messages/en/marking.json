@@ -50,6 +50,7 @@
   "earlier": "Earlier weakness · {{level}}",
   "selection": "Selection · {{range}}",
   "doneEditing": "Done editing",
+  "mistake": "mistake",
   "mistakes": "mistakes",
   "clean": "No mistakes. Well done.",
   "byType": "By type",

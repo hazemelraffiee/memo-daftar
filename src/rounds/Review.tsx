@@ -62,7 +62,7 @@ export function Review({
           >
             {number(current.total)}
           </AppText>
-          <AppText muted>{t('mistakes')}</AppText>
+          <AppText muted>{t(current.total === 1 ? 'mistake' : 'mistakes')}</AppText>
         </View>
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
           <View

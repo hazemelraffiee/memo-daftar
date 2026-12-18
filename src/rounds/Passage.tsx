@@ -188,6 +188,16 @@ export const Passage = memo(function Passage({
     () => (weak ? source.read.weakness(profileId, start, end) : undefined),
     [weak, source, profileId, start, end],
   );
+  // The docked palette shrinks the list. A restored selection can also start
+  // below the tips card before FlashList has measured the header.
+  function showSelection() {
+    const selection = session.read().selection;
+    if (!interactive || !selection || !listRef?.current) return;
+    const ayah = source.similar.origin(selection.focus);
+    if (ayah !== undefined && ayah >= start && ayah <= end) {
+      void listRef.current.scrollToIndex({ index: ayah - start, animated: false });
+    }
+  }
   const row = index.ayah(first);
   return (
     <View style={{ flex: 1 }}>
@@ -200,6 +210,8 @@ export const Passage = memo(function Passage({
       </AppText>
       <FlashList
         ref={listRef}
+        onLoad={showSelection}
+        onLayout={showSelection}
         extraData={extraData}
         data={rows}
         keyExtractor={(item) => String(item.gid)}
@@ -221,7 +233,7 @@ export const Passage = memo(function Passage({
             {interactive && start > 1 ? (
               <Button
                 kind="text"
-                icon="expand"
+                icon="up"
                 testID="reveal-previous"
                 label={t('previous')}
                 onPress={() => session.send({ kind: 'previous' })}
@@ -233,7 +245,7 @@ export const Passage = memo(function Passage({
           interactive && end < source.last.gid ? (
             <Button
               kind="text"
-              icon="expand"
+              icon="down"
               testID="reveal-next"
               label={t('next')}
               onPress={() => session.send({ kind: 'next' })}

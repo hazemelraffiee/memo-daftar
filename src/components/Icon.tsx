@@ -60,7 +60,7 @@ const shapes = {
   trend: <Path d="M3 18L9 12L13 15L21 6M14 6H21V13" />,
   book: <Path d="M12 6Q8 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q16 3 12 6V21" />,
   grid: <Path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z" />,
-  expand: <Path d="M4 10V4H10M14 4H20V10M4 14V20H10M14 20H20V14" />,
+  expand: <Path d="M5 9L12 16L19 9" />,
 };
 export type IconName = keyof typeof shapes;
 const directional = new Set<IconName>(['back', 'forward', 'chevron', 'undo', 'redo', 'play']);
