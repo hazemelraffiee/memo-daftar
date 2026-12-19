@@ -45,13 +45,16 @@ name: Passage history, edits and deletion across languages
 - tapOn: { id: type-forgot }
 - assertVisible: { id: listen-count, text: 1 mistake }
 - tapOn: { id: round-finish }
-- assertVisible: { id: review-total, text: Mistakes · 1 }
+- assertVisible: { id: review-total, text: '1' }
 - tapOn: { id: review-done }
 - tapOn: { id: home-passage-0 }
 - assertVisible: Synthetic test data · Not Quran text
 - assertVisible: { id: history-chart }
 - assertNotVisible: { id: saved-1 }
 - takeScreenshot: en-one-round
+- tapOn: { id: history-start-again }
+- assertVisible: From 1:2 to 1:2
+- back
 - back
 - tapOn: { id: home-new-round }
 - scrollUntilVisible:
@@ -83,11 +86,11 @@ name: Passage history, edits and deletion across languages
 - assertVisible: { id: saved-1 }
 - takeScreenshot: en-history
 - tapOn: { id: saved-1 }
-- assertVisible: { id: review-total, text: Mistakes · 1 }
+- assertVisible: { id: review-total, text: '1' }
 - tapOn: { id: review-edit }
 - tapOn: { id: mark-undo }
 - back
-- assertVisible: { id: review-total, text: Mistakes · 0 }
+- assertVisible: { id: review-total, text: '0' }
 - tapOn: { id: review-done }
 - assertVisible: { id: saved-1, text: '.*Mistakes · 0' }
 - tapOn: { id: saved-1 }
@@ -112,17 +115,15 @@ name: Passage history, edits and deletion across languages
 - assertVisible: { id: history-chart }
 - takeScreenshot: ar-history
 - tapOn: { id: saved-0 }
-- assertVisible: { id: review-total, text: الأخطاء · ٠ }
-- scrollUntilVisible:
-    element: { id: review-delete }
+- assertVisible: { id: review-total, text: '٠' }
+- tapOn: { id: review-more }
 - tapOn: { id: review-delete }
 - tapOn: { id: 'android:id/button1' }
 - assertNotVisible: { id: saved-1 }
 - takeScreenshot: ar-one-round
 - tapOn: { id: saved-0 }
-- assertVisible: { id: review-total, text: الأخطاء · ١ }
-- scrollUntilVisible:
-    element: { id: review-delete }
+- assertVisible: { id: review-total, text: '١' }
+- tapOn: { id: review-more }
 - tapOn: { id: review-delete }
 - tapOn: { id: 'android:id/button1' }
 - assertVisible: { id: history-empty }

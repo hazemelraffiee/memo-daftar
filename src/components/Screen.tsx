@@ -10,8 +10,10 @@ import { spacing } from '@/theme/tokens';
 export function Screen({
   title,
   headerRight,
+  footer,
   children,
 }: {
+  footer?: ReactNode;
   title: string;
   headerRight?: () => ReactNode;
   children: ReactNode;
@@ -28,6 +30,7 @@ export function Screen({
         >
           {children}
         </ScrollView>
+        {footer}
       </SafeAreaView>
     </>
   );

@@ -510,3 +510,10 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Use focusAfterLayout for panel focus and return focus to the count after the link chooser closes. React Native 0.88 deprecates setAccessibilityFocus in favour of the helper’s focus event.
 - Keep Skip for the next Continue. Reopening tips expands them for this visit and returns to the list header without repeating the hand-over prompt.
 - Keep the read-only word toggle in Review until its redesign. Listening and editing share the menu and the saved text scale.
+
+### 2026-12-18 — UI redesign step 06
+
+- Keep the existing delta wording in Review. Comparison renders similar ayahs. Scale the type bars to the largest count in the round.
+- Show the resume conflict inside the options sheet. Keep Delete available with its existing confirmation and retain read-only word access in the passage.
+- Plot eight attempts per page on a common scale, label every value and emphasize the latest visible point. Keep Home’s miniature bars.
+- Start again uses the original endpoints even after reveals. Empty history keeps its existing New round path.

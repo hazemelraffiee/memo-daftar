@@ -49,5 +49,9 @@
   "marked": "{{type}} · {{range}}",
   "earlier": "موضع ضعف سابق · {{level}}",
   "selection": "التحديد · {{range}}",
-  "doneEditing": "إنهاء التعديل"
+  "doneEditing": "إنهاء التعديل",
+  "mistakes": "الأخطاء",
+  "clean": "لا أخطاء. أحسنت.",
+  "byType": "حسب النوع",
+  "typeCount": "{{type}} · {{value}}"
 }

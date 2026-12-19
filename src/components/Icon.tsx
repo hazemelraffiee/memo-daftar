@@ -15,6 +15,8 @@ const types = {
 
 const shapes = {
   ...types,
+  down: <Path d="M12 4V20M5 13L12 20L19 13" />,
+  up: <Path d="M12 20V4M5 11L12 4L19 11" />,
   back: <Path d="M20 12H4M11 5L4 12L11 19" />,
   forward: <Path d="M4 12H20M13 5L20 12L13 19" />,
   chevron: <Path d="M9 5L16 12L9 19" />,

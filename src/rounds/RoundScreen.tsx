@@ -6,7 +6,7 @@ import { Alert, BackHandler, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import type { Ayah } from '@/domain/ranges';
-import { AppBar } from '@/components/AppBar';
+import { AppBar, headerIcon } from '@/components/AppBar';
 import { TestDataBadge } from '@/components/TestDataBadge';
 import { Sheet as Menu } from '@/components/Sheet';
 import { SwitchRow } from '@/components/SwitchRow';
@@ -182,10 +182,12 @@ function Content({ source, controller, active }: { source: Passages; controller:
                   value: number(state.marks.length),
                 })}
               </AppText>
-            ) : undefined
+            ) : (
+              title
+            )
           }
           actions={
-            marking && (
+            marking ? (
               <>
                 <View testID="mark-actions" style={{ flexDirection: 'row' }}>
                   <IconButton
@@ -213,6 +215,13 @@ function Content({ source, controller, active }: { source: Passages; controller:
                   }}
                 />
               </>
+            ) : (
+              headerIcon({
+                name: 'more',
+                testID: 'review-more',
+                accessibilityLabel: ts('listen.menu'),
+                onPress: () => setMenu(true),
+              })
             )
           }
         />
@@ -302,7 +311,14 @@ function Content({ source, controller, active }: { source: Passages; controller:
           )}
         </>
       ) : (
-        <Review source={source} session={controller} exit={exit} params={params} />
+        <Review
+          menu={menu}
+          closeMenu={() => setMenu(false)}
+          source={source}
+          session={controller}
+          exit={exit}
+          params={params}
+        />
       )}
     </SafeAreaView>
   );
