@@ -18,6 +18,7 @@ import { fonts, spacing, markTint } from '@/theme/tokens';
 import { Comparison, useAddress } from './Comparison';
 import type { Session } from './session';
 import { WordDetails } from './WordDetails';
+import { shouldAlignSelection } from './selectionScroll';
 import { slices } from './slices';
 
 interface Base {
@@ -201,7 +202,7 @@ export const Passage = memo(function Passage({
     if (!layout) return;
     const top = headerHeight.current + layout.y;
     const offset = list.getAbsoluteLastScrollOffset();
-    if (top < offset || top + layout.height > offset + list.getWindowSize().height) {
+    if (shouldAlignSelection(top, layout.height, offset, list.getWindowSize().height)) {
       list.scrollToOffset({ offset: top, animated: false });
     }
   }
