@@ -19,17 +19,23 @@ name: Weak spots across a revealed span, two profiles and both languages
 - assertVisible: { id: weak-empty }
 - back
 - tapOn: { id: home-new-round }
+- scrollUntilVisible:
+    element: { id: shortcut-surah }
 - tapOn: { id: shortcut-surah }
-- tapOn: { id: choice-1 }
+- scrollUntilVisible:
+    element: { id: unit-surah-1 }
+- tapOn: { id: unit-surah-1 }
+- scrollUntilVisible:
+    element: { id: range-start-ayah }
 - tapOn: { id: range-start-ayah }
 - tapOn: { id: choice-2 }
 - tapOn: { id: range-end-ayah }
 - tapOn: { id: choice-2 }
 - assertVisible: From 1:2 to 1:2
 - tapOn: { id: range-next }
+- assertVisible: { id: tips-list }
+- tapOn: { id: listen-handover-dismiss }
 - tapOn: { id: tips-skip }
-- assertVisible: From 1:2 to 1:2
-- tapOn: { id: handover-start }
 - assertVisible: { id: ayah-2 }
 - assertVisible: { id: type-forgot, enabled: false }
 - tapOn: { id: weak-toggle }

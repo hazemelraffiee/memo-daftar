@@ -2,15 +2,22 @@ appId: io.github.hazemelraffiee.memodaftar
 ---
 - tapOn: { id: home-new-round }
 - tapOn: { id: shortcut-juz }
-- tapOn: { id: choice-2 }
+- tapOn: { id: unit-juz-2 }
 - tapOn: { id: shortcut-hizb }
-- tapOn: { id: choice-1 }
+- tapOn: { id: unit-hizb-1 }
 - tapOn: { id: shortcut-quarter }
-- tapOn: { id: choice-2 }
+- tapOn: { id: unit-quarter-2 }
 - tapOn: { id: shortcut-page }
-- tapOn: { id: choice-1 }
+- tapOn: { id: unit-page-1 }
+- scrollUntilVisible:
+    element: { id: shortcut-surah }
 - tapOn: { id: shortcut-surah }
-- tapOn: { id: choice-1 }
+- scrollUntilVisible:
+    element: { id: unit-surah-1 }
+- tapOn: { id: unit-surah-1 }
+- scrollUntilVisible:
+    element: { id: range-advanced }
+- tapOn: { id: range-advanced }
 - tapOn: { id: range-start-surah }
 - tapOn: { id: choice-2 }
 - assertVisible: { id: range-next, enabled: false }
@@ -23,13 +30,12 @@ appId: io.github.hazemelraffiee.memodaftar
 - tapOn: { id: choice-6 }
 - assertVisible: { id: range-next, enabled: true }
 - assertVisible: '${INTERVAL}'
-- tapOn: { id: range-next }
-- tapOn: { id: tips-skip }
+# Edit the preview before committing, then leave without starting a round.
+- tapOn: { id: range-end-ayah-dec }
+- assertNotVisible: '${INTERVAL}'
+- tapOn: { id: range-end-ayah-inc }
 - assertVisible: '${INTERVAL}'
-- tapOn: { id: handover-edit }
-- assertVisible: '${INTERVAL}'
-- tapOn: { id: range-next }
-- tapOn: { id: tips-skip }
-- tapOn: { id: handover-home }
+- back
 - assertVisible: { id: home-new-round }
+- assertNotVisible: { id: home-continue }
 - assertNotVisible: { id: home-passage-0 }

@@ -495,3 +495,10 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Keep the reciter sheet available for one reciter. Include the current reciter with a check and selected state.
 - Give history and Start again separate touch and accessibility targets. Use the latest completed round’s local start date and mistake count.
 - Use a Home-only card tinted with the existing primary colour. Show the same short caption whenever there is no open round, with the first-run ID only before any rounds.
+
+### 2026-12-18 — UI redesign step 04
+
+- Tips and Handover screens removed; R-20 amended (Hazem, 2026-12-18); supersedes the [P3 decision](#2026-12-16--p3-synthetic-passage-preview).
+- Keep page one as the default. Filter surah and page numbers by prefix in Arabic-Indic or Latin digits. Keep the advanced controls in place while changing surahs.
+- Offer Continue only for an open round. The existing lifecycle has no combined end-and-start operation. Recheck the reciter, data version and open round before navigation.
+- Show the hand-over prompt only on fresh starts. Use the original passage for tips and remember Skip by round in memory until the app restarts.

@@ -14,6 +14,7 @@ import { setSetting } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTapTarget, radii, spacing } from '@/theme/tokens';
 import { SimilarSheet, type Sheet } from './SimilarSheet';
+import { StartCards } from './StartCards';
 import { Controls } from './Controls';
 import { useListenerClock } from './lifecycle';
 import { Passage } from './Passage';
@@ -51,7 +52,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
   const state = useSyncExternalStore(controller.subscribe, controller.read);
   const { round, editing } = state;
   const listening = active && !editing;
-  const { historyId } = useLocalSearchParams<{ historyId?: string }>();
+  const { historyId, fresh } = useLocalSearchParams<{ historyId?: string; fresh?: string }>();
   const fromHistory = historyId === round.passageId;
   const params = fromHistory ? { roundId: round.id, historyId } : { roundId: round.id };
   const weakKey = `round_weak_${round.id}` as const;
@@ -183,6 +184,7 @@ function Content({ source, controller, active }: { source: Passages; controller:
               style={{ flex: 1 }}
               onTouchStart={sheet ? close : undefined}
             >
+              {listening ? <StartCards source={source} round={round} fresh={fresh === '1'} /> : null}
               <Passage
                 source={source}
                 session={controller}

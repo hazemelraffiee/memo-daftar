@@ -17,17 +17,23 @@ name: Passage history, edits and deletion across languages
 - back
 - assertNotVisible: { id: home-passage-0 }
 - tapOn: { id: home-new-round }
+- scrollUntilVisible:
+    element: { id: shortcut-surah }
 - tapOn: { id: shortcut-surah }
-- tapOn: { id: choice-1 }
+- scrollUntilVisible:
+    element: { id: unit-surah-1 }
+- tapOn: { id: unit-surah-1 }
+- scrollUntilVisible:
+    element: { id: range-start-ayah }
 - tapOn: { id: range-start-ayah }
 - tapOn: { id: choice-2 }
 - tapOn: { id: range-end-ayah }
 - tapOn: { id: choice-2 }
 - assertVisible: From 1:2 to 1:2
 - tapOn: { id: range-next }
+- assertVisible: { id: tips-list }
+- tapOn: { id: listen-handover-dismiss }
 - tapOn: { id: tips-skip }
-- assertVisible: From 1:2 to 1:2
-- tapOn: { id: handover-start }
 - assertVisible: { id: ayah-2 }
 - assertVisible: { id: type-forgot, enabled: false }
 - tapOn: { id: weak-toggle }
@@ -51,9 +57,9 @@ name: Passage history, edits and deletion across languages
 - tapOn: { id: 'recent-.*' }
 - assertVisible: From 1:2 to 1:2
 - tapOn: { id: range-next }
+- assertVisible: { id: tips-list }
+- tapOn: { id: listen-handover-dismiss }
 - tapOn: { id: tips-skip }
-- assertVisible: From 1:2 to 1:2
-- tapOn: { id: handover-start }
 - tapOn: { id: round-finish }
 - assertVisible: { id: review-comparison, text: 1 fewer than last time }
 - tapOn: { id: review-done }

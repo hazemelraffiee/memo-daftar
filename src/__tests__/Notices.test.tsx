@@ -1,9 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import History from '@/app/passage/[passageId]';
 import RangePicker from '@/app/range-picker';
-import Handover from '@/app/round/handover';
 import Review from '@/app/round/review';
-import Tips from '@/app/round/tips';
 import WeakSpots from '@/app/weak-spots';
 import { initI18n, resources } from '@/i18n';
 import { setSetting } from '@/settings/store';
@@ -34,7 +32,7 @@ beforeEach(() => {
 });
 
 const { notice } = resources.en.screens;
-it.each([RangePicker, WeakSpots, History, Handover, Tips, Review])(
+it.each([RangePicker, WeakSpots, History, Review])(
   '%p distinguishes loading, failure and intentionally absent data',
   async (Route) => {
     const source = mockPassages.mockReturnValue('loading');

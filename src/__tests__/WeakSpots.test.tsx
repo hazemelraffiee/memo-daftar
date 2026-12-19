@@ -79,9 +79,9 @@ it('uses the selected path as the header and only offers practice on the leaf', 
 });
 
 it.each([
-  ['1', [53], '/round/tips'],
-  ['1', [], '/round/handover'],
-  ['0', [53], '/round/handover'],
+  ['1', [53], '/range-picker'],
+  ['1', [], '/range-picker'],
+  ['0', [53], '/range-picker'],
 ] as const)('uses tips setting %s and matches %j to open %s', async (enabled, matches, pathname) => {
   finish();
   mockParams.path = '1.1.6';
@@ -92,20 +92,23 @@ it.each([
   // Page 6 spans 51–60. Surah 1 ends at 55, and only 53–54 were covered.
   expect(range).toHaveBeenCalledWith(51, 55);
   await fireEvent.press(screen.getByTestId('weak-practise'));
-  if (enabled === '1') expect(tips).toHaveBeenCalledWith(51, 55);
+  expect(tips).not.toHaveBeenCalled();
   expect(mockPush).toHaveBeenCalledWith({
     pathname,
     params: { profileId, version: source.version, startAyah: '51', endAyah: '55' },
   });
 });
 
-it('explains why practice is disabled during an active round', async () => {
+it('leaves practice available for the picker to resolve an active round', async () => {
   finish();
   source.store.start(profileId, 1, 2);
   mockParams.path = '1.1.6';
   await render(map());
-  expect(screen.getByTestId('weak-practise')).toBeDisabled();
-  expect(screen.getByText(resources.en.marking.conflict)).toBeVisible();
+  await fireEvent.press(screen.getByTestId('weak-practise'));
+  expect(mockPush).toHaveBeenCalledWith({
+    pathname: '/range-picker',
+    params: { profileId, version: source.version, startAyah: '51', endAyah: '55' },
+  });
 });
 
 it('keeps the heatmap when range resolution fails and skips empty tiles', async () => {
