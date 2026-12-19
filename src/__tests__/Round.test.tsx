@@ -106,6 +106,7 @@ afterEach(() => {
   jest.useRealTimers();
 });
 const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+const closeMenu = () => fireEvent(screen.getByTestId('listen-menu-modal'), 'requestClose');
 const view = (node: React.ReactNode) => <ThemeProvider>{node}</ThemeProvider>;
 it('keeps internal spaces, UTF-8 bytes, prefix, gaps and suffix', () => {
   expect(slices(client, source.read.index.ayah(1))).toEqual([
@@ -130,10 +131,13 @@ it.each(['light', 'dark'] as const)(
     await press('listen-handover-dismiss');
     expect(screen.queryByTestId('listen-handover-card')).toBeNull();
     expect(screen.getByTestId('mark-undo')).toBeDisabled();
-    expect(screen.getByTestId('mark-undo')).toHaveStyle({ backgroundColor: colors.surface, opacity: 0.38 });
+    expect(screen.getByTestId('mark-undo')).toHaveStyle({ width: 48, height: 48, opacity: 0.38 });
+    await press('word-3');
     for (const id of MISTAKE_TYPE_IDS) {
-      expect(screen.getByText(MISTAKE_TYPES[id].glyph)).toHaveStyle({ color: colors.markInk[id] });
+      expect(screen.getByTestId(`icon-type-${id}`).children[0]).toHaveProp('stroke', colors.markInk[id]);
     }
+    await press('mark-clear');
+    expect(screen.queryByTestId('mark-panel')).toBeNull();
     for (const id of ['forgot', 'tajweed'] as const) {
       await press('word-3');
       await press('type-' + id);
@@ -142,7 +146,7 @@ it.each(['light', 'dark'] as const)(
     expect(screen.getByTestId('word-3')).toHaveStyle({ backgroundColor: fill, color: colors.text });
     for (const id of ['forgot', 'tajweed'] as const) {
       const glyphs = screen.getAllByText(MISTAKE_TYPES[id].glyph);
-      expect(glyphs).toHaveLength(2);
+      expect(glyphs).toHaveLength(1);
       for (const glyph of glyphs) expect(glyph).toHaveStyle({ color: colors.markInk[id] });
     }
     await press('word-3');
@@ -150,7 +154,7 @@ it.each(['light', 'dark'] as const)(
       backgroundColor: colors.selection,
       color: colors.primary,
     });
-    expect(screen.getByTestId('type-tajweed')).toHaveTextContent(/^✓/);
+    expect(within(screen.getByTestId('type-tajweed')).getByTestId('icon-check')).toBeVisible();
     expect(screen.getByTestId('type-tajweed')).toHaveStyle({
       backgroundColor: fill,
       borderColor: colors.markInk.tajweed,
@@ -173,10 +177,13 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   });
   await screen.rerender(view(<Listen />));
   expect(screen.queryByTestId('listen-handover-card')).toBeNull();
-  expect(screen.getByTestId('type-forgot')).toBeDisabled();
+  expect(screen.queryByTestId('type-forgot')).toBeNull();
   await press('reveal-previous');
   await press('reveal-next');
+  expect(source.store.load(roundId)!.state.round).toMatchObject({ revealedStartAyah: 1, revealedEndAyah: 3 });
+  await press('listen-more');
   await press('weak-toggle');
+  await closeMenu();
   await press('word-5');
   await press('word-2');
   await press('type-forgot');
@@ -188,7 +195,9 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   expect(screen.getByTestId('home-continue')).toBeOnTheScreen();
   expect(screen.getByTestId('home-new-round')).toBeEnabled();
   await screen.rerender(view(<Listen />));
+  await press('listen-more');
   expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
+  await closeMenu();
   await press('remove-forgot-2-5');
   expect(read().marks).toHaveLength(0);
   await press('mark-undo');
@@ -292,14 +301,16 @@ it('keeps hidden marks removable and honors weak defaults and Arabic labels', as
   const handle = source.store.start(profileId, 1, 1);
   mockParams = { roundId: handle.state.round.id };
   await render(view(<Listen />));
+  await press('listen-more');
   expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
   await press('weak-toggle');
+  await closeMenu();
   expect(screen.getByTestId('word-1')).toHaveStyle({ backgroundColor: '#F2B7054D' });
   expect(screen.getByText(/الكلمة ١.*موضع ضعف سابق/)).toBeVisible();
   expect(screen.queryByTestId('type-forgot')).toBeNull();
   await press('word-1');
   await press('type-skipped');
-  expect(screen.getByTestId('mark-status')).toHaveTextContent('الأخطاء · ١');
+  expect(screen.getByTestId('listen-count')).toHaveTextContent('١ خطأ');
   await press('word-1');
   await press('type-skipped');
   expect(screen.getByTestId('mark-undo')).toBeEnabled();
@@ -395,21 +406,23 @@ it.each(['ar', 'en'] as const)(
     const roundId = source.store.start(profileId, 1, 1).state.round.id;
     mockParams = { roundId };
     await render(view(<Listen />));
-    expect(screen.getAllByRole('switch')).toHaveLength(1);
+    await press('listen-more');
+    expect(screen.getAllByRole('switch')).toHaveLength(2);
     const toggle = screen.getByRole('switch', { name: marking.weak });
     expect(toggle).toBeChecked();
-    expect(toggle).toHaveStyle({ minHeight: 48 });
+    expect(toggle).toHaveStyle({ minHeight: 56 });
     await fireEvent.press(toggle);
     expect(toggle).not.toBeChecked();
+    await closeMenu();
+    await press('word-1');
     for (const type of MISTAKE_TYPE_IDS) {
       const button = screen.getByRole('button', { name: marking.mistakeTypes[type] });
-      expect(button).toBeDisabled();
-      expect(button).toHaveStyle({ minHeight: 48, minWidth: 48 });
+      expect(button).toBeEnabled();
+      expect(button).toHaveStyle({ minHeight: 56, minWidth: 48 });
     }
-    await press('word-1');
     expect(screen.getByTestId('word-1')).toBeSelected();
     await press('word-1');
-    expect(screen.getByTestId('type-forgot')).toBeDisabled();
+    expect(screen.queryByTestId('type-forgot')).toBeNull();
     for (const type of ['forgot', 'tajweed']) {
       await press('word-1');
       await press(`type-${type}`);
@@ -775,9 +788,13 @@ it.each([
       lineHeight: comparison * 2,
     });
     expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: size, lineHeight: size * 2 });
-    expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
+    await press('word-19');
     expect(screen.queryByTestId('type-forgot')).toBeNull();
+    await press('mark-clear');
+    await press('listen-more');
+    expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
     await press('weak-toggle');
+    await closeMenu();
     await screen.rerender(view(<Settings />));
     expect(screen.getByTestId('size-value')).toHaveTextContent(label);
     expect(screen.getByTestId('weak-switch')).not.toBeChecked();
@@ -787,7 +804,9 @@ it.each([
     );
     expect(screen.getByTestId('visible-forgot')).not.toBeChecked();
     await screen.rerender(view(<Listen />));
+    await press('listen-more');
     expect(screen.getByTestId('weak-toggle')).toBeChecked();
+    await closeMenu();
     await press('round-finish');
     await screen.rerender(view(<Review />));
     expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: size });
@@ -800,7 +819,9 @@ it.each(['[', JSON.stringify(MISTAKE_TYPE_IDS)])(
     setSetting('hidden_types', stored);
     mockParams = { roundId: source.store.start(profileId, 1, 1).state.round.id };
     await render(view(<Listen />));
+    await press('word-1');
     for (const id of MISTAKE_TYPE_IDS) expect(screen.getByTestId(`type-${id}`)).toBeOnTheScreen();
+    await press('mark-clear');
     await screen.rerender(view(<Settings />));
     for (const id of MISTAKE_TYPE_IDS.slice(1)) await press(`visible-${id}`);
     expect(screen.getByTestId('visible-forgot')).toBeDisabled();
@@ -822,7 +843,11 @@ it.each(['en', 'ar'] as const)(
     mockParams = { roundId: handle.state.round.id };
     await render(view(<Listen />));
     expect(screen.queryByTestId('individual-1')).toBeNull();
+    await press('listen-more');
+    expect(screen.getByTestId('individual-toggle')).not.toBeChecked();
     await press('individual-toggle');
+    expect(screen.getByTestId('individual-toggle')).toBeChecked();
+    await closeMenu();
     const word = () => screen.getByTestId('individual-1');
     expect(word()).toHaveStyle({ minHeight: 48, minWidth: 48 });
     expect(word()).toHaveAccessibleName(ar ? /α β.*١/ : /α β.*1/);
@@ -856,7 +881,9 @@ it('dismisses the sheet on non-touch activation and leaves marking controls oper
   await render(view(<Listen />));
   await press('word-17');
   await press('marker-9');
+  await press('listen-more');
   await press('weak-toggle');
+  await closeMenu();
   expect(screen.queryByTestId('similar-close')).toBeNull();
   await press('marker-9');
   await press('type-forgot');
@@ -878,14 +905,13 @@ function mockHardwareBack() {
     });
 }
 
-it('dismisses the sheet first and confirms only hardware Back while listening', async () => {
+it('dismisses the sheet first and confirms the arrow and hardware Back while listening', async () => {
   const back = mockHardwareBack();
   const alert = jest.spyOn(Alert, 'alert');
   mockParams = { roundId: source.store.start(profileId, 9, 9).state.round.id };
   await render(view(<Listen />));
   const exit = screen.getByTestId('round-exit');
-  expect(exit).toHaveAccessibleName('Pause · Home');
-  expect(exit).toHaveProp('accessibilityHint', resources.en.marking.pauseHint);
+  expect(exit).toHaveAccessibleName(resources.en.marking.leaveTitle);
   await press('marker-9');
   await back();
   expect(screen.queryByTestId('similar-close')).toBeNull();
@@ -902,8 +928,12 @@ it('dismisses the sheet first and confirms only hardware Back while listening', 
   });
   expect(mockHome).toHaveBeenCalledWith('/');
   await press('round-exit');
+  expect(mockHome).toHaveBeenCalledTimes(1);
+  expect(alert).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    alert.mock.calls[1]![2]![1]!.onPress!();
+  });
   expect(mockHome).toHaveBeenCalledTimes(2);
-  expect(alert).toHaveBeenCalledTimes(1);
 });
 
 it('keeps review and edit labels and handles Back without a prompt', async () => {
@@ -915,12 +945,15 @@ it('keeps review and edit labels and handles Back without a prompt', async () =>
   await render(view(<Review />));
   expect(screen.getByTestId('round-exit')).toHaveAccessibleName('Home');
   await press('review-edit');
-  expect(screen.getByTestId('round-exit')).toHaveAccessibleName('Done');
+  expect(screen.getByTestId('round-exit')).toHaveAccessibleName('Done editing');
+  expect(screen.getByTestId('round-finish')).toHaveAccessibleName('Done editing');
   await back();
   expect(mockHome).not.toHaveBeenCalled();
   expect(screen.getByTestId('review-edit')).toBeVisible();
   await back();
   expect(mockHome).toHaveBeenCalledWith('/');
+  await press('round-exit');
+  expect(mockHome).toHaveBeenCalledTimes(2);
   expect(alert).not.toHaveBeenCalled();
 });
 
@@ -933,7 +966,8 @@ it.each(['en', 'ar'] as const)(
     mockParams = { roundId: source.store.start(profileId, 1, 1).state.round.id };
     await render(view(<Listen />));
     const actions = within(screen.getByTestId('mark-actions'));
-    for (const id of ['mark-undo', 'mark-redo']) expect(actions.getByTestId(id)).toHaveStyle({ flex: 1 });
+    for (const id of ['mark-undo', 'mark-redo'])
+      expect(actions.getByTestId(id)).toHaveStyle({ width: 48, height: 48 });
     expect(actions.queryByTestId('round-finish')).toBeNull();
     expect(within(screen.getByTestId('mark-finish-row')).getByTestId('round-finish')).toBeVisible();
     expect(screen.queryByText(rangeHint)).toBeNull();
@@ -944,3 +978,44 @@ it.each(['en', 'ar'] as const)(
     expect(screen.queryByText(rangeHint)).toBeNull();
   },
 );
+
+it('docks the palette only for a selection and tracks add, undo, redo and removal in the bar', async () => {
+  mockParams = { roundId: source.store.start(profileId, 1, 2).state.round.id };
+  await render(view(<Listen />));
+  const count = () => screen.getByTestId('listen-count');
+  expect(screen.getByText('1:1–1:2')).toBeVisible();
+  expect(count()).toHaveTextContent('0 mistakes');
+  expect(screen.queryByTestId('mark-panel')).toBeNull();
+  expect(screen.getByTestId('mark-redo')).toBeDisabled();
+  await press('word-1');
+  expect(screen.getByTestId('mark-panel')).toBeVisible();
+  expect(screen.queryByTestId('round-finish')).toBeNull();
+  await press('type-forgot');
+  expect(count()).toHaveTextContent('1 mistake');
+  expect(screen.queryByTestId('mark-panel')).toBeNull();
+  await press('mark-undo');
+  expect(count()).toHaveTextContent('0 mistakes');
+  await press('mark-redo');
+  expect(count()).toHaveTextContent('1 mistake');
+  await press('word-1');
+  await press('remove-forgot-1-1');
+  expect(count()).toHaveTextContent('0 mistakes');
+  await press('listen-more');
+  expect(screen.queryByTestId('listen-tips')).toBeNull();
+});
+
+it('reopens skipped tips without repeating handover and applies the saved scale immediately', async () => {
+  mockParams = { roundId: source.store.start(profileId, 10, 10).state.round.id, fresh: '1' };
+  await render(view(<Listen />));
+  await press('listen-handover-dismiss');
+  await press('tips-skip');
+  await press('listen-more');
+  await press('size-larger');
+  await press('listen-tips');
+  expect(screen.queryByTestId('listen-menu')).toBeNull();
+  expect(screen.queryByTestId('handover-body')).toBeNull();
+  expect(screen.getByTestId('compared-11')).toHaveStyle({ fontSize: 28 });
+  expect(screen.getByTestId('ayah-10')).toHaveStyle({ fontSize: 35 });
+  await screen.rerender(view(<Settings />));
+  expect(screen.getByTestId('size-value')).toHaveTextContent('125%');
+});

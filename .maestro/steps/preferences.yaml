@@ -40,9 +40,13 @@ appId: io.github.hazemelraffiee.memodaftar
           direction: DOWN
           duration: 600
 - tapOn: { id: tips-skip }
+- tapOn: { id: listen-more }
 - assertVisible: { id: weak-toggle, checked: false }
+- back
+- tapOn: { id: ayah-3, point: '95%,25%' }
 - assertVisible: { id: type-wrong_word }
 - assertNotVisible: { id: type-forgot }
+- tapOn: { id: mark-clear }
 - assertVisible: { id: ayah-3 }
 - takeScreenshot: ${LANG_ID}-scaled-listener
 - tapOn: { id: round-finish }

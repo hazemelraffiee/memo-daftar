@@ -13,11 +13,13 @@ export function headerIcon(props: IconButtonProps) {
 
 interface Props {
   title: string;
-  subtitle?: string;
+  subtitle?: string | React.ReactElement;
+  backTestID?: string;
+  backLabel?: string;
   onBack?: () => void;
   actions?: ReactNode;
 }
-export function AppBar({ title, subtitle, onBack, actions }: Props) {
+export function AppBar({ title, subtitle, onBack, actions, backTestID, backLabel }: Props) {
   const { colors } = useTheme();
   const { t } = useTranslation('common');
   const { top } = useSafeAreaInsets();
@@ -32,15 +34,24 @@ export function AppBar({ title, subtitle, onBack, actions }: Props) {
         backgroundColor: colors.background,
       }}
     >
-      {onBack && <IconButton name="back" onPress={onBack} accessibilityLabel={t('back')} />}
+      {onBack && (
+        <IconButton
+          testID={backTestID}
+          name="back"
+          onPress={onBack}
+          accessibilityLabel={backLabel ?? t('back')}
+        />
+      )}
       <View style={{ flex: 1, paddingHorizontal: spacing.sm }}>
         <AppText accessibilityRole="header" weight="semiBold" variant="title">
           {title}
         </AppText>
-        {subtitle && (
+        {typeof subtitle === 'string' ? (
           <AppText variant="caption" muted>
             {subtitle}
           </AppText>
+        ) : (
+          subtitle
         )}
       </View>
       {actions}

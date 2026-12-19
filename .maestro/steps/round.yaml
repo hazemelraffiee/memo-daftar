@@ -24,15 +24,17 @@ appId: io.github.hazemelraffiee.memodaftar
 - tapOn: { id: listen-handover-dismiss }
 - tapOn: { id: tips-skip }
 - assertVisible: { id: ayah-2 }
-- assertVisible: { id: type-forgot, text: '${TYPE}', enabled: false }
-- assertVisible: { id: weak-toggle, checked: true }
+- assertNotVisible: { id: type-forgot }
 - takeScreenshot: ${LANG_ID}-listener
+- tapOn: { id: listen-more }
+- assertVisible: { id: weak-toggle, checked: true }
 - tapOn: { id: weak-toggle }
+- back
 # Nested word spans share one Android text node. See TESTING for the device geometry.
 - tapOn: { id: ayah-2, point: '95%,25%' }
-- assertVisible: { id: type-forgot, enabled: true }
+- assertVisible: { id: type-forgot, text: '${TYPE}', enabled: true }
 - tapOn: { id: type-forgot }
-- assertVisible: { id: mark-status, text: '${ONE}' }
+- assertVisible: { id: listen-count, text: '${COUNT}' }
 - tapOn: { id: ayah-2, point: '95%,25%' }
 - assertVisible: { id: remove-forgot-14-14 }
 - stopApp
@@ -42,15 +44,17 @@ appId: io.github.hazemelraffiee.memodaftar
     timeout: 60000
 - assertVisible: { id: home-new-round }
 - tapOn: { id: home-continue }
+- tapOn: { id: listen-more }
 - assertVisible: { id: weak-toggle, checked: false }
+- back
 - assertVisible: { id: remove-forgot-14-14 }
 - takeScreenshot: ${LANG_ID}-restored
 - tapOn: { id: remove-forgot-14-14 }
 - assertVisible: { id: mark-undo, enabled: true }
 - tapOn: { id: mark-undo }
-- assertVisible: { id: mark-status, text: '${ONE}' }
+- assertVisible: { id: listen-count, text: '${COUNT}' }
 - tapOn: { id: mark-redo }
-- assertNotVisible: { id: mark-status, text: '${ONE}' }
+- assertNotVisible: { id: listen-count, text: '${COUNT}' }
 - tapOn: { id: mark-undo }
 - tapOn: { id: round-finish }
 - assertVisible: { id: review-total, text: '${ONE}' }

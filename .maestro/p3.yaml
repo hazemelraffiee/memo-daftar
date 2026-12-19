@@ -27,6 +27,7 @@ name: Synthetic listening in English and Arabic
     env:
       LANG_ID: en
       NOTICE: Synthetic test data · Not Quran text
+      COUNT: 1 mistake
       ONE: Mistakes · 1
       TYPE: Forgot
 - assertVisible: { id: review-comparison, text: First round for this passage }
@@ -37,7 +38,7 @@ name: Synthetic listening in English and Arabic
 - tapOn: { id: ayah-3, point: '95%,25%' }
 - assertVisible: { id: mark-status, text: Words selected · 14 }
 - tapOn: { id: type-skipped }
-- assertVisible: { id: mark-status, text: Mistakes · 2 }
+- assertVisible: { id: listen-count, text: 2 mistakes }
 - takeScreenshot: en-span
 - tapOn: { id: round-finish }
 - assertVisible: { id: review-total, text: Mistakes · 2 }
@@ -58,6 +59,7 @@ name: Synthetic listening in English and Arabic
     env:
       LANG_ID: ar
       NOTICE: بيانات اختبار مصطنعة وليست نصًّا قرآنيًّا
+      COUNT: ١ خطأ
       ONE: الأخطاء · ١
       TYPE: نسيان
 - assertVisible: { id: review-comparison, text: أقل من المرة السابقة بـ ١ }

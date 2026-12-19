@@ -4,32 +4,44 @@ import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
-import type { Round } from '@/domain/round';
 import type { Passages } from '@/passages/PassageProvider';
 import { number } from '@/passages/Summary';
-import { tipsEnabled } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
 import { Notes } from './Comparison';
 
-// Keep Skip across Pause → Continue without writing a preference.
+// Keep Skip across Leave → Continue without writing a preference.
 const skipped = new Set<string>();
 
-export function StartCards({ source, round, fresh }: { source: Passages; round: Round; fresh: boolean }) {
+export function StartCards({
+  source,
+  id,
+  fresh,
+  tips,
+  reopen,
+  scale,
+}: {
+  source: Passages;
+  id: string;
+  fresh: boolean;
+  tips: number[];
+  reopen: number;
+  scale: number;
+}) {
   const { t } = useTranslation('screens');
   const { height } = useWindowDimensions();
   const { colors } = useTheme();
   const [prompt, setPrompt] = useState(fresh);
-  const [expanded, setExpanded] = useState(true);
-  const [items, setItems] = useState(() => {
-    if (!tipsEnabled() || skipped.has(round.id)) return [];
-    const passage = source.read.passageFor(round.profileId, round.passageId);
-    return passage ? source.similar.tips(passage.startAyah, passage.endAyah) : [];
-  });
+  const [collapsed, setCollapsed] = useState<number>();
+  const [hidden, setHidden] = useState(() => (skipped.has(id) ? 0 : undefined));
+  const expanded = collapsed !== reopen;
+  const items = hidden === reopen ? [] : tips;
   if (!prompt && !items.length) return null;
   return (
     <View style={styles.container}>
       <FlatList
+        key={reopen}
+        nestedScrollEnabled
         style={{ maxHeight: height * 0.3, flexGrow: 0 }}
         testID={items.length ? 'tips-list' : undefined}
         data={expanded ? items : []}
@@ -63,15 +75,15 @@ export function StartCards({ source, round, fresh }: { source: Passages; round: 
                   icon={expanded ? 'minus' : 'plus'}
                   label={t('tips.title', { value: number(items.length) })}
                   accessibilityState={{ expanded }}
-                  onPress={() => setExpanded(!expanded)}
+                  onPress={() => setCollapsed(expanded ? reopen : undefined)}
                 />
                 <IconButton
                   name="close"
                   testID="tips-skip"
                   accessibilityLabel={t('tips.skip')}
                   onPress={() => {
-                    skipped.add(round.id);
-                    setItems([]);
+                    skipped.add(id);
+                    setHidden(reopen);
                   }}
                 />
               </View>
@@ -80,7 +92,7 @@ export function StartCards({ source, round, fresh }: { source: Passages; round: 
         }
         renderItem={({ item }) => (
           <View style={{ backgroundColor: colors.surface, padding: spacing.md }}>
-            <Notes source={source} ayah={item} closest />
+            <Notes key={scale} source={source} ayah={item} closest />
           </View>
         )}
       />
@@ -89,7 +101,7 @@ export function StartCards({ source, round, fresh }: { source: Passages; round: 
 }
 
 const styles = StyleSheet.create({
-  container: { maxHeight: '55%', marginHorizontal: spacing.md },
+  container: { marginHorizontal: spacing.md },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -35,13 +35,15 @@ name: Passage history, edits and deletion across languages
 - tapOn: { id: listen-handover-dismiss }
 - tapOn: { id: tips-skip }
 - assertVisible: { id: ayah-2 }
-- assertVisible: { id: type-forgot, enabled: false }
+- assertNotVisible: { id: type-forgot }
+- tapOn: { id: listen-more }
 - tapOn: { id: weak-toggle }
+- back
 - takeScreenshot: en-history-listener
 - tapOn: { id: ayah-2, point: '95%,25%' }
 - assertVisible: { id: type-forgot, enabled: true }
 - tapOn: { id: type-forgot }
-- assertVisible: { id: mark-status, text: Mistakes · 1 }
+- assertVisible: { id: listen-count, text: 1 mistake }
 - tapOn: { id: round-finish }
 - assertVisible: { id: review-total, text: Mistakes · 1 }
 - tapOn: { id: review-done }

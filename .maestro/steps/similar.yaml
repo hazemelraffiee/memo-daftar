@@ -46,10 +46,21 @@ appId: io.github.hazemelraffiee.memodaftar
 - back
 - assertNotVisible: { id: similar-close }
 - tapOn: { id: marker-3 }
+- tapOn: { id: listen-more }
 - tapOn: { id: weak-toggle }
 - assertVisible: { id: weak-toggle, checked: false }
+- back
 - assertNotVisible: { id: similar-close }
 - tapOn: { id: ayah-3, point: '95%,25%' }
+- repeat:
+    times: 4
+    while:
+      notVisible: { id: type-mutashabih }
+    commands:
+      - swipe:
+          from: { id: mark-panel }
+          direction: UP
+          duration: 500
 - tapOn: { id: marker-3 }
 - assertVisible: { id: similar-close }
 # A type tap must still mark the selected word while the note is open.
@@ -57,13 +68,22 @@ appId: io.github.hazemelraffiee.memodaftar
 - assertVisible: { id: link-4 }
 - takeScreenshot: ${LANG_ID}-chooser
 - tapOn: { id: similar-close }
-- assertVisible: { id: mark-status, text: '${ONE}' }
+- assertVisible: { id: listen-count, text: '${COUNT}' }
 - tapOn: { id: mark-undo }
 - tapOn: { id: ayah-3, point: '95%,25%' }
+- repeat:
+    times: 4
+    while:
+      notVisible: { id: type-mutashabih }
+    commands:
+      - swipe:
+          from: { id: mark-panel }
+          direction: UP
+          duration: 500
 - tapOn: { id: type-mutashabih }
 - tapOn: { id: link-4 }
 - tapOn: { id: mark-undo }
-- assertNotVisible: { id: mark-status, text: '${ONE}' }
+- assertNotVisible: { id: listen-count, text: '${COUNT}' }
 - tapOn: { id: mark-redo }
 - tapOn: { id: round-finish }
 - assertVisible: { id: review-total, text: '${ONE}' }
@@ -138,12 +158,21 @@ appId: io.github.hazemelraffiee.memodaftar
 - assertVisible: '${SINGLE}'
 - tapOn: { id: similar-close }
 - tapOn: { id: ayah-1512, point: '95%,25%' }
+- repeat:
+    times: 4
+    while:
+      notVisible: { id: type-mutashabih }
+    commands:
+      - swipe:
+          from: { id: mark-panel }
+          direction: UP
+          duration: 500
 - tapOn: { id: type-mutashabih }
 - assertVisible: '${MISSING}'
 - assertNotVisible: { id: 'link-.*' }
 - takeScreenshot: ${LANG_ID}-no-target
 - back
-- assertVisible: { id: mark-status, text: '${ONE}' }
+- assertVisible: { id: listen-count, text: '${COUNT}' }
 - tapOn: { id: round-finish }
 - assertVisible: { id: review-total, text: '${ONE}' }
 - tapOn: { id: review-done }

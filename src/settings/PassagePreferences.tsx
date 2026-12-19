@@ -24,7 +24,7 @@ function useSaveSetting() {
     }
   };
 }
-export function PassageSize() {
+export function PassageSize({ onChange }: { onChange?: (scale: number) => void }) {
   const { t } = useTranslation('settings');
   const [scale, setScale] = useState(passageScale);
   const save = useSaveSetting();
@@ -50,7 +50,12 @@ export function PassageSize() {
               testID={`size-${action}`}
               accessibilityLabel={t(action)}
               disabled={next === scale}
-              onPress={() => save('quran_font_scale', String(next), () => setScale(next))}
+              onPress={() =>
+                save('quran_font_scale', String(next), () => {
+                  setScale(next);
+                  onChange?.(next);
+                })
+              }
             />
           );
         })}

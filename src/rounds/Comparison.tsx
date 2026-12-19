@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { AppText } from '@/components/AppText';
@@ -10,10 +10,13 @@ import { fonts, radii, spacing } from '@/theme/tokens';
 
 export function useAddress(source: Passages) {
   const { t } = useTranslation('screens');
-  return (gid: number) => {
-    const row = source.read.index.ayah(gid);
-    return t('rangePicker.address', { surah: number(row.surah), ayah: number(row.number) });
-  };
+  return useCallback(
+    (gid: number) => {
+      const row = source.read.index.ayah(gid);
+      return t('rangePicker.address', { surah: number(row.surah), ayah: number(row.number) });
+    },
+    [source, t],
+  );
 }
 
 type Props = { source: Passages; ayah: number };
