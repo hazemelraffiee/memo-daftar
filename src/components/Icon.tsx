@@ -3,14 +3,27 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import type { MistakeTypeId } from '@/domain/mistakeTypes';
 import { useTheme } from '@/theme/ThemeProvider';
 
+// Keep these symbols fixed across languages, like the inline mark badges.
 const types = {
-  'type-forgot': <Circle cx={12} cy={12} r={8} />,
-  'type-wrong_word': <Path d="M4 4H20V20H4Z" />,
-  'type-skipped': <Path d="M12 3L22 20H2Z" />,
-  'type-vowel': <Path d="M12 2L22 12L12 22L2 12Z" />,
-  'type-tajweed': <Path d="M12 2L15 9L22 9L16.5 14L18.5 21L12 17L5.5 21L7.5 14L2 9H9Z" />,
-  'type-hesitation': <Path d="M3 9Q7 5 12 9T21 9M3 15Q7 11 12 15T21 15" />,
-  'type-mutashabih': <Path d="M3 8H21L17 4M21 16H3L7 20" />,
+  'type-forgot': (
+    <>
+      <Path d="M5 16C3 14.5 2 12.5 2 10C2 5.5 6.5 2 12 2S22 5.5 22 10S17.5 18.5 12 18.5Q10 18.5 8.5 18Q6 20 3 21Z" />
+      <Path d="M9.6 8A2.5 2.5 0 1 1 13.4 10Q12 10.8 12 11.6M12 14.5V14.6" />
+    </>
+  ),
+  'type-wrong_word': <Path d="M3 7H21M3 14H12M16 12L21 17M21 12L16 17" />,
+  'type-skipped': <Path d="M2 16C6 3 16 3 20.5 16M17 14L20.5 16L22 12M11.5 16H12.5" />,
+  'type-vowel': <Path d="M9.5 5.5L15 3M4 9C4 13 4.5 15 12 15S20 13 20 9M11.5 19.5H12.5" />,
+  'type-tajweed': <Path d="M3 10V14M7.5 6.5V17.5M12 3V21M16.5 6.5V17.5M21 10V14" />,
+  'type-hesitation': (
+    <>
+      <Circle cx={12} cy={12} r={9.5} />
+      <Path d="M9.5 8.5V15.5M14.5 8.5V15.5" />
+    </>
+  ),
+  'type-mutashabih': (
+    <Path d="M2 12H6C12 12 11 6 16 6H21M18 3L21 6L18 9M6 12C12 12 11 18 16 18H21M18 15L21 18L18 21" />
+  ),
 } satisfies Record<`type-${MistakeTypeId}`, React.ReactNode>;
 
 const shapes = {
@@ -60,7 +73,7 @@ const shapes = {
   trend: <Path d="M3 18L9 12L13 15L21 6M14 6H21V13" />,
   book: <Path d="M12 6Q8 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q16 3 12 6V21" />,
   grid: <Path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z" />,
-  expand: <Path d="M4 10V4H10M14 4H20V10M4 14V20H10M14 20H20V14" />,
+  expand: <Path d="M5 9L12 16L19 9" />,
 };
 export type IconName = keyof typeof shapes;
 const directional = new Set<IconName>(['back', 'forward', 'chevron', 'undo', 'redo', 'play']);

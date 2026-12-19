@@ -1,14 +1,6 @@
 appId: io.github.hazemelraffiee.memodaftar
 ---
-- tapOn: { id: home-new-round }
-- scrollUntilVisible:
-    element: { id: shortcut-surah }
-- tapOn: { id: shortcut-surah }
-- scrollUntilVisible:
-    element: { id: unit-surah-1 }
-- tapOn: { id: unit-surah-1 }
-- scrollUntilVisible:
-    element: { id: range-start-ayah }
+- runFlow: first-surah.yaml
 - tapOn: { id: range-start-ayah }
 - tapOn: { id: choice-3 }
 - tapOn: { id: range-end-ayah }
@@ -109,8 +101,9 @@ appId: io.github.hazemelraffiee.memodaftar
 - assertVisible: { id: history-chart }
 - back
 - assertVisible: { id: home-new-round }
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - scrollUntilVisible:
     element: { id: tips-switch }
@@ -129,8 +122,9 @@ appId: io.github.hazemelraffiee.memodaftar
 - assertNotVisible: { id: tips-skip }
 - tapOn: { id: round-finish }
 - tapOn: { id: review-done }
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - scrollUntilVisible:
     element: { id: tips-switch }
@@ -140,8 +134,9 @@ appId: io.github.hazemelraffiee.memodaftar
 - back
 - tapOn: { id: home-new-round }
 # The first block of synthetic juz’ 13 has a note but no partner.
-- scrollUntilVisible:
-    element: { id: shortcut-juz }
+- extendedWaitUntil:
+    visible: { id: shortcut-juz }
+    timeout: 30000
 - tapOn: { id: shortcut-juz }
 - scrollUntilVisible:
     element: { id: unit-juz-13 }

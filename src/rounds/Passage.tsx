@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { Fragment, memo, useMemo, useState, useSyncExternalStore } from 'react';
+import { Fragment, memo, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { AppText } from '@/components/AppText';
@@ -18,6 +18,7 @@ import { fonts, spacing, markTint } from '@/theme/tokens';
 import { Comparison, useAddress } from './Comparison';
 import type { Session } from './session';
 import { WordDetails } from './WordDetails';
+import { shouldAlignSelection } from './selectionScroll';
 import { slices } from './slices';
 
 interface Base {
@@ -188,6 +189,23 @@ export const Passage = memo(function Passage({
     () => (weak ? source.read.weakness(profileId, start, end) : undefined),
     [weak, source, profileId, start, end],
   );
+  // FlashList can retain the old header offset after Skip. Use the actual
+  // card height so opening the palette never scrolls past the first block.
+  const headerHeight = useRef(0);
+  function showSelection() {
+    const selection = session.read().selection;
+    const list = listRef?.current;
+    if (!interactive || !selection || !list) return;
+    const ayah = source.similar.origin(selection.focus);
+    if (ayah === undefined || ayah < start || ayah > end) return;
+    const layout = list.getLayout(ayah - start);
+    if (!layout) return;
+    const top = headerHeight.current + layout.y;
+    const offset = list.getAbsoluteLastScrollOffset();
+    if (shouldAlignSelection(top, layout.height, offset, list.getWindowSize().height)) {
+      list.scrollToOffset({ offset: top, animated: false });
+    }
+  }
   const row = index.ayah(first);
   return (
     <View style={{ flex: 1 }}>
@@ -200,6 +218,8 @@ export const Passage = memo(function Passage({
       </AppText>
       <FlashList
         ref={listRef}
+        onLoad={showSelection}
+        onLayout={showSelection}
         extraData={extraData}
         data={rows}
         keyExtractor={(item) => String(item.gid)}
@@ -208,7 +228,12 @@ export const Passage = memo(function Passage({
           if (top) setFirst(top.item.gid);
         }}
         ListHeaderComponent={
-          <>
+          <View
+            onLayout={({ nativeEvent }) => {
+              headerHeight.current = nativeEvent.layout.height;
+              showSelection();
+            }}
+          >
             {header}
             {!interactive && (
               <SwitchRow
@@ -221,19 +246,19 @@ export const Passage = memo(function Passage({
             {interactive && start > 1 ? (
               <Button
                 kind="text"
-                icon="expand"
+                icon="up"
                 testID="reveal-previous"
                 label={t('previous')}
                 onPress={() => session.send({ kind: 'previous' })}
               />
             ) : null}
-          </>
+          </View>
         }
         ListFooterComponent={
           interactive && end < source.last.gid ? (
             <Button
               kind="text"
-              icon="expand"
+              icon="down"
               testID="reveal-next"
               label={t('next')}
               onPress={() => session.send({ kind: 'next' })}

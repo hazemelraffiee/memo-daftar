@@ -2,15 +2,7 @@ appId: io.github.hazemelraffiee.memodaftar
 ---
 - assertVisible: '${NOTICE}'
 - takeScreenshot: ${LANG_ID}-home
-- tapOn: { id: home-new-round }
-- scrollUntilVisible:
-    element: { id: shortcut-surah }
-- tapOn: { id: shortcut-surah }
-- scrollUntilVisible:
-    element: { id: unit-surah-1 }
-- tapOn: { id: unit-surah-1 }
-- scrollUntilVisible:
-    element: { id: range-start-ayah }
+- runFlow: first-surah.yaml
 - tapOn: { id: range-start-ayah }
 - tapOn: { id: choice-2 }
 - tapOn: { id: range-end-ayah }
@@ -48,6 +40,7 @@ appId: io.github.hazemelraffiee.memodaftar
 - assertVisible: { id: weak-toggle, checked: false }
 - back
 - assertVisible: { id: remove-forgot-14-14 }
+- assertVisible: { id: ayah-2 }
 - takeScreenshot: ${LANG_ID}-restored
 - tapOn: { id: remove-forgot-14-14 }
 - assertVisible: { id: mark-undo, enabled: true }

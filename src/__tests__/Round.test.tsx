@@ -240,6 +240,7 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   await press('round-finish');
   expect(read().round.activeMs).toBe(duration);
   expect(screen.getByTestId('review-total')).toHaveTextContent(/^1$/);
+  expect(screen.getByText('mistake')).toBeVisible();
   expect(screen.queryByTestId('count-tajweed')).toBeNull();
   expect(screen.queryByTestId('review-resume')).toBeNull();
   expect(screen.queryByTestId('review-delete')).toBeNull();

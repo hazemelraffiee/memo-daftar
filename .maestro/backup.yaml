@@ -24,8 +24,9 @@ name: Backup entry and Android picker cancellation
 - scrollUntilVisible:
     element: { id: onboarding-create }
 - tapOn: { id: onboarding-create }
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - scrollUntilVisible:
     element: { id: settings-backup }

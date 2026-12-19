@@ -1,0 +1,54 @@
+appId: io.github.hazemelraffiee.memodaftar
+---
+- assertVisible: { id: home-new-round }
+- takeScreenshot: tour-${LANG_ID}-home
+- tapOn: { id: home-settings }
+- assertVisible: { id: settings-lang-ar }
+- takeScreenshot: tour-${LANG_ID}-settings
+- back
+- tapOn: { id: home-reciter }
+- assertVisible: { id: home-profiles }
+- takeScreenshot: tour-${LANG_ID}-switch
+- tapOn: { id: home-profiles }
+- assertVisible: { id: profile-add }
+- takeScreenshot: tour-${LANG_ID}-reciters
+- back
+- tapOn: { id: home-new-round }
+- assertVisible: { id: range-next, enabled: true }
+- takeScreenshot: tour-${LANG_ID}-picker
+- tapOn: { id: range-next }
+- assertVisible: { id: listen-handover-dismiss }
+- takeScreenshot: tour-${LANG_ID}-cards
+- tapOn: { id: listen-handover-dismiss }
+- tapOn: { id: tips-skip }
+- assertVisible: { id: ayah-1 }
+- takeScreenshot: tour-${LANG_ID}-idle
+- tapOn: { id: listen-more }
+- assertVisible: { id: weak-toggle }
+- takeScreenshot: tour-${LANG_ID}-menu
+- back
+- tapOn: { id: ayah-1, point: '95%,25%' }
+- assertVisible: { id: type-forgot }
+- assertVisible: { id: ayah-1 }
+- takeScreenshot: tour-${LANG_ID}-panel
+- tapOn: { id: type-forgot }
+- assertVisible: { id: mark-undo, enabled: true }
+- takeScreenshot: tour-${LANG_ID}-marked
+- tapOn: { id: round-finish }
+- assertVisible: { id: review-total }
+- takeScreenshot: tour-${LANG_ID}-review
+- tapOn: { id: review-more }
+- assertVisible: { id: review-resume }
+- takeScreenshot: tour-${LANG_ID}-options
+- back
+- tapOn: { id: review-done }
+- tapOn: { id: home-passage-0 }
+- assertVisible: { id: history-chart }
+- takeScreenshot: tour-${LANG_ID}-history
+- back
+- scrollUntilVisible:
+    element: { id: home-weak }
+- tapOn: { id: home-weak }
+- assertVisible: { id: weak-juz-1 }
+- takeScreenshot: tour-${LANG_ID}-weak
+- back

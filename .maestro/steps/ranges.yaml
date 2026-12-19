@@ -9,12 +9,15 @@ appId: io.github.hazemelraffiee.memodaftar
 - tapOn: { id: unit-quarter-2 }
 - tapOn: { id: shortcut-page }
 - tapOn: { id: unit-page-1 }
-- scrollUntilVisible:
-    element: { id: shortcut-surah }
+- extendedWaitUntil:
+    visible: { id: shortcut-surah }
+    timeout: 30000
 - tapOn: { id: shortcut-surah }
-- scrollUntilVisible:
-    element: { id: unit-surah-1 }
+- extendedWaitUntil:
+    visible: { id: unit-surah-1 }
+    timeout: 30000
 - tapOn: { id: unit-surah-1 }
+- assertVisible: { id: range-start-ayah }
 - scrollUntilVisible:
     element: { id: range-advanced }
 - tapOn: { id: range-advanced }

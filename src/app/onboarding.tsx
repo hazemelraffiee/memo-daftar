@@ -1,7 +1,7 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -33,7 +33,11 @@ export default function OnboardingScreen() {
         <LanguagePicker compact beforeReload={() => setSetting('onboarding_name', name || null)} />
       </View>
       <View style={{ gap: spacing.xs, marginBottom: spacing.sm }}>
-        <Icon name="book" size={40} color={colors.primary} />
+        <Image
+          accessible={false}
+          source={require('../../assets/images/onboarding-icon.png')}
+          style={{ width: 40, height: 40 }}
+        />
         <AppText variant="display" weight="bold">
           {tc('appName')}
         </AppText>

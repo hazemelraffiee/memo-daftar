@@ -12,8 +12,9 @@ name: Fictional comparisons and saved links in both languages
 - scrollUntilVisible:
     element: { id: onboarding-create }
 - tapOn: { id: onboarding-create }
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-light }
 - back
@@ -26,8 +27,9 @@ name: Fictional comparisons and saved links in both languages
       ONE: '1'
       SINGLE: Only one ayah in this group
       MISSING: Comparison unavailable
-- scrollUntilVisible:
-    element: { id: home-settings }
+- extendedWaitUntil:
+    visible: { id: home-settings }
+    timeout: 30000
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-dark }
 - tapOn: { id: settings-lang-ar }

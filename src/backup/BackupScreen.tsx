@@ -96,8 +96,10 @@ export function BackupScreen() {
         focusAfterLayout(share);
       } else {
         const input = await pickFile();
-        if (input !== null) setPreview(previewFile(input));
-        else focusAfterLayout(pick);
+        if (input !== null) {
+          if (typeof source === 'string') throw new RestoreError('incompatible');
+          setPreview(previewFile(input, undefined, source));
+        } else focusAfterLayout(pick);
       }
     } catch (e) {
       error(e, action === 'share' ? 'shareError' : 'readError');

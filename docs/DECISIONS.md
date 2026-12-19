@@ -530,3 +530,19 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Keep About backups available before creation. The route adds the existing Android backup and sharing disclosures to the scrollable screen without changing backup operations.
 - Keep one synthetic badge visible. The number chooser takes over the warning while open. The comparison sheet shares the round header badge.
 - Keep 48 dp language targets and let the privacy line wrap at large text sizes. Keep external credit links underlined and native links for accessibility.
+
+### 2026-12-18 — Approved app icon (supersedes P0-20)
+
+- Keep Hazem’s approved PNG unchanged as the master. Replace the placeholder generator with a checksum-guarded Pillow script.
+- Use the original green (#0D5640) behind the adaptive foreground. Hazem approved the simplified two-page mark with a four-point star for small sizes. Keep it inside the 66 dp safe circle. The themed mask uses the same silhouette.
+- Keep the detailed artwork for the standard icon and both splash backgrounds. Use the compact badge in the existing 40 dp onboarding position. The adjacent app name supplies the accessible label.
+
+### 2026-12-18 — UI redesign step 09
+
+- Bring the selected ayah into view on list load and resize. Keep the tips card available above it after a process restart.
+- Wait for the first recent row before tapping. Scrolling immediately after navigation can move past it.
+- Use the approved artwork in the verification PR at Hazem’s request. Keep the compact mark on Android and onboarding, with the original on the standard icon and splash.
+- Adapt the seven ImageGen concepts to SVG paths for Settings, the palette and Review. Keep the existing theme inks and inline glyphs.
+- Measure the tips header directly after Skip. Scroll only for a block outside the resized viewport.
+- Hazem authorized resuming device verification and backup work with the private Hafs build. Keep the data and its source-specific checks outside the public branch.
+- Validate restored marks against the installed passage index. Keep the original synthetic calculation for installs without a passage source. Reject round imports across data versions.

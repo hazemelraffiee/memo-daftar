@@ -1,5 +1,5 @@
 import { eq, notInArray } from 'drizzle-orm';
-import { version } from '../../scripts/data/synthetic.json';
+import { version as syntheticVersion } from '../../scripts/data/synthetic.json';
 import { BackupError, parseBackup, serializeBackup, type Backup } from '@/domain/backup';
 import { restored } from './restoreEpoch';
 import { history, mark, passage, profile, round, session, setting } from './schema';
@@ -40,13 +40,37 @@ function byId<T extends { id: string }>(rows: T[]) {
   return new Map(rows.map((row) => [row.id, row]));
 }
 
-// The only known segmentation is the frozen synthetic generator's. No asset, text or
-// developer routes are needed to verify word membership on a profile-only install.
-function block(word: number) {
+type PassageSource = {
+  version: string;
+  read: { index: { ayah(gid: number): { endWord: number } } };
+};
+
+// Profile-only installs can still read backups from the frozen synthetic generator.
+function syntheticBlock(word: number) {
   const split = 2597 * 13;
   return word <= split ? Math.ceil(word / 13) : 2597 + Math.ceil((word - split) / 12);
 }
-function validateFile(file: Backup) {
+
+function segmentation(source: PassageSource | null) {
+  if (!source) return { version: syntheticVersion, block: syntheticBlock };
+  return {
+    version: source.version,
+    block(word: number) {
+      let low = 1,
+        high = 6236;
+      while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (source.read.index.ayah(mid).endWord < word) low = mid + 1;
+        else high = mid;
+      }
+      return low;
+    },
+  };
+}
+
+type Segmentation = ReturnType<typeof segmentation>;
+
+function validateFile(file: Backup, { version, block }: Segmentation) {
   const rounds = byId(file.rounds);
   if (
     file.rounds.length &&
@@ -75,7 +99,7 @@ function requireMatch(ok: boolean) {
   if (!ok) throw new RestoreError('conflict');
 }
 
-function merge(local: Backup, file: Backup) {
+function merge(local: Backup, file: Backup, index: Segmentation) {
   const profiles = byId(local.profiles),
     passages = byId(local.passages),
     rounds = byId(local.rounds),
@@ -131,16 +155,16 @@ function merge(local: Backup, file: Backup) {
   // Check the combined graph too: active slots, exact spans, selection and reveal bounds.
   try {
     serializeBackup(result);
-    validateFile(result);
+    validateFile(result, index);
   } catch {
     throw new RestoreError('conflict');
   }
   return result;
 }
 
-function apply(db: UserDb, local: Backup, file: Backup, mode: Mode) {
+function apply(db: UserDb, local: Backup, file: Backup, mode: Mode, index: Segmentation) {
   const replace = mode === 'replace';
-  const next = replace ? file : merge(local, file);
+  const next = replace ? file : merge(local, file, index);
   if (replace) {
     db.delete(profile).run();
     db.delete(setting)
@@ -185,9 +209,10 @@ function apply(db: UserDb, local: Backup, file: Backup, mode: Mode) {
   db.delete(setting).where(eq(setting.key, 'onboarding_name')).run();
 }
 
-export function previewFile(input: string, db = getUserDb()) {
+export function previewFile(input: string, db = getUserDb(), source: PassageSource | null = null) {
   const file = parseBackup(input);
-  validateFile(file);
+  const index = segmentation(source);
+  validateFile(file, index);
   const before = exportFile('local', db, 0);
   const local = parseBackup(before);
   const counts = (b: Backup) => ({
@@ -203,7 +228,7 @@ export function previewFile(input: string, db = getUserDb()) {
     confirm(mode: Mode) {
       db.transaction(() => {
         if (snapshot(db, 'local', 0) !== before) throw new RestoreError('changed');
-        apply(db, local, file, mode);
+        apply(db, local, file, mode, index);
       });
       restored(db);
     },
