@@ -15,16 +15,22 @@ name: Passage preferences across restart and language reload
 - tapOn: { id: home-settings }
 - tapOn: { id: settings-theme-light }
 - scrollUntilVisible:
-    element: { id: weak-off }
-- tapOn: { id: weak-off }
+    element: { id: weak-switch }
+- assertVisible: { id: weak-switch, checked: true }
+- tapOn: { id: weak-switch }
+- assertVisible: { id: weak-switch, checked: false }
 - takeScreenshot: en-preferences
 - scrollUntilVisible:
+    direction: UP
     element: { id: size-smaller }
 - tapOn: { id: size-smaller }
 - assertVisible: { id: size-smaller, enabled: false }
 - scrollUntilVisible:
-    element: { id: visible-mutashabih }
+    element: { id: visible-forgot }
 - tapOn: { id: visible-forgot }
+- assertVisible: { id: visible-forgot, checked: false }
+- scrollUntilVisible:
+    element: { id: visible-mutashabih }
 - takeScreenshot: en-types
 - stopApp
 - launchApp
@@ -65,8 +71,10 @@ name: Passage preferences across restart and language reload
     element: { id: home-settings }
 - tapOn: { id: home-settings }
 - scrollUntilVisible:
-    element: { id: tips-off }
-- tapOn: { id: tips-off }
+    element: { id: tips-switch }
+- assertVisible: { id: tips-switch, checked: true }
+- tapOn: { id: tips-switch }
+- assertVisible: { id: tips-switch, checked: false }
 - stopApp
 - launchApp
 - extendedWaitUntil:

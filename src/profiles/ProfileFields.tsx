@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Icon } from '@/components/Icon';
 import { AppText } from '@/components/AppText';
 import { profileCheck, profileColors } from '@/theme/profileColors';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -8,7 +9,6 @@ import { fonts, minTapTarget, radii, spacing, typeScale } from '@/theme/tokens';
 
 import { NAME_MAX } from './displayName';
 
-const checkMark = '✓';
 export function NameField({
   name,
   onChange,
@@ -60,7 +60,7 @@ export function ColorField({ color, onChange }: { color: string; onChange: (valu
   return (
     <>
       <AppText weight="semiBold">{t('profiles.color')}</AppText>
-      <View style={styles.swatches}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('profiles.color')} style={styles.swatches}>
         {(Object.keys(profileColors) as (keyof typeof profileColors)[]).map((key) => {
           const value = profileColors[key];
           const selected = value === color;
@@ -81,11 +81,7 @@ export function ColorField({ color, onChange }: { color: string; onChange: (valu
               ]}
             >
               <View style={[styles.dot, { backgroundColor: value, borderColor: colors.textMuted }]}>
-                {selected ? (
-                  <AppText allowFontScaling={false} weight="bold" style={styles.check}>
-                    {checkMark}
-                  </AppText>
-                ) : null}
+                {selected ? <Icon name="check" size={20} color={profileCheck} /> : null}
               </View>
             </Pressable>
           );
@@ -121,5 +117,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  check: { color: profileCheck },
 });

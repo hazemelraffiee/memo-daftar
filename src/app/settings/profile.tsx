@@ -6,6 +6,8 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { currentLanguage, formatNumber } from '@/i18n';
+import { Avatar } from '@/profiles/Avatar';
+import { displayName } from '@/profiles/displayName';
 import { ColorField, NameField } from '@/profiles/ProfileFields';
 import { useProfiles } from '@/profiles/useProfiles';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -58,18 +60,31 @@ export default function ProfileEditor() {
   if (id && !saved) return <Redirect href="/settings/profiles" />;
   return (
     <Screen title={t(saved ? 'profiles.edit' : 'profiles.add')}>
+      <Avatar large name={name} color={color} />
       <NameField name={name} onChange={setName} onSubmitEditing={nameRequired ? undefined : save} />
       <ColorField color={color} onChange={setColor} />
       <Button
         label={t(saved ? 'profiles.save' : 'profiles.add')}
         testID="profile-save"
         kind="primary"
+        full
         disabled={nameRequired}
         accessibilityHint={nameRequired ? t('profiles.nameRequired') : undefined}
         onPress={save}
       />
       {nameRequired ? <AppText variant="caption">{t('profiles.nameRequired')}</AppText> : null}
-      <Button label={tc('cancel')} onPress={close} />
+      {saved?.archivedAt === null && current?.id !== saved.id && (
+        <Button
+          kind="text"
+          icon="play"
+          testID={`use-${saved.id}`}
+          label={t('profiles.useName', { name: displayName(saved, [...active, ...archived]) })}
+          onPress={() => {
+            if (apply((store) => store.select(saved.id))) router.dismissTo('/');
+          }}
+        />
+      )}
+      <Button kind="text" label={tc('cancel')} onPress={close} />
       {saved ? (
         <View
           style={{
@@ -87,14 +102,17 @@ export default function ProfileEditor() {
               {saved.archivedAt === null ? (
                 <Button
                   label={t('profiles.archive')}
+                  kind="text"
+                  icon="archive"
                   testID="profile-archive"
                   onPress={() => confirm('archive')}
                 />
               ) : null}
               <Button
-                label={t('profiles.delete')}
+                label={t('profiles.deleteCount', { total: formatNumber(saved.rounds, currentLanguage()) })}
                 testID="profile-delete"
-                style={{ borderColor: colors.danger }}
+                kind="danger"
+                icon="trash"
                 onPress={() => confirm('delete')}
               />
             </>

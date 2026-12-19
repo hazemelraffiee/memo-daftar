@@ -64,7 +64,7 @@ name: Passage history, edits and deletion across languages
 - tapOn: { id: profile-add }
 - tapOn: { id: profile-name }
 - inputText: Mira
-- pressKey: Enter
+- hideKeyboard
 - tapOn: { id: profile-save }
 - back
 - assertVisible: { id: current-name, text: Mira }

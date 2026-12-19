@@ -73,8 +73,10 @@ appId: io.github.hazemelraffiee.memodaftar
     element: { id: home-settings }
 - tapOn: { id: home-settings }
 - scrollUntilVisible:
-    element: { id: tips-off }
-- tapOn: { id: tips-off }
+    element: { id: tips-switch }
+- assertVisible: { id: tips-switch, checked: true }
+- tapOn: { id: tips-switch }
+- assertVisible: { id: tips-switch, checked: false }
 - takeScreenshot: ${LANG_ID}-off
 - stopApp
 - launchApp
@@ -90,8 +92,10 @@ appId: io.github.hazemelraffiee.memodaftar
     element: { id: home-settings }
 - tapOn: { id: home-settings }
 - scrollUntilVisible:
-    element: { id: tips-on }
-- tapOn: { id: tips-on }
+    element: { id: tips-switch }
+- assertVisible: { id: tips-switch, checked: false }
+- tapOn: { id: tips-switch }
+- assertVisible: { id: tips-switch, checked: true }
 - back
 - tapOn: { id: home-new-round }
 # The first block of synthetic juz’ 13 has a note but no partner.

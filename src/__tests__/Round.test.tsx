@@ -460,11 +460,11 @@ it.each(['ar', 'en'] as const)(
     await screen.rerender(view(<History />));
     expect(screen.getByRole('image')).toHaveAccessibleName(
       lang === 'ar'
-        ? /الجلسة ١ · الأخطاء · ١ · الجلسة ٢ · الأخطاء · ٠/
+        ? /التسميع ١ · الأخطاء · ١ · التسميع ٢ · الأخطاء · ٠/
         : /Round 1 · Mistakes · 1 · Round 2 · Mistakes · 0/,
     );
     expect(screen.getByTestId('saved-0')).toHaveAccessibleName(
-      lang === 'ar' ? /الجلسة ٢ .*٠$/ : /Round 2 .*0$/,
+      lang === 'ar' ? /التسميع ٢ .*٠$/ : /Round 2 .*0$/,
     );
     await press('saved-1');
     mockParams = { roundId: id, historyId: passageId };
@@ -655,13 +655,13 @@ it('bypasses disabled tips, retains the preference and guards unavailable and st
   await press('range-next');
   expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: '/round/tips' }));
   await screen.rerender(view(<Settings />));
-  await press('tips-off');
+  await press('tips-switch');
   await screen.rerender(view(<RangePicker />));
   await press('range-next');
   expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: '/round/handover' }));
   await screen.rerender(view(<Settings />));
-  expect(screen.getByTestId('tips-off')).toBeSelected();
-  await press('tips-on');
+  expect(screen.getByTestId('tips-switch')).not.toBeChecked();
+  await press('tips-switch');
   await screen.rerender(view(<Tips />));
   expect(mockRedirect).toHaveBeenLastCalledWith({ pathname: '/round/handover', params: mockParams });
   mockParams = { ...mockParams, profileId: 'stale', endAyah: '10' };
@@ -669,8 +669,9 @@ it('bypasses disabled tips, retains the preference and guards unavailable and st
   expect(screen.getByTestId('notice-text')).toHaveTextContent(resources.en.screens.notice.stale);
   jest.mocked(provider.usePassages).mockReturnValue(null);
   await screen.rerender(view(<Settings />));
-  expect(screen.queryByTestId('tips-off')).toBeNull();
-  for (const id of ['size-value', 'weak-on', 'visible-forgot']) expect(screen.queryByTestId(id)).toBeNull();
+  expect(screen.queryByTestId('tips-switch')).toBeNull();
+  for (const id of ['size-value', 'weak-switch', 'visible-forgot'])
+    expect(screen.queryByTestId(id)).toBeNull();
   expect(screen.getByTestId('settings-profiles')).toBeOnTheScreen();
   mockRedirect.mockClear();
   await screen.rerender(view(<Tips />));
@@ -751,7 +752,7 @@ it.each([
     await render(view(<Settings />));
     for (let i = 0; i < taps; i++) await press(`size-${action}`);
     expect(screen.getByTestId(`size-${action}`)).toBeDisabled();
-    await press('weak-off');
+    await press('weak-switch');
     await press('visible-forgot');
     mockParams = { profileId, version, startAyah: '10', endAyah: '10' };
     await screen.rerender(view(<Tips />));
@@ -768,9 +769,12 @@ it.each([
     await press('weak-toggle');
     await screen.rerender(view(<Settings />));
     expect(screen.getByTestId('size-value')).toHaveTextContent(label);
-    expect(screen.getByTestId('weak-off')).toBeSelected();
-    expect(within(screen.getByTestId('weak-off')).getByTestId('icon-check')).toBeVisible();
-    expect(screen.getByTestId('visible-forgot')).not.toBeSelected();
+    expect(screen.getByTestId('weak-switch')).not.toBeChecked();
+    expect(screen.getByTestId('weak-switch-switch', { includeHiddenElements: true })).toHaveProp(
+      'value',
+      false,
+    );
+    expect(screen.getByTestId('visible-forgot')).not.toBeChecked();
     await screen.rerender(view(<Listen />));
     expect(screen.getByTestId('weak-toggle')).toBeChecked();
     await press('round-finish');

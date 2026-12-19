@@ -16,6 +16,8 @@ import { getSetting, setSetting } from '@/settings/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
 let mockId: string | undefined;
+const mockPush = jest.fn();
+const mockDismiss = jest.fn();
 const mockRedirect = jest.fn();
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => children,
@@ -26,7 +28,7 @@ jest.mock('expo-router', () => ({
   },
   useFocusEffect: jest.fn(),
   useLocalSearchParams: () => ({ id: mockId }),
-  useRouter: () => ({ canGoBack: () => true, back: jest.fn() }),
+  useRouter: () => ({ canGoBack: () => true, back: jest.fn(), push: mockPush, dismissTo: mockDismiss }),
 }));
 jest.mock('expo-crypto', () => ({
   getRandomValues: (bytes: Uint8Array) => jest.requireActual('node:crypto').randomFillSync(bytes),
@@ -63,7 +65,7 @@ it.each(['ar', 'en'] as const)(
         <Onboarding />
       </ThemeProvider>,
     );
-    expect(screen.getByTestId(`settings-lang-${lang}`)).toBeSelected();
+    expect(screen.getByTestId(`settings-lang-${lang}`)).toBeChecked();
     expect(screen.getByText(screens.onboarding.how)).toBeVisible();
     expect(screen.getByText(screens.onboarding.nameRequired)).toBeVisible();
     const field = screen.getByLabelText(screens.profiles.name);
@@ -87,7 +89,7 @@ it.each(['ar', 'en'] as const)(
     );
     expect(screen.getByTestId('current-name')).toHaveTextContent('نور');
     expect(screen.getByText(screens.home.empty)).toBeOnTheScreen();
-    expect(screen.getByTestId('home-spike')).toBeOnTheScreen();
+    expect(screen.queryByTestId('home-spike')).toBeNull();
     expect(screen.queryByTestId('home-new-round')).toBeNull();
     expect(screen.queryByTestId('home-first-run')).toBeNull();
   },
@@ -174,15 +176,42 @@ it('switches namesakes in Profiles and moves Current to the selected row', async
       <Profiles />
     </ThemeProvider>,
   );
-  expect(screen.queryByTestId(`use-${hidden.id}`)).toBeNull();
-  expect(screen.queryByTestId(`use-${second.id}`)).toBeNull();
+  const currentRow = (id: string) => within(screen.getByTestId(`edit-${id}`));
+  expect(currentRow(second.id).getByText('Current')).toBeVisible();
+  expect(currentRow(first.id).queryByText('Current')).toBeNull();
+  expect(currentRow(first.id).getByText('Rounds: 0')).toBeVisible();
+  expect(screen.queryByTestId(`edit-${hidden.id}`)).toBeNull();
+  await fireEvent.press(screen.getByTestId(`edit-${first.id}`));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings/profile', params: { id: first.id } });
+  const edit = async (id: string) => {
+    mockId = id;
+    await screen.rerender(
+      <ThemeProvider>
+        <Editor key={id} />
+      </ThemeProvider>,
+    );
+  };
+  for (const p of [hidden, second]) {
+    await edit(p.id);
+    expect(screen.queryByTestId(`use-${p.id}`)).toBeNull();
+  }
+  await edit(first.id);
   const use = screen.getByTestId(`use-${first.id}`);
-  expect(use).toHaveAccessibleName('Use Noor (1)');
+  expect(use).toHaveAccessibleName('Listen to Noor (1) now');
   await fireEvent.press(use);
   expect(store.read().current?.id).toBe(first.id);
+  expect(mockDismiss).toHaveBeenCalledWith('/');
   expect(screen.queryByTestId(`use-${first.id}`)).toBeNull();
+  await edit(second.id);
   expect(screen.getByTestId(`use-${second.id}`)).toBeVisible();
-  expect(within(screen.getByText('Current').parent!).getByText('Noor (1)')).toBeVisible();
+  await screen.rerender(
+    <ThemeProvider>
+      <Profiles />
+    </ThemeProvider>,
+  );
+  expect(currentRow(first.id).getByText('Current')).toBeVisible();
+  expect(currentRow(first.id).getByText('Noor (1)')).toBeVisible();
+  expect(currentRow(second.id).queryByText('Current')).toBeNull();
 });
 
 it('preserves the draft only on confirmed language change', async () => {
@@ -221,7 +250,9 @@ it('switches in one tap, omits archived profiles and offers restore', async () =
       <Profiles />
     </ThemeProvider>,
   );
+  await fireEvent.press(screen.getByTestId('profiles-archived'));
   await fireEvent.press(screen.getByText('Restore'));
+  expect(screen.queryByTestId('profiles-archived')).toBeNull();
   expect(store.read().archived).toHaveLength(0);
 });
 
@@ -244,6 +275,7 @@ it('protects the last profile and confirms deletion with the localized loss coun
       <Editor key="reopen" />
     </ThemeProvider>,
   );
+  expect(screen.getByTestId('profile-delete')).toHaveTextContent('حذف الحافظ · عدد مرّات التسميع: ٠');
   await fireEvent.press(screen.getByTestId('profile-delete'));
   expect(alert.mock.calls[0]![1]).toContain('٠');
   expect(store.read().active).toHaveLength(2);
@@ -282,6 +314,7 @@ it('distinguishes namesakes on Home and archived actions, even with identical co
       <Profiles />
     </ThemeProvider>,
   );
+  await fireEvent.press(screen.getByTestId('profiles-archived'));
   expect(screen.getByLabelText('Restore Noor (1)')).toBeVisible();
   await fireEvent.press(screen.getByLabelText('Restore Noor (2)'));
   expect(store.read().archived.map((p) => p.id)).toEqual([a.id]);
@@ -301,7 +334,8 @@ it('shows focus and selected state without hue and provides large underlined lin
   expect(blue).toHaveStyle({ outlineWidth: 2 });
   await fireEvent.press(blue);
   expect(blue).toBeChecked();
-  expect(screen.getByText('✓')).toHaveProp('allowFontScaling', false);
+  expect(within(blue).getByTestId('icon-check')).toBeVisible();
+  expect(screen.getAllByTestId('icon-check')).toHaveLength(1);
   await screen.rerender(
     <ThemeProvider>
       <About />
