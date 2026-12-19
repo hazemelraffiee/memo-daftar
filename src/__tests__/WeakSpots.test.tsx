@@ -9,6 +9,9 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 import { recoverySource } from '../../test/recovery';
 
 const mockPush = jest.fn();
+const mockDismiss = jest.fn();
+const mockReplace = jest.fn();
+const mockState = jest.fn();
 const mockTitle = jest.fn();
 let mockParams: Record<string, string>;
 jest.mock('expo-router', () => ({
@@ -21,7 +24,8 @@ jest.mock('expo-router', () => ({
   Redirect: () => null,
   useFocusEffect: jest.fn(),
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ push: mockPush }),
+  useNavigation: () => ({ getState: mockState }),
+  useRouter: () => ({ push: mockPush, dismiss: mockDismiss, replace: mockReplace }),
 }));
 jest.mock('expo-crypto', () => ({
   getRandomValues: (bytes: Uint8Array) => jest.requireActual('node:crypto').randomFillSync(bytes),
@@ -76,6 +80,49 @@ it('uses the selected path as the header and only offers practice on the leaf', 
     expect(mockTitle).toHaveBeenLastCalledWith(title);
   }
   expect(screen.getByTestId('weak-practise')).toBeEnabled();
+});
+
+it('pops to each matching ancestor and replaces a direct link without unrelated history', async () => {
+  finish();
+  const root = { ...mockParams };
+  mockParams.path = '1.1.6';
+  const routes = [undefined, '1', '1.1', '1.1.6'].map((path) => ({
+    name: 'weak-spots',
+    params: { ...root, path },
+  }));
+  mockState.mockReturnValue({ index: 3, routes });
+  await render(map());
+  expect(screen.getByTestId('weak-crumb-3')).toHaveTextContent('Page 6');
+  for (const [depth, label] of ['All juz’', 'Juz’ 1', 'Surah 1'].entries()) {
+    const crumb = screen.getByTestId(`weak-crumb-${depth}`);
+    expect(crumb).toHaveAccessibleName(label);
+    await fireEvent.press(crumb);
+    expect(mockDismiss).toHaveBeenLastCalledWith(3 - depth);
+  }
+  expect(mockReplace).not.toHaveBeenCalled();
+  mockState.mockReturnValue({ index: 0, routes: [routes[3]] });
+  await fireEvent.press(screen.getByTestId('weak-crumb-1'));
+  expect(mockReplace).toHaveBeenLastCalledWith({ pathname: '/weak-spots', params: { ...root, path: '1' } });
+  await fireEvent.press(screen.getByTestId('weak-crumb-0'));
+  expect(mockReplace).toHaveBeenLastCalledWith({ pathname: '/weak-spots', params: root });
+});
+
+it('keeps strength and coverage in accessible names while showing only numbers and a compact key', async () => {
+  finish();
+  await render(map());
+  for (const label of ['Weak', 'Strong', 'Not heard']) expect(screen.getByText(label)).toBeVisible();
+  expect(screen.queryByText(/Each tile shows/)).toBeNull();
+  const tile = screen.getByTestId('weak-juz-1');
+  expect(tile).toHaveTextContent(/^1$/);
+  expect(tile).toHaveAccessibleName('Juz’ 1 · Clear · Ayat covered: 2 of 200');
+  expect(screen.getByTestId('weak-juz-2')).toHaveStyle({ borderStyle: 'dashed' });
+  expect(screen.getByTestId('weak-juz-2')).toHaveAccessibleName(/Not covered.*0 of/);
+  mockParams.path = '1.1.6';
+  await screen.rerender(map());
+  expect(screen.queryByText(/Numbers show word positions/)).toBeNull();
+  expect(screen.getByText('Strong')).toBeVisible();
+  expect(screen.getByTestId('heat-word-53')).toHaveTextContent(/^1$/);
+  expect(screen.getByTestId('heat-word-53')).toHaveAccessibleName('Ayah 53 · Word 1 · Clear');
 });
 
 it.each([

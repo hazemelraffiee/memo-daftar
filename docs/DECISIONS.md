@@ -517,3 +517,9 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Show the resume conflict inside the options sheet. Keep Delete available with its existing confirmation and retain read-only word access in the passage.
 - Plot eight attempts per page on a common scale, label every value and emphasize the latest visible point. Keep Home’s miniature bars.
 - Start again uses the original endpoints even after reveals. Empty history keeps its existing New round path.
+
+### 2026-12-18 — UI redesign step 07
+
+- Pop the number of pushed levels after checking the ancestor’s path, reciter and version. Replace the route for a direct link without that ancestor. Expo Router’s dismissTo can match the current screen by name.
+- Use three weakness tints and green for clear tiles. Add a transition swatch in the legend only, keeping R-31 thresholds and spoken levels intact.
+- Fit up to five square tiles per row. Allow the legend to wrap at large text sizes. Keep the practice range within the selected juz’ and surah.

@@ -116,9 +116,8 @@
   "weakSpots": {
     "practise": "Practise this page",
     "title": "Weak spots",
-    "body": "Each tile shows the highest word weakness and the number of ayat covered in finished rounds.",
-    "empty": "Finish a round to see your weak spots here.",
-    "clean": "No weak words in the covered ayat.",
+    "empty": "Finish a round to see weak spots.",
+    "clean": "No weak words here.",
     "unseen": "Not covered",
     "none": "Clear",
     "light": "Low",
@@ -127,11 +126,15 @@
     "coverage": "{{seen}} of {{total}}",
     "tile": "{{area}} · {{level}} · Ayat covered: {{coverage}}",
     "words": "Word positions",
-    "key": "Numbers show word positions within each ayah. Recent mistakes carry more weight.",
     "word": "{{ayah}} · Word {{value}} · {{level}}",
     "juz": "Choose a juz’",
     "surah": "Choose a surah",
-    "page": "Choose a page"
+    "page": "Choose a page",
+    "all": "All juz’",
+    "weakEnd": "Weak",
+    "strongEnd": "Strong",
+    "notHeard": "Not heard",
+    "separator": " · "
   },
   "profiles": {
     "title": "Reciters",
