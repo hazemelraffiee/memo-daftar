@@ -19,9 +19,16 @@ let mockId: string | undefined;
 const mockPush = jest.fn();
 const mockDismiss = jest.fn();
 const mockRedirect = jest.fn();
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ bottom: 0 }),
+}));
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => children,
-  Stack: { Screen: () => null },
+  Stack: {
+    Screen: ({ options }: { options?: { headerRight?: () => React.ReactNode } }) =>
+      options?.headerRight?.() ?? null,
+  },
   Redirect: ({ href }: { href: string }) => {
     mockRedirect(href);
     return null;
@@ -38,6 +45,7 @@ jest.mock('expo', () => ({ ...jest.requireActual('expo'), reloadAppAsync: jest.f
 beforeEach(() => {
   mockId = undefined;
   mockRedirect.mockClear();
+  mockPush.mockClear();
   getUserDb().delete(profile).run();
   getUserDb().delete(setting).run();
   setSetting('language', 'en');
@@ -88,7 +96,10 @@ it.each(['ar', 'en'] as const)(
       </ThemeProvider>,
     );
     expect(screen.getByTestId('current-name')).toHaveTextContent('نور');
-    expect(screen.getByText(screens.home.empty)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('home-reciter'));
+    expect(screen.getByText(lang === 'ar' ? 'عدد مرّات التسميع: ٠' : 'Rounds: 0')).toBeVisible();
+    await fireEvent.press(screen.getByTestId('home-add-reciter'));
+    expect(mockPush).toHaveBeenCalledWith('/settings/profile');
     expect(screen.queryByTestId('home-spike')).toBeNull();
     expect(screen.queryByTestId('home-new-round')).toBeNull();
     expect(screen.queryByTestId('home-first-run')).toBeNull();
@@ -230,7 +241,7 @@ it('preserves the draft only on confirmed language change', async () => {
   expect(getSetting('onboarding_name')).toBe('Draft');
 });
 
-it('switches in one tap, omits archived profiles and offers restore', async () => {
+it('switches from the sheet, omits archived profiles and offers restore', async () => {
   const store = profiles();
   const first = store.add('First', store.read().nextColor).current!;
   const hidden = store.add('Hidden', store.read().nextColor).current!;
@@ -241,9 +252,14 @@ it('switches in one tap, omits archived profiles and offers restore', async () =
       <Home />
     </ThemeProvider>,
   );
+  expect(screen.queryByTestId('home-reciter-sheet')).toBeNull();
+  await fireEvent.press(screen.getByTestId('home-reciter'));
+  expect(screen.getByTestId('home-reciter-sheet')).toBeVisible();
+  expect(screen.getByLabelText('Switch to Third')).toBeSelected();
   expect(screen.queryByText('Hidden')).toBeNull();
   await fireEvent.press(screen.getByLabelText('Switch to First'));
   expect(screen.getByTestId('current-name')).toHaveTextContent('First');
+  expect(screen.queryByTestId('home-reciter-sheet')).toBeNull();
   expect(getSetting('current_profile_id')).toBe(first.id);
   await screen.rerender(
     <ThemeProvider>
@@ -305,6 +321,7 @@ it('distinguishes namesakes on Home and archived actions, even with identical co
       <Home />
     </ThemeProvider>,
   );
+  await fireEvent.press(screen.getByTestId('home-reciter'));
   expect(screen.getByLabelText('Switch to Noor (1)')).toBeVisible();
   expect(screen.getByLabelText('Switch to Noor (2)')).toBeVisible();
   store.archive(b);
@@ -398,6 +415,60 @@ describe('round recovery', () => {
   });
   afterAll(() => source.client.closeSync());
 
+  it('opens Settings from the gear and Manage from the single-reciter sheet', async () => {
+    profiles().add('Noor', '#111111');
+    await render(
+      <ThemeProvider>
+        <Home />
+      </ThemeProvider>,
+    );
+    const gear = screen.getByRole('button', { name: 'Settings' });
+    expect(gear).toHaveProp('testID', 'home-settings');
+    await fireEvent.press(gear);
+    expect(mockPush).toHaveBeenCalledWith('/settings');
+    expect(screen.queryByTestId('home-profiles')).toBeNull();
+    await fireEvent.press(screen.getByTestId('home-reciter'));
+    await fireEvent.press(screen.getByTestId('home-profiles'));
+    expect(mockPush).toHaveBeenLastCalledWith('/settings/profiles');
+    expect(screen.queryByTestId('home-reciter-sheet')).toBeNull();
+  });
+
+  it('offers New round, history, restart and weak spots for the current reciter', async () => {
+    const { id: profileId } = profiles().add('Noor', '#111111').current!;
+    const round = source.store.start(profileId, 55, 56, Date.UTC(2026, 5, 12, 12));
+    round.dispatch({ kind: 'finish' });
+    jest.spyOn(provider, 'usePassages').mockReturnValue(source);
+    await render(
+      <ThemeProvider>
+        <Home />
+      </ThemeProvider>,
+    );
+    expect(screen.queryByTestId('home-continue')).toBeNull();
+    expect(screen.getAllByText(resources.en.screens.rangePicker.test)).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId('home-new-round'));
+    expect(mockPush).toHaveBeenLastCalledWith('/range-picker');
+    const row = screen.getByTestId('home-passage-0');
+    expect(within(row).getByText(/2026.*Mistakes · 0/)).toBeVisible();
+    await fireEvent.press(row);
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/passage/[passageId]',
+      params: { passageId: round.state.round.passageId },
+    });
+    const again = screen.getByTestId('home-passage-0-again');
+    expect(again).toHaveAccessibleName('Start again');
+    await fireEvent.press(again);
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/range-picker',
+      params: { startAyah: 55, endAyah: 56 },
+    });
+    await fireEvent.press(screen.getByTestId('home-weak'));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/weak-spots',
+      params: { profileId, version: source.version },
+    });
+    expect(mockPush).toHaveBeenCalledTimes(4);
+  });
+
   async function openHome(blocked = false) {
     const { id } = profiles().add('Noor', '#111111').current!;
     const handle = source.store.start(id, 55, 56);
@@ -420,7 +491,11 @@ describe('round recovery', () => {
   ] as const)('shows the saved range and total in %s', async (language, caption) => {
     setSetting('language', language);
     initI18n();
-    await openHome();
+    const roundId = await openHome();
+    expect(screen.getAllByText(resources[language].screens.rangePicker.test)).toHaveLength(1);
+    expect(screen.getByTestId('home-new-round')).toBeEnabled();
+    await fireEvent.press(screen.getByTestId('home-continue'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/round/listen', params: { roundId } });
     expect(screen.getByTestId('home-continue-context')).toHaveTextContent(caption);
     expect(screen.getByTestId('home-continue')).toBeVisible();
   });
@@ -455,7 +530,7 @@ describe('round recovery', () => {
     expect(source.store.load(id)).toBeUndefined();
     expect(getSetting(key)).toBeNull();
     expect(screen.getByTestId('home-new-round')).toBeVisible();
-    expect(screen.getByText(screens.home.empty)).toBeVisible();
+    expect(screen.getByTestId('home-first-run')).toHaveTextContent(screens.home.firstRun);
     expect(screen.queryByTestId('home-blocked-delete')).toBeNull();
   });
 

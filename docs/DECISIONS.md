@@ -489,3 +489,9 @@ Jest testTimeout 20 s: the first render test per suite can exceed 5 s on a cold 
 - Maestro checks the known starting state and the result of each switch tap. Keep passage controls hidden until data is ready.
 - Expand archived reciters inline and keep Restore separate from Edit. Show Current as a non-interactive chip within the edit row.
 - Choose white or black initials by contrast, including for custom colours from older records. Use the saved reciter name for switching.
+
+### 2026-12-18 — UI redesign step 03
+
+- Keep the reciter sheet available for one reciter. Include the current reciter with a check and selected state.
+- Give history and Start again separate touch and accessibility targets. Use the latest completed round’s local start date and mistake count.
+- Use a Home-only card tinted with the existing primary colour. Show the same short caption whenever there is no open round, with the first-run ID only before any rounds.

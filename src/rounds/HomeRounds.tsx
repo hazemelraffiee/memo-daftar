@@ -1,18 +1,26 @@
-import { Link, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
+import { IconButton } from '@/components/IconButton';
+import { ListRow } from '@/components/ListRow';
+import { Section } from '@/components/Section';
+import { currentLanguage, numberLocale } from '@/i18n';
 import type { Passages } from '@/passages/PassageProvider';
 import { number, useRangeLabel } from '@/passages/Summary';
 import { Trend, useTrendLabel, windowSize } from '@/passages/Trend';
 import { useTheme } from '@/theme/ThemeProvider';
-import { minTapTarget, radii, spacing } from '@/theme/tokens';
+import { radii, spacing, withAlpha } from '@/theme/tokens';
 import { useDeleteRound } from './useDeleteRound';
 
 type Props = { source: Passages; profileId: string };
+function Card({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  return <View style={[styles.card, { backgroundColor: withAlpha(colors.primary, 0.12) }]}>{children}</View>;
+}
+
 export function RoundEntry({
   source,
   profileId,
@@ -21,6 +29,7 @@ export function RoundEntry({
 }: Props & { rounds: number; onDeleted: () => void }) {
   const { t } = useTranslation('screens');
   const { t: tm } = useTranslation('marking');
+  const router = useRouter();
   const remove = useDeleteRound(onDeleted);
   const label = useRangeLabel(source.read.index);
   const state = source.store.active(profileId)?.state;
@@ -35,8 +44,7 @@ export function RoundEntry({
     }
   }
   return (
-    <>
-      <TestDataLabel />
+    <Card>
       {active ? (
         active.quranDataVersion !== source.version ? (
           <>
@@ -50,6 +58,9 @@ export function RoundEntry({
           </>
         ) : (
           <>
+            <AppText variant="title" weight="bold">
+              {t('home.continueRound')}
+            </AppText>
             {range && state ? (
               <AppText variant="caption" muted testID="home-continue-context">
                 {t('home.continueContext', {
@@ -58,81 +69,104 @@ export function RoundEntry({
                 })}
               </AppText>
             ) : null}
-            <Link href={{ pathname: '/round/listen', params: { roundId: active.id } }} asChild>
-              <Button kind="primary" label={t('home.continueRound')} testID="home-continue" />
-            </Link>
+            <Button
+              kind="primary"
+              icon="play"
+              label={t('home.resume')}
+              accessibilityLabel={t('home.continueRound')}
+              testID="home-continue"
+              onPress={() => router.push({ pathname: '/round/listen', params: { roundId: active.id } })}
+            />
           </>
         )
-      ) : (
-        <Link href="/range-picker" asChild>
-          <Button kind="primary" label={t('home.newRound')} testID="home-new-round" />
-        </Link>
-      )}
-      {!active && rounds === 0 ? (
-        <AppText muted testID="home-first-run">
+      ) : null}
+      <Button
+        kind={active ? 'text' : 'primary'}
+        icon="plus"
+        label={t('home.newRound')}
+        testID="home-new-round"
+        onPress={() => router.push('/range-picker')}
+      />
+      {!active ? (
+        <AppText
+          variant="caption"
+          style={{ textAlign: 'center' }}
+          testID={rounds === 0 ? 'home-first-run' : undefined}
+        >
           {t('home.firstRun')}
         </AppText>
       ) : null}
-      <Link href={{ pathname: '/weak-spots', params: { profileId, version: source.version } }} asChild>
-        <Button label={t('home.weakSpots')} testID="home-weak" />
-      </Link>
-    </>
+    </Card>
   );
 }
+
 export function RecentPassages({ source, profileId }: Props) {
   const { t } = useTranslation('screens');
   const router = useRouter();
   const { colors } = useTheme();
   const label = useRangeLabel(source.read.index);
+  const { t: tm } = useTranslation('marking');
   const describe = useTrendLabel();
   const [limit, setLimit] = useState(3);
   const rows = source.read.recent(profileId, limit + 1);
   if (!rows.length) return null;
+  const stamp = new Intl.DateTimeFormat(numberLocale(currentLanguage()), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
   return (
-    <>
-      <AppText variant="title" weight="semiBold">
-        {t('rangePicker.recent')}
-      </AppText>
+    <Section title={t('home.recent')}>
       {rows.slice(0, limit).map((row, i) => {
         const points = source.read.totals(profileId, row.id, windowSize);
         const latest = points.at(-1);
         const range = label(row);
-        const summary = latest ? t('passage.latest', { value: number(latest.total) }) : t('passage.empty');
+        const summary = latest
+          ? t('passage.latest', {
+              date: stamp.format(latest.startedAt),
+              total: tm('total', { value: number(latest.total) }),
+            })
+          : t('passage.empty');
         return (
-          <Pressable
-            key={row.id}
-            onPress={() => router.push({ pathname: '/passage/[passageId]', params: { passageId: row.id } })}
-            testID={`home-passage-${i}`}
-            accessibilityRole="button"
-            accessibilityLabel={t('passage.link', { range, summary: latest ? describe(points) : summary })}
-            style={({ pressed }) => [
-              styles.card,
-              { backgroundColor: pressed ? colors.surfaceAlt : colors.surface },
-            ]}
-          >
+          <View key={row.id} style={styles.recent}>
             <View style={{ flex: 1 }}>
-              <AppText weight="semiBold">{range}</AppText>
-              <AppText muted variant="caption">
-                {summary}
-              </AppText>
+              <ListRow
+                title={range}
+                subtitle={summary}
+                onPress={() =>
+                  router.push({ pathname: '/passage/[passageId]', params: { passageId: row.id } })
+                }
+                testID={`home-passage-${i}`}
+                accessibilityLabel={
+                  latest
+                    ? t('passage.trendLink', { range, summary, trend: describe(points) })
+                    : t('passage.link', { range, summary })
+                }
+                trailing={<Trend points={points} mini />}
+              />
             </View>
-            <Trend points={points} mini />
-          </Pressable>
+            <IconButton
+              name="play"
+              color={colors.primary}
+              accessibilityLabel={t('home.again')}
+              testID={`home-passage-${i}-again`}
+              onPress={() =>
+                router.push({
+                  pathname: '/range-picker',
+                  params: { startAyah: row.startAyah, endAyah: row.endAyah },
+                })
+              }
+            />
+          </View>
         );
       })}
       {rows.length > limit ? (
-        <Button label={t('passage.earlier')} onPress={() => setLimit(limit + 10)} />
+        <Button kind="text" label={t('passage.earlier')} onPress={() => setLimit(limit + 10)} />
       ) : null}
-    </>
+    </Section>
   );
 }
 const styles = StyleSheet.create({
-  card: {
-    minHeight: minTapTarget,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
+  card: { borderRadius: radii.lg, padding: spacing.lg, gap: spacing.sm },
+  recent: { flexDirection: 'row', alignItems: 'center', paddingEnd: spacing.xs },
 });

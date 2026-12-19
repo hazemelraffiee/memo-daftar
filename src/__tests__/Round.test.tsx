@@ -31,7 +31,10 @@ const mockPush = jest.fn(),
   mockHome = jest.fn();
 let mockParams: Record<string, string>;
 jest.mock('expo-router', () => ({
-  Stack: { Screen: () => null },
+  Stack: {
+    Screen: ({ options }: { options?: { headerRight?: () => React.ReactNode } }) =>
+      options?.headerRight?.() ?? null,
+  },
   Link: ({ children }: { children: React.ReactNode }) => children,
   Redirect: ({ href }: { href: string }) => {
     mockRedirect(href);
@@ -61,6 +64,7 @@ jest.mock('expo-keep-awake', () => ({
 }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: jest.requireActual('react-native').View,
+  useSafeAreaInsets: () => ({ bottom: 0 }),
 }));
 
 const client = openDatabaseSync(':memory:');
@@ -177,7 +181,7 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   expect(read().marks[0]).toMatchObject({ startWord: 2, endWord: 5, textSnapshot: ['!', 'α β  !', 'α β'] });
   await screen.rerender(view(<Home />));
   expect(screen.getByTestId('home-continue')).toBeOnTheScreen();
-  expect(screen.queryByTestId('home-new-round')).toBeNull();
+  expect(screen.getByTestId('home-new-round')).toBeEnabled();
   await screen.rerender(view(<Listen />));
   expect(screen.getByTestId('weak-toggle')).not.toBeChecked();
   await press('remove-forgot-2-5');
@@ -522,8 +526,10 @@ it('expands earlier passages, resets on profile switch and blocks incompatible r
   await press('home-passage-3');
   mockParams = { passageId: oldest.id };
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/passage/[passageId]', params: mockParams });
+  await press('home-reciter');
   await press(`switch-${other}`);
   expect(screen.queryByTestId('home-passage-0')).toBeNull();
+  await press('home-reciter');
   await press(`switch-${profileId}`);
   expect(screen.queryByTestId('home-passage-3')).toBeNull();
   jest.mocked(provider.usePassages).mockReturnValue({ ...source, version: 'other' });

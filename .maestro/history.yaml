@@ -58,8 +58,7 @@ name: Passage history, edits and deletion across languages
 - assertVisible: { id: review-comparison, text: 1 fewer than last time }
 - tapOn: { id: review-done }
 - takeScreenshot: en-home-trend
-- scrollUntilVisible:
-    element: { id: home-profiles }
+- tapOn: { id: home-reciter }
 - tapOn: { id: home-profiles }
 - tapOn: { id: profile-add }
 - tapOn: { id: profile-name }
@@ -69,7 +68,8 @@ name: Passage history, edits and deletion across languages
 - back
 - assertVisible: { id: current-name, text: Mira }
 - assertNotVisible: { id: home-passage-0 }
-- tapOn: { id: 'switch-.*' }
+- tapOn: { id: home-reciter }
+- tapOn: { id: 'switch-.*', text: '.*Noor.*' }
 - assertVisible: { id: current-name, text: Noor }
 - tapOn: { id: home-passage-0 }
 - assertVisible: { id: saved-1 }

@@ -50,7 +50,7 @@ export function Trend({
     if (previous.current !== offset) focusAfterLayout(chart);
     previous.current = offset;
   }, [offset]);
-  const height = mini ? 36 : 92;
+  const height = mini ? 24 : 92;
   const max = Math.max(1, peak ?? 0, ...points.map((p) => p.total));
   if (!points.length) return null;
   return (
@@ -65,7 +65,7 @@ export function Trend({
       <View style={styles.row} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {points.map(({ id, total }) => {
           const h = total ? Math.max(3, (total * height) / max) : 2;
-          const width = mini ? 7 : 24;
+          const width = mini ? 5 : 24;
           return (
             <View key={id} style={styles.column}>
               {!mini && (
@@ -93,6 +93,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' },
   column: { flex: 1, maxWidth: 80, alignItems: 'center', gap: spacing.xs },
   value: { textAlign: 'center' },
-  mini: { width: 88 },
+  mini: { width: 64 },
   chart: { marginVertical: spacing.sm },
 });

@@ -7,11 +7,19 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
 /** A scrollable screen body with the header title set. */
-export function Screen({ title, children }: { title: string; children: ReactNode }) {
+export function Screen({
+  title,
+  headerRight,
+  children,
+}: {
+  title: string;
+  headerRight?: () => ReactNode;
+  children: ReactNode;
+}) {
   const { colors } = useTheme();
   return (
     <>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title, headerRight }} />
       <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
         <ScrollView
           contentContainerStyle={styles.content}
