@@ -113,6 +113,7 @@ it.each(['ar', 'en'] as const)(
     );
     await press('range-advanced');
     await press('range-start-surah');
+    expect(screen.getAllByText(resources[lang].screens.rangePicker.test)).toHaveLength(1);
     await press('choice-2');
     expect(screen.getByTestId('range-next')).toBeDisabled();
     expect(screen.queryByTestId('range-estimate')).toBeNull();
@@ -121,6 +122,7 @@ it.each(['ar', 'en'] as const)(
     await press('range-start-ayah');
     await press('choice-3');
     await press('range-end-surah');
+    expect(screen.getAllByText(resources[lang].screens.rangePicker.test)).toHaveLength(1);
     await press('choice-2');
     await press('range-end-ayah');
     await press('choice-9');

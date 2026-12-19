@@ -3,6 +3,7 @@
 adb_ shell pm clear "$APP_ID" >/dev/null
 for pass in fresh reopen; do
   launch
+  open_preview_settings "$pass"
   wait_node resource-id synthetic-counts 20
   counts="$(node_text resource-id synthetic-counts)"
   log "$pass: $counts"

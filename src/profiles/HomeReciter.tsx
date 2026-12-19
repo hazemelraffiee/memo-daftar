@@ -85,6 +85,7 @@ export function HomeReciter({ current, active, archived, onSelect }: Props) {
                 leading="plus"
                 title={t('profiles.add')}
                 testID="home-add-reciter"
+                trailing="chevron"
                 onPress={() => navigate('/settings/profile')}
               />
               <ListRow

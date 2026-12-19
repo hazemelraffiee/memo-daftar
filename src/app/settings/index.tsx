@@ -9,8 +9,7 @@ import { ListRow } from '@/components/ListRow';
 import { Screen } from '@/components/Screen';
 import { Section } from '@/components/Section';
 import { Segmented } from '@/components/Segmented';
-import { TestDataBadge } from '@/components/TestDataBadge';
-import { SHOW_TEST_DATA_LABEL, shouldShowTestDataLabel } from '@/components/TestDataLabel';
+import { TestDataBadge, SHOW_TEST_DATA_LABEL, showBadge } from '@/components/TestDataBadge';
 import { usePassages } from '@/passages/PassageProvider';
 import { PassagePreferences, PassageSize } from '@/settings/PassagePreferences';
 import { THEME_PREFERENCES, useTheme } from '@/theme/ThemeProvider';
@@ -67,7 +66,7 @@ export default function SettingsScreen() {
           trailing="chevron"
           onPress={() => router.push('/settings/about')}
         />
-        {shouldShowTestDataLabel(SHOW_TEST_DATA_LABEL) && (
+        {showBadge(SHOW_TEST_DATA_LABEL) && (
           <View style={styles.info}>
             <Icon name="info" />
             <View style={{ flex: 1 }}>
@@ -76,7 +75,7 @@ export default function SettingsScreen() {
           </View>
         )}
       </Section>
-      <DeveloperPreview grouped />
+      <DeveloperPreview />
     </Screen>
   );
 }

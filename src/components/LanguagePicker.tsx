@@ -5,7 +5,7 @@ import { currentLanguage, LANGUAGES, saveLanguage, type Language } from '@/i18n'
 import { AppText } from './AppText';
 import { Segmented } from './Segmented';
 
-export function LanguagePicker({ beforeReload }: { beforeReload?: () => void }) {
+export function LanguagePicker({ compact, beforeReload }: { compact?: boolean; beforeReload?: () => void }) {
   const { t } = useTranslation('settings');
   const { t: tc } = useTranslation('common');
   const lang = currentLanguage();
@@ -29,9 +29,11 @@ export function LanguagePicker({ beforeReload }: { beforeReload?: () => void }) 
 
   return (
     <>
-      <AppText variant="title" weight="semiBold" accessibilityRole="header">
-        {t('language')}
-      </AppText>
+      {!compact && (
+        <AppText variant="title" weight="semiBold" accessibilityRole="header">
+          {t('language')}
+        </AppText>
+      )}
       <Segmented
         value={lang}
         onChange={chooseLanguage}

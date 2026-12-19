@@ -3,7 +3,6 @@ import { useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { TestDataLabel } from '@/components/TestDataLabel';
 import { Button } from '@/components/Button';
 import type { Passages } from '@/passages/PassageProvider';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -51,8 +50,7 @@ export function SimilarSheet({
       }}
     >
       <ScrollView contentContainerStyle={{ gap: spacing.sm }}>
-        <View style={{ flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <TestDataLabel weight="semiBold" muted style={{ flex: 1 }} />
+        <View style={{ alignItems: 'flex-end' }}>
           <Button
             ref={dismiss}
             testID="similar-close"

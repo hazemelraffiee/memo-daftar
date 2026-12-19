@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { TestDataLabel } from '@/components/TestDataLabel';
+import { TestDataBadge } from '@/components/TestDataBadge';
 import { Screen } from '@/components/Screen';
 import type { Profile } from '@/db/profiles';
 import { divisions } from '@/domain/weakMap';
@@ -120,7 +120,7 @@ export function WeakSpots(props: Props) {
             ),
           )}
         </View>
-        <TestDataLabel />
+        <TestDataBadge />
       </View>
       {empty ? (
         <View style={styles.state}>
@@ -129,6 +129,7 @@ export function WeakSpots(props: Props) {
             {t(path.length ? 'weakSpots.unseen' : 'weakSpots.empty')}
           </AppText>
           <Button
+            kind="primary"
             testID="weak-empty-start"
             label={t('home.newRound')}
             onPress={() => router.push('/range-picker')}

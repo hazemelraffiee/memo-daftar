@@ -13,6 +13,7 @@ import { profile, setting } from '@/db/schema';
 import { getUserDb } from '@/db/user';
 import { initI18n, resources } from '@/i18n';
 import { getSetting, setSetting } from '@/settings/store';
+import { profileColors } from '@/theme/profileColors';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
 let mockId: string | undefined;
@@ -74,7 +75,24 @@ it.each(['ar', 'en'] as const)(
       </ThemeProvider>,
     );
     expect(screen.getByTestId(`settings-lang-${lang}`)).toBeChecked();
-    expect(screen.getByText(screens.onboarding.how)).toBeVisible();
+    expect(
+      screen.getByRole('header', { name: lang === 'ar' ? 'من يحفظ؟' : 'Who is memorizing?' }),
+    ).toBeVisible();
+    expect(screen.getByText(screens.onboarding.hint)).toBeVisible();
+    expect(
+      screen.getByText(
+        lang === 'ar'
+          ? 'محفوظ على هذا الهاتف. بلا حساب ولا خادم.'
+          : 'Saved on this phone. No account, no server.',
+      ),
+    ).toBeVisible();
+    expect(screen.getByTestId('icon-lock')).toBeVisible();
+    expect(screen.queryByTestId('home-spike')).toBeNull();
+    await fireEvent.press(screen.getByRole('link', { name: screens.onboarding.backups }));
+    expect(mockPush).toHaveBeenCalledWith('/settings/backup');
+    await fireEvent.press(screen.getByTestId('color-plum'));
+    expect(screen.getByTestId('color-plum')).toBeChecked();
+    expect(screen.getByTestId('onboarding-create')).toHaveAccessibleName(screens.onboarding.create);
     expect(screen.getByText(screens.onboarding.nameRequired)).toBeVisible();
     const field = screen.getByLabelText(screens.profiles.name);
     await fireEvent.changeText(field, '   ');
@@ -89,6 +107,7 @@ it.each(['ar', 'en'] as const)(
     expect(screen.getByTestId('onboarding-create')).toBeEnabled();
     expect(screen.getByTestId('onboarding-create').props.accessibilityHint).toBeUndefined();
     await fireEvent.press(screen.getByTestId('onboarding-create'));
+    expect(profiles().read().current?.color).toBe(profileColors.plum);
     expect(mockRedirect).toHaveBeenCalledWith('/');
     await screen.rerender(
       <ThemeProvider>

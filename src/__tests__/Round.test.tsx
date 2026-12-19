@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { impactAsync } from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { openDatabaseSync } from 'expo-sqlite';
-import { Alert, AppState, BackHandler, type AppStateStatus } from 'react-native';
+import { Alert, AppState, BackHandler, StyleSheet, type AppStateStatus } from 'react-native';
 import Settings from '@/app/settings';
 import RangePicker from '@/app/range-picker';
 import { fonts, markTint, palettes } from '@/theme/tokens';
@@ -134,6 +134,20 @@ it.each(['light', 'dark'] as const)(
     expect(screen.getByTestId('mark-undo')).toBeDisabled();
     expect(screen.getByTestId('mark-undo')).toHaveStyle({ width: 48, height: 48, opacity: 0.38 });
     await press('word-3');
+    if (scheme === 'dark') {
+      const tile = StyleSheet.flatten(screen.getByTestId('type-forgot').props.style);
+      expect({
+        status: StyleSheet.flatten(screen.getByTestId('mark-status').props.style).color,
+        surface: tile.backgroundColor,
+        border: tile.borderColor,
+      }).toMatchInlineSnapshot(`
+       {
+         "border": "#A8A091",
+         "status": "#EDE7DA",
+         "surface": "#1E1B18",
+       }
+      `);
+    }
     for (const id of MISTAKE_TYPE_IDS) {
       expect(screen.getByTestId(`icon-type-${id}`).children[0]).toHaveProp('stroke', colors.markInk[id]);
     }
@@ -212,6 +226,9 @@ it('starts once, reveals, persists a span, recovers edits and compares finished 
   const duration = read().round.activeMs;
   await screen.rerender(view(<Review />));
   expect(screen.getByTestId('review-total')).toHaveTextContent(/^2$/);
+  await press('individual-toggle');
+  expect(screen.getByTestId('individual-toggle')).toBeChecked();
+  await press('individual-toggle');
   expect(screen.getByText('mistakes')).toBeVisible();
   expect(screen.getByTestId('review-comparison')).toHaveTextContent(resources.en.marking.first);
   expect(screen.queryByTestId('count-skipped')).toBeNull();
@@ -736,6 +753,7 @@ it('preserves selection through notes, skips links and replays a linked reverse 
   await press('marker-9');
   expect(screen.queryByTestId('word-21')).toBeNull();
   expect(screen.getByTestId('type-forgot')).toBeEnabled();
+  expect(screen.getAllByText(resources.en.screens.rangePicker.test)).toHaveLength(1);
   expect(screen.getByText(resources.en.screens.tips.single)).toBeOnTheScreen();
   await press('similar-close');
   await press('word-20');

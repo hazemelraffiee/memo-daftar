@@ -10,7 +10,9 @@ name: Synthetic listening in English and Arabic
 - takeScreenshot: en-onboarding
 - tapOn: { id: profile-name }
 - inputText: Noor
-- pressKey: Enter
+- hideKeyboard
+- scrollUntilVisible:
+    element: { id: onboarding-create }
 - tapOn: { id: onboarding-create }
 - assertVisible: { id: current-name, text: Noor }
 - scrollUntilVisible:
