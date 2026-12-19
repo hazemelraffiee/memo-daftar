@@ -35,7 +35,9 @@ Stacked on ui/08-onboarding-polish; merge that first.
 
 ## Gate
 
-Final gate `e01f08db` passed 246 tests in 43 suites, both snapshots and 100% domain coverage. Both focused backup suites passed all 19 tests.
+Arabic onboarding verification gate `642cc931` passed 246 tests in 43 suites and both snapshots. It used a clean copy of the staged files with a frozen install (`becbf20f`) to generate the synthetic fixture and notices and exclude untracked plans and browser captures.
+
+Step 09 gate `e01f08db` passed 246 tests in 43 suites, both snapshots and 100% domain coverage. Both focused backup suites passed all 19 tests.
 
 Baseline job `2fc3b3f2` passed 244 tests in 43 suites. All 42 focused Round tests and 14 Maestro syntax checks passed.
 The icon worktree verified the master hash, regeneration and 30 native images across five densities (prebuild `091d19d6`).
@@ -65,7 +67,13 @@ Final run `393a8ce2` passed **8/8** in 37m 20s on the same APK. Reviewed all 93 
 | preferences | Passed · persistence and language reload                        |
 | history     | Passed · edits, trends and deletion                             |
 
-The tour shows mirrored back arrows, chevrons, reciter rows and panel controls, localized digits, distinct passage and interface fonts, visible tints and badges, and the selected word above the panel after Skip and after restart. Each screen keeps a clear primary action. No obsolete profile or session labels appeared. English onboarding was captured in light mode. Arabic onboarding was also light because it precedes theme selection. The remaining tour screens include Arabic dark mode.
+The tour shows mirrored back arrows, chevrons, reciter rows and panel controls, localized digits, distinct passage and interface fonts, visible tints and badges, and the selected word above the panel after Skip and after restart. Each screen keeps a clear primary action. No obsolete profile or session labels appeared. Maestro captured English and Arabic onboarding in light mode.
+
+### Arabic dark onboarding
+
+ADB jobs `5855df46` and `9533677b` used the private review APK (version code 2, x86_64). Cleared app data and set system dark mode before launch. Confirmed night mode and 1.5× text both before launch and after the language restart. The Arabic selector was checked and “من يحفظ؟” appeared.
+
+Reviewed the final captures under `~/Downloads/memo-daftar-ui09/ar-dark/final/` (`english.png`, `top.png`, `bottom.png`, `keyboard.png`, `typed.png`, `scrolled.png` and `complete.png`). The language control and five swatches mirrored correctly. The Plex headings, labels and placeholder aligned to the right. With the keyboard closed, the entire form fit without clipping, including the privacy lock and backup link. The keyboard covered the footer and part of Start. Swiping dismissed it and revealed both. Start was dimmed with an empty name and enabled after entry. ADB bulk input duplicated the first letter once. Individual keyboard taps produced “Mira” correctly. Contrast measured 7.21:1 for muted text on the page and 8.18:1 for the enabled Start label.
 
 ## Mockup differences
 
@@ -76,7 +84,7 @@ The tour shows mirrored back arrows, chevrons, reciter rows and panel controls, 
 ## Follow-ups
 
 - At 1.5×, chips and breadcrumbs wrap. The comparison card and restored mark panel can require scrolling. No persistent clipping of the selected word was evident.
-- Verify Arabic onboarding with the system already in dark mode. Check installation over the previous review build and a full backup file round trip on a physical Pixel. The emulator checked picker cancellation. Automated database tests covered merge and replace.
+- Check installation over the previous review build and a full backup file round trip on a physical Pixel. The emulator checked picker cancellation. Automated database tests covered merge and replace.
 - The final two runs used private flow adaptations. The public synthetic flows have not been rerun since the switch. Keep source and accuracy review separate before any public data release, including the seven word-boundary and three navigation differences.
 
 ## Branch
